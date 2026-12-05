@@ -645,7 +645,7 @@ function buildFlamde(){return merge([cylZ(.022,.022,0x2e2f2a,-0.25,0.5,0),cylZ(.
   cylZ(.026,.026,0x3a3a34,-0.25,-0.2,0,0,10),cylZ(.026,.026,0x3a3a34,0.2,0.25,0,0,10),part(CY(.012,.012,.05,8),0x8a6a2a,0,0.06,-0.38),part(BX(.03,.02,.06),0x55554d,0,.045,-0.38),cylZ(.01,.01,0x1e1e1e,-0.25,0.35,-0.035,0,6)]);}
 // ================= US WEAPONS (built to the real guns' proportions) =================
 const PK=0x34362f,PK2=0x40423a,PKd=0x1c1d1a,BRS=0xb8923e;
-const swivel=(L,x,y,u)=>L.push(part(new THREE.TorusGeometry(.009,.0022,5,10),C.met,x,y,-u,0,Math.PI/2,0));
+const swivel=()=>{};
 // ---- M1 Garand: walnut stock with the pistol-grip wrist, parkerized open-top receiver, op-rod on the right, gas cylinder under the muzzle
 function buildGarand(){const L=[],wd=0x7b4a28,wd2=0x6a3e20,wd3=0x5a341c;
   L.push(prof([[-0.425,-0.028],[-0.2,-0.016],[-0.085,-0.028],[-0.06,-0.024],[0.15,-0.024],[0.15,-0.064],[0.03,-0.066],[-0.025,-0.07],[-0.055,-0.104],[-0.105,-0.1],[-0.16,-0.074],[-0.425,-0.172]],0.044,wd));
@@ -678,59 +678,9 @@ const ENBLOC=merge([part(BX(.024,.04,.064),0x6a6c64,0,0,0),part(BX(.026,.004,.06
 const GBOLT=merge([part(BX(.022,.011,.05),0x45473f,0,0,0),part(BX(.006,.008,.03),0x55574f,.0,.006,.005),part(BX(.01,.008,.012),0x45473f,.014,-.002,.012)]);
 const ENBLOC_E=merge([part(BX(.024,.04,.064),0x6a6c64,0,0,0),part(BX(.026,.004,.066),0x5a5c56,0,-.02,0),part(BX(.02,.036,.06),0x111111,0,.003,0)]);
 // ---- M1 Carbine: slim stock, round receiver with the slide on the right, 15-round box, flip aperture, bayonet-band
-function buildCarbine(){const L=[],wd=0x6e4426,wd2=0x5c381e;
-  L.push(prof([[-0.36,-0.022],[-0.16,-0.016],[-0.06,-0.026],[0.0,-0.02],[0.06,-0.046],[0.0,-0.05],[-0.05,-0.085],[-0.1,-0.08],[-0.14,-0.06],[-0.36,-0.14]],0.034,wd));
-  L.push(boxUV(0.06,0.38,-0.044,0.004,0.03,wd),boxUV(0.1,0.3,0.004,0.022,0.026,wd2),boxUV(-0.22,-0.15,-0.08,-0.05,0.036,0x4a2a14));
-  L.push(cylZ(.014,.014,PK,-0.05,0.11,0.004,0,10),boxUV(-0.05,0.11,-0.026,0.004,0.028,PK),boxUV(-0.03,0.09,0.006,0.016,0.004,PKd,0.014));
-  L.push(boxUV(0.0,0.2,-0.004,0.008,0.006,PK2,0.017),part(BX(.01,.01,.016),PK2,.022,.002,-0.17));
-  L.push(cylZ(.0085,.0085,PKd,0.38,0.52,0.004,0,8),boxUV(0.38,0.43,-0.036,0.022,0.034,PK2),boxUV(0.43,0.455,-0.032,-0.012,0.016,PK));
-  if(!NOMAG)L.push(boxUV(0.03,0.07,-0.11,-0.04,0.022,0x2a2b28),boxUV(0.028,0.072,-0.114,-0.108,0.024,0x3a3b38));
-  L.push(boxUV(0.09,0.105,-0.03,-0.022,0.006,PK2,-0.016),boxUV(0.0,0.012,-0.06,-0.026,0.012,PK));
-  L.push(boxUV(0.49,0.52,0.012,0.03,0.014,PK),boxUV(0.497,0.503,0.03,0.0415,0.003,PK),boxUV(0.494,0.506,0.03,0.045,0.0025,PK,0.007),boxUV(0.494,0.506,0.03,0.045,0.0025,PK,-0.007));
-  L.push(boxUV(-0.055,-0.03,0.018,0.027,0.022,PK2),part(new THREE.TorusGeometry(.0058,.0016,6,14),0x1d1e20,0,0.0415,0.045),boxUV(-0.052,-0.038,0.027,0.0415,0.003,PK,0.0065),boxUV(-0.052,-0.038,0.027,0.0415,0.003,PK,-0.0065));
-  L.push(part(new THREE.TorusGeometry(.018,.003,5,12,Math.PI),PK,0,-0.03,-0.01,0,Math.PI/2,Math.PI),part(BX(.005,.02,.006),C.met,0,-.04,-.008,.2,0,0));
-  L.push(boxUV(-0.37,-0.355,-0.145,-0.02,0.036,PK2));swivel(L,0,-.05,.4);
-  return merge(L);}
 // ---- BAR M1918A2: long receiver, gas cylinder under the barrel, flash hider, bipod, carry handle-less, 20-rd box
-function buildBAR(){const L=[],wd=0x6e4426,wd2=0x5a361c;
-  L.push(prof([[-0.12,0.004],[-0.47,-0.035],[-0.5,-0.04],[-0.5,-0.16],[-0.45,-0.162],[-0.18,-0.062],[-0.12,-0.052]],0.044,wd),boxUV(-0.508,-0.495,-0.165,-0.035,0.048,PK2));
-  L.push(boxUV(-0.12,0.31,-0.052,0.03,0.052,PK),boxUV(-0.1,0.29,0.03,0.036,0.044,PK2),boxUV(0.0,0.14,-0.004,0.018,0.004,PKd,0.027));
-  L.push(part(BX(.016,.014,.022),PK2,-0.036,0.006,-0.12),part(SP(.008,6,5),PK2,-0.046,.006,-0.12));
-  L.push(boxUV(0.31,0.54,-0.062,-0.004,0.048,wd),boxUV(0.33,0.52,-0.064,-0.058,0.05,wd2));for(let i=0;i<5;i++)L.push(boxUV(0.34+i*.035,0.35+i*.035,-0.065,-0.003,0.05,wd2));
-  L.push(cylZ(.013,.012,PKd,0.31,0.84,0.01,0,10),cylZ(.0155,.0215,PK,0.82,0.89,0.01,0,10));for(let i=0;i<4;i++)L.push(boxUV(0.83+i*.014,0.836+i*.014,0.0,0.02,0.002,0x050505,0.019));
-  L.push(cylZ(.011,.011,PK,0.5,0.72,-0.022,0,8),boxUV(0.7,0.73,-0.034,0.016,0.03,PK));
-  L.push(prof([[-0.05,-0.052],[-0.01,-0.052],[-0.03,-0.142],[-0.07,-0.142]],0.032,wd),boxUV(-0.08,0.0,-0.062,-0.052,0.03,PK));
-  L.push(part(new THREE.TorusGeometry(.022,.003,5,12,Math.PI),PK,0,-0.058,-0.03,0,Math.PI/2,Math.PI),part(BX(.005,.022,.007),C.met,0,-.068,-.03,.25,0,0),boxUV(0.03,0.05,-0.062,-0.052,0.01,PK2,0.03));
-  if(!NOMAG)L.push(boxUV(0.02,0.1,-0.17,-0.05,0.032,0x2a2b28),boxUV(0.018,0.102,-0.176,-0.168,0.034,0x3a3b38),boxUV(0.1,0.11,-0.08,-0.05,0.02,PK));
-  L.push(part(CY(.006,.006,.36),PK,0.03,-0.13,-0.72,0.32,0,.12),part(CY(.006,.006,.36),PK,-0.03,-0.13,-0.72,0.32,0,-.12),part(BX(.03,.008,.05),PK,0.05,-0.29,-0.66),part(BX(.03,.008,.05),PK,-0.05,-0.29,-0.66),cylZ(.016,.016,PK,0.78,0.8,0.01,0,10));
-  L.push(boxUV(-0.11,-0.07,0.03,0.04,0.03,PK2),boxUV(-0.1,-0.08,0.04,0.066,0.004,PK2,0.0095),boxUV(-0.1,-0.08,0.04,0.066,0.004,PK2,-0.0095),part(new THREE.TorusGeometry(.0075,.0019,6,16),0x1d1e20,0,0.0555,0.09));
-  L.push(boxUV(0.79,0.83,0.02,0.03,0.02,PK),boxUV(0.805,0.811,0.03,0.0555,0.004,PK),boxUV(0.8,0.816,0.03,0.062,0.003,PK,0.01),boxUV(0.8,0.816,0.03,0.062,0.003,PK,-0.01));
-  swivel(L,0,-0.15,0.38);swivel(L,0,-0.03,-0.6);
-  return merge(L);}
 // ---- Thompson M1A1: flat-top receiver, side charging handle, finned-less barrel, horizontal foregrip, 30-rd stick
-function buildThompson(){const L=[],wd=0x7a4a2a,wd2=0x6a3e22;
-  L.push(prof([[-0.12,0.0],[-0.42,-0.04],[-0.432,-0.04],[-0.432,-0.152],[-0.39,-0.152],[-0.15,-0.05],[-0.12,-0.04]],0.04,wd),boxUV(-0.44,-0.427,-0.156,-0.035,0.043,PK2));
-  L.push(boxUV(-0.12,0.2,-0.032,0.034,0.05,PK),boxUV(-0.12,0.2,-0.044,-0.032,0.046,PK2),boxUV(0.03,0.13,0.0,0.02,0.004,PKd,0.0255));
-  L.push(boxUV(-0.01,0.02,0.01,0.026,0.012,PK2,0.034),part(BX(.012,.014,.018),PK2,0.032,.018,-0.005));
-  L.push(boxUV(-0.12,-0.1,-0.03,0.03,0.05,PK2),cylZ(.0145,.0145,PKd,0.2,0.5,0.004,0,10),cylZ(.019,.019,PK,0.2,0.24,0.004,0,10),cylZ(.016,.016,PK2,0.49,0.505,0.004,0,10));
-  L.push(boxUV(0.2,0.38,-0.068,-0.016,0.045,wd));for(let i=0;i<4;i++)L.push(boxUV(0.22+i*.04,0.23+i*.04,-0.069,-0.02,0.046,wd2));
-  if(!NOMAG)L.push(boxUV(0.03,0.075,-0.25,-0.04,0.028,0x222320),boxUV(0.028,0.077,-0.256,-0.248,0.03,0x323330),boxUV(0.03,0.075,-0.06,-0.045,0.03,PK));
-  L.push(prof([[-0.08,-0.044],[-0.03,-0.044],[-0.05,-0.14],[-0.1,-0.14]],0.03,wd),boxUV(-0.11,-0.02,-0.05,-0.044,0.034,PK));
-  L.push(part(new THREE.TorusGeometry(.018,.003,5,12,Math.PI),PK,0,-0.05,-0.008,0,Math.PI/2,Math.PI),part(BX(.005,.02,.006),C.met,0,-.058,-.008,.25,0,0),part(CY(.006,.006,.008,8),PK2,-.026,0,0.02,0,0,Math.PI/2),part(CY(.006,.006,.008,8),PK2,-.026,0,-0.04,0,0,Math.PI/2));
-  L.push(boxUV(-0.045,-0.005,0.034,0.04,0.026,PK),boxUV(-0.035,-0.015,0.04,0.0575,0.004,PK,0.01),boxUV(-0.035,-0.015,0.04,0.0575,0.004,PK,-0.01),part(new THREE.TorusGeometry(.0075,.002,6,16),0x1d1e20,0,0.05,0.025));
-  L.push(boxUV(0.46,0.5,0.018,0.03,0.02,PK),boxUV(0.472,0.478,0.03,0.05,0.004,PK),boxUV(0.465,0.485,0.03,0.058,0.003,PK,0.0105),boxUV(0.465,0.485,0.03,0.058,0.003,PK,-0.0105));
-  swivel(L,-0.024,-0.02,0.3);swivel(L,0,-0.12,0.32);
-  return merge(L);}
 // ---- M3 "Grease Gun": stamped tube receiver, ejection cover, wire stock, .45 stick magazine in its housing
-function buildM3(){const L=[],st=0x2c2d2f,st2=0x3a3b3d;
-  L.push(cylZ(.036,.036,st,-0.07,0.18,0,0,14),cylZ(.037,.037,st2,-0.075,-0.065,0,0,14),cylZ(.03,.034,st2,0.17,0.19,0,0,12),cylZ(.011,.011,PKd,0.18,0.3,0,0,8),cylZ(.016,.016,st2,0.165,0.19,0,0,10));
-  L.push(boxUV(0.0,0.12,0.0,0.034,0.004,0x3a3b3e,0.035),part(CY(.004,.004,.05,6),C.met,0.04,-0.01,-0.05,0,0,Math.PI/2));
-  L.push(cylZ(.005,.005,0x444444,-0.36,-0.06,-0.025,0.022),cylZ(.005,.005,0x444444,-0.36,-0.06,-0.025,-0.022),boxUV(-0.37,-0.35,-0.07,0.0,0.04,0x444444),boxUV(-0.36,-0.355,-0.07,0.0,0.046,0x333333));
-  L.push(prof([[-0.05,-0.03],[-0.015,-0.03],[-0.03,-0.12],[-0.065,-0.12]],0.03,st),part(new THREE.TorusGeometry(.016,.003,5,10,Math.PI),st,0,-0.03,0.01,0,Math.PI/2,Math.PI));
-  L.push(boxUV(0.05,0.11,-0.06,-0.03,0.034,st),boxUV(0.11,0.13,-0.05,-0.03,0.02,st2));
-  if(!NOMAG)L.push(boxUV(0.06,0.1,-0.25,-0.03,0.026,0x222320),boxUV(0.058,0.102,-0.256,-0.248,0.028,0x323330));
-  L.push(boxUV(-0.045,-0.025,0.03,0.04,0.024,st),boxUV(-0.045,-0.025,0.04,0.055,0.004,st,0.008),boxUV(-0.045,-0.025,0.04,0.055,0.004,st,-0.008));L.push(boxUV(0.13,0.14,0.03,0.055,0.004,st));
-  return merge(L);}
 // ---- Colt M1911A1: slide with rear serrations, arched mainspring housing, checkered grips, hammer, grip safety
 function buildM1911(){const L=[],st=0x2b2c2e,st2=0x383a3c;
   L.push(boxUV(-0.025,0.17,0.0,0.034,0.028,st),boxUV(-0.025,0.17,0.026,0.034,0.022,st2));for(let i=0;i<6;i++)L.push(boxUV(-0.02+i*.007,-0.017+i*.007,0.004,0.03,0.029,0x151516));
@@ -772,6 +722,95 @@ function buildBazooka(){const o=0x4a5034,o2=0x3a3f2a,L=[cylZ(.03,.03,o,-0.75,0.7
 // ---- M2-2 flamethrower gun: wand with the two grips, igniter cylinder and the fuel valve
 function buildFlamer(){return merge([cylZ(.024,.021,0x3a3d34,-0.22,0.55,0,0,10),cylZ(.03,.036,0x222222,0.55,0.63,0,0,10),boxUV(0.3,0.36,-0.12,-0.02,0.03,C.wood),boxUV(-0.05,0.01,-0.13,-0.02,0.03,C.wood),cylZ(.04,.04,0x5a5a52,0.42,0.52,-0.045,0,12),cylZ(.02,.02,0x1e1e1e,-0.36,-0.22,-0.02,0,8),boxUV(0.1,0.13,-0.05,-0.02,0.05,0x5a5a52),
   part(CY(.012,.012,.04,8),0x8a6a2a,0,-.08,-.47),cylZ(.006,.006,0xb0a070,0.6,0.64,0.03,0,6),part(new THREE.TorusGeometry(.016,.003,5,10,Math.PI),0x3a3d34,0,-0.03,0.0,0,Math.PI/2,Math.PI)]);}
+// ---- Thompson M1A1 (10.5in plain barrel, side cocking knob, fixed protected peep, horizontal forend, detachable walnut butt)
+function buildThompson(){const L=[],wd=0x7a4a2a,wd2=0x6a3e22,wd3=0x5c3418,bl=0x2c2e2b,bl2=0x383a36,dk=0x0b0b0b;
+  // butt: top line drops gently from the receiver, deep toe, steel butt plate and the stock mounting plate
+  L.push(prof([[-0.108,0.018],[-0.18,0.006],[-0.3,-0.01],[-0.44,-0.026],[-0.44,-0.138],[-0.415,-0.142],[-0.34,-0.112],[-0.25,-0.078],[-0.18,-0.054],[-0.135,-0.044],[-0.108,-0.036]],0.038,wd));
+  
+  L.push(boxUV(-0.447,-0.437,-0.144,-0.022,0.042,bl2),boxUV(-0.118,-0.106,-0.04,0.024,0.046,bl2),part(BX(.008,.022,.008),bl2,0,-.01,.112));
+  // receiver: flat-sided, rounded back end, right-side cocking slot and knob, ejection port
+  L.push(boxUV(-0.106,0.15,-0.03,0.034,0.046,bl),part(CY(.023,.023,.064,12),bl,0,.002,.106,0,0,0,1,1,1),boxUV(-0.1,0.145,0.031,0.036,0.04,bl2));
+  L.push(boxUV(-0.01,0.12,0.018,0.023,0.003,dk,0.0235),part(BX(.012,.012,.016),bl2,.031,.0205,-.075),part(SP(.0085,8,6),bl2,.04,.0205,-.075));
+  L.push(boxUV(0.025,0.085,-0.008,0.016,0.003,dk,0.0235),boxUV(0.15,0.162,-0.02,0.026,0.04,bl2));
+  // lower frame with the selector and safety levers on the left, trigger guard
+  L.push(boxUV(-0.105,0.03,-0.05,-0.03,0.042,bl2),part(BX(.006,.018,.01),bl2,-.024,-.042,.035,.3,0,0),part(BX(.006,.018,.01),bl2,-.024,-.042,.07,-.3,0,0));
+  L.push(part(new THREE.TorusGeometry(.021,.0032,5,14,Math.PI),bl2,0,-0.05,-0.003,0,Math.PI/2,Math.PI),part(BX(.005,.02,.006),C.met,0,-.06,0.0,.25,0,0));
+  // pistol grip (walnut), raked back
+  L.push(prof([[-0.022,-0.048],[-0.066,-0.048],[-0.104,-0.134],[-0.098,-0.15],[-0.062,-0.15],[-0.04,-0.1]],0.034,wd),boxUV(-0.11,-0.06,-0.153,-0.147,0.034,bl2));
+  // magazine well and 30-round stick
+  L.push(boxUV(0.028,0.08,-0.062,-0.03,0.034,bl2),boxUV(0.08,0.09,-0.05,-0.03,0.02,bl2));
+  if(!NOMAG)L.push(boxUV(0.03,0.075,-0.25,-0.04,0.028,0x222320),boxUV(0.028,0.077,-0.256,-0.248,0.03,0x323330),boxUV(0.033,0.072,-0.24,-0.06,0.0285,0x1d1e1c));
+  // barrel, horizontal forend with finger grooves, front sight band and blade
+  L.push(cylZ(.0145,.0135,0x1d1f1d,0.16,0.49,0.004,0,12),cylZ(.019,.019,bl,0.15,0.19,0.004,0,12),cylZ(.016,.016,bl2,0.455,0.49,0.004,0,12),cylZ(.006,.006,dk,0.489,0.491,0.004,0,8));
+  L.push(prof([[0.192,-0.012],[0.385,-0.012],[0.39,-0.03],[0.37,-0.05],[0.21,-0.054],[0.192,-0.04]],0.044,wd));for(let i=0;i<5;i++)L.push(boxUV(0.235+i*0.028,0.245+i*0.028,-0.052,-0.022,0.0455,wd2));
+  L.push(boxUV(0.46,0.5,0.018,0.03,0.02,bl2),boxUV(0.472,0.478,0.03,0.05,0.004,bl2));
+  // rear sight: fixed aperture between two protective ears
+  L.push(boxUV(-0.045,-0.005,0.034,0.04,0.026,bl2));for(const sx of[-1,1])L.push(part(BX(.004,.026,.03),bl2,sx*.011,.05,.025,0,0,0),part(BX(.004,.012,.012),bl2,sx*.011,.066,.028,0,0,0));
+  L.push(part(new THREE.TorusGeometry(.0075,.002,6,16),0x1d1e20,0,0.05,0.025));
+  // sling loops on the left of the butt and forend
+  L.push(part(new THREE.TorusGeometry(.009,.002,5,10),C.met,-.022,-.09,.3,0,0,0),part(new THREE.TorusGeometry(.009,.002,5,10),C.met,-.024,-.03,-.3,0,0,0));
+  return merge(L);}
+// ---- M3 "Grease Gun": stamped tube body, hinged ejection-port cover, cocking crank, mag housing, telescoping wire stock
+function buildM3(){const L=[],st=0x2f302d,st2=0x3b3c38,dk=0x0a0a0a;
+  L.push(cylZ(.029,.029,st,-0.1,0.17,0.0,0,16),cylZ(.03,.03,st2,-0.105,-0.095,0,0,16),cylZ(.022,.026,st2,0.17,0.19,0,0,14),cylZ(.016,.016,st,0.19,0.215,0,0,12),cylZ(.0085,.0085,0x1c1d1b,0.215,0.33,0,0,10),cylZ(.004,.004,dk,0.329,0.331,0,0,8));
+  for(let i=0;i<3;i++)L.push(cylZ(.0295,.0295,0x252623,0.02+i*0.05,0.024+i*0.05,0,0,16));
+  // ejection port cover on the right, with the hinge and finger notch
+  L.push(boxUV(0.0,0.12,-0.016,0.022,0.004,st2,0.03),boxUV(0.002,0.118,-0.018,-0.015,0.006,st,0.029),part(CY(.003,.003,.12,6),st2,.03,-.018,-.06,Math.PI/2,0,0),boxUV(0.1,0.118,0.006,0.016,0.006,dk,0.032));
+  // cocking crank on the right, behind the grip
+  L.push(part(BX(.006,.04,.012),st2,.034,-.02,.05,.0,0,0),part(BX(.006,.012,.03),st2,.034,-.044,.04),part(CY(.004,.004,.02,6),st2,.028,-.003,.05,0,0,Math.PI/2));
+  // trigger frame and stamped grip, guard
+  L.push(boxUV(-0.06,0.04,-0.044,-0.024,0.032,st2),prof([[-0.055,-0.04],[-0.018,-0.04],[-0.034,-0.125],[-0.07,-0.125]],0.03,st));for(let i=0;i<4;i++)L.push(part(BX(.031,.003,.03),0x1c1d1b,0,-.06-i*.016,.04+i*.004,-.18,0,0));
+  L.push(part(new THREE.TorusGeometry(.017,.003,5,10,Math.PI),st,0,-0.04,0.012,0,Math.PI/2,Math.PI),part(BX(.005,.016,.006),C.met,0,-.05,.01,.2,0,0));
+  // magazine housing (also the foregrip), magazine catch and the dust cover
+  L.push(boxUV(0.054,0.116,-0.105,-0.026,0.034,st),boxUV(0.05,0.12,-0.11,-0.104,0.038,st2),part(BX(.008,.016,.012),st2,-.02,-.05,-.12));
+  if(!NOMAG)L.push(boxUV(0.06,0.1,-0.25,-0.03,0.026,0x222320),boxUV(0.058,0.102,-0.256,-0.248,0.028,0x323330));
+  // wire stock: two rods from the grip frame, bent down to the butt plate
+  for(const sx of[-1,1])L.push(cylZ(.0045,.0045,0x4a4b48,-0.33,-0.06,-0.03,sx*.018,6));
+  L.push(part(BX(.04,.008,.008),0x4a4b48,0,-.03,.335),part(CY(.0045,.0045,.07,6),0x4a4b48,0,-.065,.335),boxUV(-0.345,-0.33,-0.1,-0.025,0.045,0x3a3b38),boxUV(-0.343,-0.337,-0.08,-0.05,0.02,dk));
+  // fixed rear peep and front blade on the body
+  L.push(boxUV(-0.045,-0.025,0.026,0.04,0.024,st),boxUV(-0.045,-0.025,0.04,0.055,0.004,st,0.008),boxUV(-0.045,-0.025,0.04,0.055,0.004,st,-0.008));L.push(boxUV(0.13,0.14,0.026,0.055,0.004,st),boxUV(0.125,0.145,0.026,0.032,0.012,st));
+  return merge(L);}
+// ---- BAR M1918A2: long receiver, wooden fore-end around the gas cylinder, cone flash hider, folded bipod, hinged butt rest
+function buildBAR(){const L=[],wd=0x6e4426,wd2=0x5a361c,bl=0x2e302b,bl2=0x3b3d37,dk=0x0b0b0b;
+  // butt with semi-pistol-grip wrist, steel butt plate and the folding shoulder rest
+  L.push(prof([[-0.12,0.026],[-0.25,0.012],[-0.52,-0.008],[-0.52,-0.142],[-0.48,-0.148],[-0.34,-0.105],[-0.2,-0.08],[-0.15,-0.08],[-0.1,-0.112],[-0.055,-0.112],[-0.03,-0.05]],0.046,wd));
+  L.push(boxUV(-0.53,-0.52,-0.148,-0.004,0.05,bl2),boxUV(-0.535,-0.528,-0.006,0.012,0.05,bl2),part(BX(.044,.006,.06),bl2,0,.014,.555,-.35,0,0));
+  // receiver with ejection port and charging slot, trigger guard, magazine well
+  L.push(boxUV(-0.12,0.28,-0.05,0.032,0.054,bl),boxUV(-0.11,0.27,0.032,0.038,0.046,bl2),boxUV(0.0,0.14,-0.006,0.018,0.003,dk,0.028),boxUV(0.02,0.24,-0.01,-0.002,0.003,dk,-0.028));
+  L.push(part(BX(.016,.014,.02),bl2,-0.036,-0.006,-0.13),part(SP(.008,6,5),bl2,-0.046,-.006,-0.13));
+  L.push(part(new THREE.TorusGeometry(.022,.003,5,12,Math.PI),bl2,0,-0.052,-0.012,0,Math.PI/2,Math.PI),part(BX(.005,.022,.007),C.met,0,-.064,-.01,.25,0,0),boxUV(0.03,0.05,-0.062,-0.05,0.01,bl2,0.03));
+  L.push(boxUV(0.015,0.105,-0.066,-0.05,0.05,bl2));
+  if(!NOMAG)L.push(boxUV(0.02,0.1,-0.17,-0.05,0.032,0x2a2b28),boxUV(0.018,0.102,-0.176,-0.168,0.034,0x3a3b38),boxUV(0.1,0.11,-0.08,-0.05,0.02,bl));
+  // fore-end with vertical grooves around the gas cylinder
+  L.push(prof([[0.28,-0.004],[0.54,-0.004],[0.55,-0.03],[0.54,-0.066],[0.3,-0.07],[0.28,-0.05]],0.05,wd));for(let i=0;i<7;i++)L.push(boxUV(0.31+i*0.032,0.318+i*0.032,-0.068,-0.006,0.051,wd2));
+  // barrel, gas cylinder, gas block, front sight, cone flash hider
+  L.push(cylZ(.013,.012,0x1d1f1c,0.28,0.86,0.01,0,12),cylZ(.011,.011,bl,0.54,0.76,-0.024,0,10),boxUV(0.74,0.78,-0.04,0.022,0.034,bl));
+  L.push(cylZ(.014,.02,bl,0.86,0.92,0.01,0,12));for(let i=0;i<4;i++)L.push(boxUV(0.868+i*0.012,0.874+i*0.012,0.0,0.02,0.002,dk,0.018));
+  L.push(boxUV(0.79,0.83,0.02,0.03,0.02,bl2),boxUV(0.805,0.811,0.03,0.0555,0.004,bl2),boxUV(0.8,0.816,0.03,0.062,0.003,bl2,0.01),boxUV(0.8,0.816,0.03,0.062,0.003,bl2,-0.01));
+  // bipod clamped behind the flash hider, legs folded back under the barrel
+  L.push(cylZ(.019,.019,bl2,0.835,0.855,0.01,0,12));for(const sx of[-1,1])L.push(cylZ(.0055,.0055,bl,0.6,0.84,-0.022,sx*.022,6),boxUV(0.585,0.62,-0.032,-0.018,0.012,bl2,sx*.022));
+  // leaf rear sight with its aperture at the rear of the receiver
+  L.push(boxUV(-0.11,-0.07,0.032,0.042,0.03,bl2),boxUV(-0.1,-0.08,0.042,0.066,0.004,bl2,0.0095),boxUV(-0.1,-0.08,0.042,0.066,0.004,bl2,-0.0095),part(new THREE.TorusGeometry(.0075,.0019,6,16),0x1d1e20,0,0.0555,0.09));
+  return merge(L);}
+// ---- M1 Carbine: slim walnut stock with the oiler slot, top handguard, barrel band with bayonet lug, protected front sight
+function buildCarbine(){const L=[],wd=0x7a4b28,wd2=0x683e20,bl=0x34362f,bl2=0x40423a,dk=0x0b0b0b;
+  L.push(prof([[-0.36,-0.02],[-0.2,-0.008],[-0.08,-0.014],[0.38,-0.006],[0.38,-0.036],[0.06,-0.044],[0.0,-0.046],[-0.035,-0.085],[-0.075,-0.088],[-0.12,-0.07],[-0.36,-0.128]],0.034,wd));
+  L.push(boxUV(-0.24,-0.2,-0.074,-0.05,0.036,0x2a1a0c),part(new THREE.TorusGeometry(.007,.0018,5,10),C.met,-0.019,-.062,.22,0,Math.PI/2,0));
+  L.push(boxUV(0.1,0.36,-0.006,0.022,0.028,wd2));for(let i=0;i<3;i++)L.push(boxUV(0.14+i*.07,0.15+i*.07,0.02,0.0225,0.026,0x4e2e16));
+  L.push(boxUV(-0.367,-0.358,-0.13,-0.018,0.036,bl2));
+  // receiver, the slide (op-rod) handle on the right, bolt, push-button safety and mag catch
+  L.push(cylZ(.0145,.0145,bl,-0.06,0.1,0.004,0,12),boxUV(-0.06,0.1,-0.014,0.004,0.029,bl),boxUV(-0.02,0.07,0.008,0.017,0.003,dk,0.0145));
+  L.push(boxUV(0.03,0.12,-0.002,0.008,0.006,bl2,0.019),part(BX(.012,.012,.02),bl2,.024,.003,-0.1),part(BX(.01,.01,.012),bl2,.01,.016,-.005));
+  L.push(part(CY(.004,.004,.04,6),bl2,0,-.052,-0.03,0,0,Math.PI/2),part(CY(.004,.004,.04,6),bl2,0,-.052,-0.005,0,0,Math.PI/2));
+  // trigger housing and guard, 15-round magazine
+  L.push(boxUV(-0.06,0.03,-0.058,-0.044,0.026,bl),part(new THREE.TorusGeometry(.017,.003,5,12,Math.PI),bl,0,-0.058,-0.002,0,Math.PI/2,Math.PI),part(BX(.005,.018,.006),C.met,0,-.066,0.0,.2,0,0));
+  if(!NOMAG)L.push(boxUV(0.03,0.07,-0.11,-0.04,0.022,0x2a2b28),boxUV(0.028,0.072,-0.114,-0.108,0.024,0x3a3b38));
+  // barrel band with the bayonet lug, barrel, front sight with its ears
+  L.push(boxUV(0.355,0.39,-0.04,0.024,0.036,bl2),boxUV(0.39,0.44,-0.03,-0.014,0.014,bl),cylZ(.0085,.0085,0x1d1f1c,0.36,0.52,0.004,0,10),cylZ(.004,.004,dk,0.519,0.521,0.004,0,8));
+  L.push(boxUV(0.49,0.52,0.004,0.024,0.018,bl2),boxUV(0.497,0.503,0.024,0.0415,0.003,bl2),boxUV(0.492,0.508,0.024,0.046,0.0025,bl2,0.0075),boxUV(0.492,0.508,0.024,0.046,0.0025,bl2,-0.0075));
+  // flip aperture rear sight
+  L.push(boxUV(-0.055,-0.03,0.018,0.027,0.022,bl2),part(new THREE.TorusGeometry(.0058,.0016,6,14),0x1d1e20,0,0.0415,0.045),boxUV(-0.052,-0.038,0.027,0.0415,0.003,bl,0.0065),boxUV(-0.052,-0.038,0.027,0.0415,0.003,bl,-0.0065));
+  return merge(L);}
 const WG={ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),shotgun:buildShotgun(),m1911:buildM1911(),flamer:buildFlamer(),flamde:buildFlamde(),bazooka:buildBazooka(),garand:buildGarand(),carbine:buildCarbine(),bar:buildBAR(),pf:buildPF(),enfield:buildEnfield(),sniper:buildSpringfield(),thompson:buildThompson(),piat:buildPIAT(),kar:buildKar(),sten:buildSten(),bren:buildBren(),mp40:buildMP40(),mg42:buildMG42({drum:true})};
 const WT={
   ppsh:{name:'PPSh-41 (CAPTURED)',mag:71,res:142,rate:.065,dmg:40,head:105,spread:.034,ads:.012,auto:true,reload:3.2,fov:58,recoil:.011,snd:'smg',sight:[0,-.042,-.3],hip:[.14,-.13,-.34]},
@@ -1779,7 +1818,7 @@ const MAGG={ppsh:{g:merge(ppshDrum()),d:[0,-1,.2],h:[0,-.09,-.08]},
   carbine:{g:merge([boxUV(0.03,0.07,-0.11,-0.04,0.022,C.met)]),d:[0,-1,.1],h:[0,-.12,-.05]},
   bar:{g:merge([boxUV(0.02,0.1,-0.17,-0.05,0.032,C.met)]),d:[0,-1,.1],h:[0,-.18,-.06]},
   bren:{g:merge([[0.0,0.03],[0.012,0.075],[0.03,0.12],[0.055,0.16],[0.085,0.19]].map(([u,v],i)=>part(BX(.03,.05,.085),C.bren,0,v+0.02,-(u+0.04),-i*0.22,0,0))),d:[0,1,.3],h:[0,.24,-.1]}};
-const CHG={thompson:[.034,.02,-.005],m3:[.04,-.01,-.05],bar:[-.046,.006,-.12],carbine:[.022,.002,-.17],mp40:[-.038,0,-.135],stg44:[-.04,.017,-.14],ppsh:[.045,.009,-.12],sten:[-.05,0,-.12],g43:[-.035,.012,-.12],m1911:[0,.02,.03]};
+const CHG={thompson:[.034,.0205,-.075],m3:[.04,-.01,-.05],bar:[-.046,.006,-.12],carbine:[.024,.003,-.1],mp40:[-.038,0,-.135],stg44:[-.04,.017,-.14],ppsh:[.045,.009,-.12],sten:[-.05,0,-.12],g43:[-.035,.012,-.12],m1911:[0,.02,.03]};
 const RT={ppsh:'mag',stg44:'mag',g43:'mag',m3:'mag',m1911:'mag',shotgun:'tube',flamer:'dip',flamde:'dip',bazooka:'piat',sten:'mag',mp40:'mag',thompson:'mag',bren:'mag',carbine:'mag',bar:'mag',enfield:'clip2',sniper:'clip2',kar:'clip1',garand:'enbloc',piat:'piat',mg42:'belt',pf:'dip'};
 const VMBOMB=merge([part(CY(.04,.04,.25,10),0x4a5034,0,0,-.05,Math.PI/2,0,0),part(new THREE.ConeGeometry(.045,.12,10),0x3a3f2a,0,0,.13,Math.PI/2,0,0)]);
 const RHG=merge([part(BX(.055,.07,.095),0xae8a6a,0,0,0),part(CY(.045,.05,.32,8),0x63573b,0,-.16,.1,-.55,0,0)]);
