@@ -4248,7 +4248,29 @@ function updateBattery(dt){
 }
 function gunAction(){if(CST!==3)return null;for(const G of GUNS){if(!G.alive||G.charge>=0)continue;if(Math.hypot(P.x-G.x,P.z-G.z)<2.8)return{label:'Drop a grenade down the barrel',fn:()=>{if(P.nades>0)P.nades--;G.charge=3.2;P.busy=.7;tone(2700,.06,.05,'triangle');prompt('Grenade in the barrel! GET CLEAR!');const a=sq(0);if(a)say(a,'Fire in the hole!',true,false);}};}return null;}
 // ---------- US infantry ----------
+function nearPt(L,h){let b=null,bd=1e9;for(const o of L){const d=Math.hypot(o.x-P.x,o.z-P.z);if(d<bd){bd=d;b=o;}}return b?[b.x,b.z,(b.y!=null&&h<0?b.y:cobraY(b.x,b.z))+Math.abs(h)]:null;}
+function cbGrpPt(grp){return nearPt(germans.filter(g=>g.alive&&!g.surr&&!g.captured&&g.grp===grp),2.2);}
 function objPoint(){if(XM[OP])return XM[OP].obj();return CST===3?[636,-142]:[800,-165];}
+function objStarPoint(){if(XM[OP])return XM[OP].obj();
+  const T=()=>nearPt(tanks.filter(t=>!t.dead),3.6);
+  if(CST===1||CST===22||CST===6)return T();
+  if(CST===2){if(COL.go&&gameTime<COL.go)return null;if(hint.farm&&!hint.farm2)return cbGrpPt(3)||[300,-80];if(hint.arty)return null;const r=roadAt(Math.max(COL.target||0,COL.s+40));return[r.x,r.z];}
+  if(CST===21)return cbGrpPt(4);
+  if(CST===3){const g=nearPt(GUNS.filter(G=>G.alive),2.4);return g||cbGrpPt(1)||[636,-142];}
+  if(CST===4)return cbGrpPt(2)||[800,-165];
+  if(CST===7){const a=sq(2);return a&&a.alive?[a.x,a.z]:null;}
+  if(CST===8){const t=TRUCKS&&TRUCKS[1];return t?[t.x,t.z,cobraY(t.x,t.z)+3]:null;}
+  if(CST===9)return[RFARM.x,RFARM.z,cobraY(RFARM.x,RFARM.z)+9];
+  if(CST===10)return nearPt(germans.filter(g=>g.south&&g.alive&&!g.surr),2.2);
+  if(CST===11)return[RFARM.x,RFARM.z+26];
+  return null;}
+// D-Day (Omaha) objective points
+function ddObjPoint(){if(P.inBoat||phase===0)return null;
+  if(phase===1)return[clamp(P.x,-74,74),WALLF+1.2,WALLTOP+1.4];
+  if(phase===2)return bang?null:[0,-37.4,2.4];
+  if(phase===4){const L=[];for(const g of germans)if(g.alive&&!g.surr)L.push({x:g.x,z:g.z,y:(g.y!=null?g.y:groundY(g.x,g.z))});for(const b of bunkers)if(b.alive)L.push({x:b.slit.x,z:b.slit.z,y:b.slit.y-2});return nearPt(L,-2.2);}
+  if(phase===5)return[FLAG.x,FLAG.z,PLAT+2.6];
+  return null;}
 function cbOrder(a){if(XM[OP])return XM[OP].order(a);
   if(CST===21){const r=roadAt((hint.retS||roadS(400))+rand(55,92)),lat=rand(-28,28);a.gx=r.x-r.tz*lat;a.gz=r.z+r.tx*lat;a.st='adv';return;}
   if(CST<=3&&!hint.btr){a.gx=rand(586,700);a.gz=rand(-121,-108)-(a.squad?0:rand(0,14));}
@@ -5058,9 +5080,10 @@ const OBJSTAR=(()=>{const d=document.createElement('div');d.id='objStar';d.inner
   d.style.cssText='position:fixed;left:0;top:0;z-index:6;pointer-events:none;display:none;text-align:center;transform:translate(-50%,-50%);font:bold 11px monospace;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))';document.body.appendChild(d);return d;})();
 const _osv=new THREE.Vector3();
 function updateObjStar(){let p=null;
-  if(state==='play'&&MISSION==='cobra'&&!cintro&&!P.dead&&typeof objPoint==='function'){try{p=objPoint();}catch(e){p=null;}}
+  if(state==='play'&&MISSION==='cobra'&&!cintro&&!P.dead&&typeof objStarPoint==='function'){try{p=objStarPoint();}catch(e){p=null;}}
+  else if(state==='play'&&MISSION!=='cobra'&&!P.dead){try{p=ddObjPoint();}catch(e){p=null;}}
   if(!p||(XM[OP]&&((OP==='arg'&&CST>=6&&ARG&&ARG.met)||(OP==='fal'&&CST>=6)))){OBJSTAR.style.display='none';return;}
-  const y=p[2]!=null?p[2]:cobraY(p[0],p[1])+2.2;_osv.set(p[0],y,p[1]);const dist=Math.hypot(p[0]-P.x,p[1]-P.z);
+  const y=p[2]!=null?p[2]:(MISSION==='cobra'?cobraY(p[0],p[1]):groundY(p[0],p[1]))+2.2;_osv.set(p[0],y,p[1]);const dist=Math.hypot(p[0]-P.x,p[1]-P.z);
   camera.updateMatrixWorld();_osv.project(camera);let sx=_osv.x,sy=_osv.y;const behind=_osv.z>1;
   if(behind){sx=-sx;sy=-sy;}
   const m=.9;if(behind||Math.abs(sx)>m||Math.abs(sy)>m){const k=m/Math.max(Math.abs(sx),Math.abs(sy),1e-3);sx*=k;sy*=k;if(behind)sy=Math.min(sy,-.6);}
