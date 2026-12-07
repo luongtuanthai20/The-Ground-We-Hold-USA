@@ -341,7 +341,7 @@ canvas{display:block}
 <div class="hmodal hidden" id="mLook"><div class="mh">APPEARANCE<span>SOLDIER'S IDENTIFICATION · WD AGO FORM 65</span></div><div class="bd">
 <div id="hStage"><canvas id="homeCv"></canvas><div id="hPlate"></div></div>
 <div class="opts"><div class="row"><div class="lb">NAME</div><input id="hName" maxlength="22" autocomplete="off" spellcheck="false"></div>
-<div class="row"><div class="lb">HEADGEAR</div><div class="sel"><button class="ar" id="pHat">◂</button><b id="vHat"></b><button class="ar" id="nHat">▸</button></div></div><div class="row"><div class="lb">UNIFORM</div><div class="sel"><button class="ar" id="pUni">◂</button><b id="vUni"></b><button class="ar" id="nUni">▸</button></div></div><div class="row"><div class="lb">FACE</div><div class="sel"><button class="ar" id="pFace">◂</button><b id="vFace"></b><button class="ar" id="nFace">▸</button></div></div>
+<div class="row"><div class="lb">HEADGEAR</div><div class="sel"><button class="ar" id="pHat">◂</button><b id="vHat"></b><button class="ar" id="nHat">▸</button></div></div><div class="row"><div class="lb">UNIFORM</div><div class="sel"><button class="ar" id="pUni">◂</button><b id="vUni"></b><button class="ar" id="nUni">▸</button></div></div><div class="row"><div class="lb">BOOTS</div><div class="sel"><button class="ar" id="pBoot">◂</button><b id="vBoot"></b><button class="ar" id="nBoot">▸</button></div></div><div class="row"><div class="lb">FACE</div><div class="sel"><button class="ar" id="pFace">◂</button><b id="vFace"></b><button class="ar" id="nFace">▸</button></div></div>
 <div class="note">Drag the soldier to turn him. Only gear you own is shown here: buy helmets and uniforms in the Shop. Your weapon is chosen in the Shop too.</div></div></div><button class="hclose">DONE</button></div>
 <div class="hmodal hidden" id="mShop"><svg id="shRuins" viewBox="0 0 1000 400" preserveAspectRatio="none"><g fill="#8a8274" opacity=".55"><path d="M380,400 L380,170 L400,170 L400,120 L420,140 L440,90 L460,130 L470,130 L470,400Z"/><path d="M520,400 L520,150 L545,150 L545,100 L560,80 L575,100 L575,150 L600,150 L600,400Z"/><path d="M640,400 L640,200 L660,180 L700,180 L700,140 L730,110 L760,140 L760,400Z"/><path d="M820,400 L820,160 L860,120 L900,160 L900,90 L930,90 L940,60 L950,90 L960,90 L960,400Z"/></g><g fill="#6a6254" opacity=".75"><path d="M300,400 L300,240 L330,230 L350,250 L350,215 L380,215 L380,400Z"/><path d="M460,400 L460,230 L480,210 L500,226 L520,205 L540,220 L540,400Z"/><path d="M740,400 L740,250 L770,230 L800,240 L820,210 L850,235 L850,400Z"/><path d="M880,400 L880,215 L910,215 L925,190 L940,215 L1000,215 L1000,400Z"/></g><path d="M0,330 Q200,300 400,322 T800,316 T1000,320 L1000,400 L0,400Z" fill="#7a6c58"/><g fill="#5a5044"><rect x="420" y="320" width="60" height="16" rx="3"/><rect x="600" y="326" width="80" height="14" rx="3"/><rect x="760" y="318" width="50" height="20" rx="3"/></g></svg>
 <div id="shPole"></div><img id="shFlag" alt=""><div id="shSoldier"></div><div id="shTurn"><button data-d="1">⟲</button><span>DRAG TO TURN</span><button data-d="-1">⟳</button></div>
@@ -970,7 +970,72 @@ function buildHiPower(){const L=[],st=0x2b2c2e,st2=0x383a3c,wd=0x4a2e1a;
   L.push(part(new THREE.TorusGeometry(.022,.003,5,10,Math.PI),st,0,-0.02,-0.03,0,Math.PI/2,Math.PI),part(BX(.005,.016,.005),C.met,0,-0.022,-0.025,.2,0,0),part(BX(.01,.014,.012),st2,0,.018,.03,.3,0,0));
   if(!NOMAG)L.push(boxUV(-0.04,0.002,-0.132,-0.122,0.026,st));
   return merge(L);}
-const WG={ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),shotgun:buildShotgun(),m1911:buildM1911(),flamer:buildFlamer(),flamde:buildFlamde(),bazooka:buildBazooka(),garand:buildGarand(),carbine:buildCarbine(),bar:buildBAR(),pf:buildPF(),enfield:buildEnfield(),sniper:buildSpringfield(),thompson:buildThompson(),piat:buildPIAT(),kar:buildKar(),sten:buildSten(),bren:buildBren(),mp40:buildMP40(),mg42:buildMG42({drum:true}),m1928:buildM1928(),spring:buildSpring1903(),m1c:buildM1C(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),m1919:buildM1919(),m1917:buildM1917(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower()};
+// ================= MORE AMERICAN WEAPONS =================
+// ---- Winchester Model 12 trench gun: smooth hammerless receiver, ventilated heat shield, bayonet adapter
+function buildW12(){const L=[],wd=0x7a4a28,wd2=0x683d20,st=0x26272a,st2=0x34353a;
+  L.push(cylZ(.012,.012,st,0.0,0.58,0.016,0,10),cylZ(.021,.021,0x1c1c1c,0.12,0.44,0.02,0,12));for(let i=0;i<6;i++)for(const sx of[-1,0,1])L.push(boxUV(0.15+i*.048,0.172+i*.048,0.03,0.042,0.008,0x070707,sx*.012));
+  L.push(cylZ(.01,.01,st,0.0,0.47,-0.012,0,8),boxUV(0.15,0.31,-0.036,0.004,0.038,wd));for(let i=0;i<9;i++)L.push(boxUV(0.16+i*.016,0.166+i*.016,-0.038,0.004,0.039,wd2));
+  L.push(boxUV(-0.08,0.05,-0.045,0.03,0.046,st2),cylZ(.023,.023,st2,-0.08,0.05,0.008,0,12),boxUV(-0.02,0.04,-0.014,0.018,0.003,0x0a0a0a,0.024),part(SP(.006,6,4),0xc8c0a0,0,0.035,-0.565));
+  L.push(prof([[-0.08,0.0],[-0.43,-0.06],[-0.44,-0.165],[-0.39,-0.175],[-0.16,-0.08],[-0.1,-0.09],[-0.06,-0.05]],0.042,wd),boxUV(-0.447,-0.432,-0.175,-0.055,0.044,0x1e1e1e));
+  L.push(part(new THREE.TorusGeometry(.02,.003,5,10,Math.PI),st,0,-0.045,0.02,0,Math.PI/2,Math.PI),boxUV(0.44,0.46,-0.02,0.03,0.024,st),boxUV(0.46,0.53,-0.012,-0.002,0.016,st));
+  return merge(L);}
+// ---- Browning Auto-5: the humpback semi-automatic shotgun
+function buildAuto5(){const L=[],wd=0x7a4a28,wd2=0x683d20,st=0x26272a,st2=0x34353a;
+  L.push(cylZ(.011,.011,st,0.08,0.66,0.022,0,10),cylZ(.006,.006,0x0a0a0a,0.659,0.661,0.022,0,8),part(SP(.005,6,4),0xc8c0a0,0,0.035,-0.655),cylZ(.012,.012,st,0.08,0.5,-0.004,0,8));
+  L.push(boxUV(-0.09,0.08,-0.04,0.034,0.044,st2),prof([[-0.09,0.034],[-0.09,0.05],[0.0,0.05],[0.08,0.034]],0.044,st2),boxUV(0.0,0.06,0.0,0.03,0.003,0x0a0a0a,0.0225));
+  L.push(boxUV(0.08,0.3,-0.03,0.012,0.04,wd));for(let i=0;i<8;i++)L.push(boxUV(0.1+i*.022,0.108+i*.022,-0.031,0.012,0.041,wd2));
+  L.push(prof([[-0.09,0.03],[-0.44,-0.04],[-0.45,-0.16],[-0.4,-0.17],[-0.17,-0.08],[-0.11,-0.09],[-0.08,-0.04]],0.042,wd),boxUV(-0.457,-0.443,-0.17,-0.035,0.044,0x1e1e1e));
+  L.push(part(new THREE.TorusGeometry(.02,.003,5,10,Math.PI),st,0,-0.04,0.02,0,Math.PI/2,Math.PI),part(BX(.005,.018,.006),C.met,0,-.05,.02,.2,0,0));
+  return merge(L);}
+// ---- M2 carbine: selector switch and the curved 30-round magazine
+function m2Mag(){const L=[],st=0x2a2b28;let u=0.05,v=-0.04,a=0;for(let i=0;i<9;i++){const h=.016;L.push(part(BX(.022,h+.004,.04),st,0,v-h/2,-u,-a,0,0));v-=Math.cos(a)*h;u+=Math.sin(a)*h;a+=0.045;}L.push(part(BX(.026,.01,.044),0x3a3b38,0,v-.004,-u,-a,0,0));return L;}
+function buildM2Carb(){const was=NOMAG;NOMAG=true;const g=buildCarbine();NOMAG=was;const L=[g,part(BX(.01,.008,.016),0x5a5c56,-.017,-.008,-.02),part(BX(.006,.014,.006),0x5a5c56,-.022,-.004,-.02)];if(!NOMAG)L.push(...m2Mag());return merge(L);}
+// ---- M1917 Enfield: the US-made rifle with the dog-leg bolt, protected rear aperture and the six-round belly magazine
+function buildM1917E(){const L=[],wd=0x7a4b28,wd2=0x683e20,st=0x34362f,st2=0x40423a;
+  L.push(prof([[-0.42,-0.022],[-0.1,-0.024],[0.0,-0.02],[0.06,-0.03],[0.66,-0.012],[0.66,-0.042],[0.1,-0.058],[0.04,-0.075],[-0.03,-0.075],[-0.06,-0.095],[-0.12,-0.088],[-0.42,-0.155]],0.04,wd));
+  L.push(boxUV(0.1,0.64,-0.012,0.018,0.034,wd2),boxUV(0.36,0.38,-0.046,0.022,0.04,st2),boxUV(0.62,0.645,-0.046,0.02,0.04,st2),boxUV(-0.43,-0.415,-0.16,-0.018,0.042,st2));
+  L.push(boxUV(-0.08,0.1,-0.028,0.022,0.034,st),cylZ(.0095,.0092,0x1d1f1c,0.1,0.86,0.005,0,10),cylZ(.012,.012,st,0.64,0.68,0.005,0,10));
+  if(!NOBOLT)L.push(part(CY(.0055,.0055,.06,6),st,0.032,-0.012,0.07,0,0,Math.PI/2+.5),part(SP(.012,6,5),st,0.056,-0.03,0.075));
+  L.push(boxUV(-0.075,-0.035,0.022,0.032,0.034,st2),boxUV(-0.07,-0.04,0.032,0.062,0.006,st2,0.014),boxUV(-0.07,-0.04,0.032,0.062,0.006,st2,-0.014),part(new THREE.TorusGeometry(.0065,.0017,6,14),0x1d1e20,0,0.0485,0.055));
+  L.push(boxUV(0.83,0.86,0.012,0.03,0.018,st),boxUV(0.842,0.848,0.03,0.0485,0.0035,st),boxUV(0.838,0.852,0.03,0.052,0.0025,st,0.0095),boxUV(0.838,0.852,0.03,0.052,0.0025,st,-0.0095));
+  L.push(part(new THREE.TorusGeometry(.02,.003,5,10,Math.PI),st,0,-0.075,-0.04,0,Math.PI/2,Math.PI),boxUV(-0.07,0.08,-0.082,-0.074,0.014,st));
+  return merge(L);}
+// ---- UD M42: walnut stock, 9mm, short fluted barrel and a 20-round magazine
+function buildUDM42(){const L=[],wd=0x7a4a28,wd2=0x683d20,st=0x2b2c2e,st2=0x3a3b3d,dk=0x0a0a0a;
+  L.push(prof([[-0.4,-0.02],[-0.1,-0.014],[-0.05,-0.024],[0.24,-0.01],[0.24,-0.046],[0.08,-0.052],[0.02,-0.052],[-0.03,-0.09],[-0.08,-0.088],[-0.13,-0.064],[-0.4,-0.14]],0.038,wd),boxUV(-0.41,-0.398,-0.143,-0.018,0.04,st2));
+  L.push(boxUV(-0.07,0.15,-0.02,0.024,0.036,st),boxUV(0.0,0.08,0.004,0.018,0.003,dk,0.018),cylZ(.012,.012,0x1d1f1c,0.15,0.36,0.004,0,10));for(let i=0;i<6;i++)L.push(cylZ(.0135,.0135,st2,0.17+i*.026,0.176+i*.026,0.004,0,10));
+  if(!NOBOLT)L.push(part(BX(.012,.012,.016),C.met,.024,.012,-.06));
+  if(!NOMAG)L.push(boxUV(0.03,0.065,-0.17,-0.05,0.024,0x2a2b28),boxUV(0.028,0.067,-0.176,-0.168,0.026,0x3a3b38));
+  L.push(part(new THREE.TorusGeometry(.019,.003,5,12,Math.PI),st,0,-0.052,-0.0,0,Math.PI/2,Math.PI),part(BX(.005,.02,.006),C.met,0,-.062,0.0,.2,0,0));
+  L.push(boxUV(-0.045,-0.005,0.024,0.03,0.026,st2),boxUV(-0.035,-0.015,0.03,0.054,0.004,st2,0.01),boxUV(-0.035,-0.015,0.03,0.054,0.004,st2,-0.01),part(new THREE.TorusGeometry(.0068,.0018,6,14),0x1d1e20,0,0.045,0.025),boxUV(0.34,0.355,0.016,0.045,0.004,st2));
+  return merge(L);}
+// ---- Johnson M1941 light machine gun: side-mounted magazine, tubular butt, bipod
+function buildJLMG(){const L=[],bk=0x2e302b,bk2=0x3b3d37,wd=0x6e4426,dk=0x0b0b0b;
+  L.push(boxUV(-0.1,0.18,-0.035,0.035,0.046,bk),cylZ(.0115,.011,0x1d1f1c,0.18,0.78,0.004,0,10),cylZ(.02,.02,bk2,0.18,0.42,0.004,0,12));for(let i=0;i<6;i++)L.push(boxUV(0.2+i*.036,0.214+i*.036,-0.005,0.012,0.004,dk,0.0205));
+  L.push(cylZ(.014,.014,bk2,-0.4,-0.1,-0.005,0,10),boxUV(-0.44,-0.4,-0.1,0.02,0.04,bk2),prof([[-0.05,-0.035],[-0.01,-0.035],[-0.03,-0.13],[-0.07,-0.13]],0.032,wd),part(new THREE.TorusGeometry(.02,.003,5,12,Math.PI),bk,0,-0.04,-0.0,0,Math.PI/2,Math.PI));
+  L.push(boxUV(0.28,0.42,-0.04,-0.012,0.042,wd));
+  if(!NOMAG)L.push(part(BX(.17,.03,.04),0x2a2b28,-0.11,0.0,-0.05),part(BX(.01,.034,.044),0x3a3b38,-0.195,0.0,-0.05));
+  for(const sx of[-1,1])L.push(part(CY(.005,.005,.3,6),bk,sx*.04,-.15,-.62,0,0,sx*.25),part(BX(.024,.006,.04),bk,sx*.078,-.29,-.62));
+  L.push(cylZ(.013,.018,bk2,0.76,0.8,0.004,0,10),boxUV(0.74,0.76,0.016,0.055,0.004,bk2),boxUV(-0.08,-0.05,0.035,0.042,0.03,bk2),boxUV(-0.07,-0.06,0.042,0.062,0.004,bk2,0.009),boxUV(-0.07,-0.06,0.042,0.062,0.004,bk2,-0.009),part(new THREE.TorusGeometry(.0068,.0018,6,14),0x1d1e20,0,0.055,0.065));
+  return merge(L);}
+// ---- pistols: S&W Victory .38, High Standard HD-M with the OSS suppressor, FP-45 Liberator
+function buildVictory(){const L=[],st=0x3a3c40,st2=0x4a4c50,dk=0x0a0a0a,wd=0x5a3a22;
+  L.push(cylZ(.0075,.0075,st,0.03,0.12,0.016,0,10),cylZ(.006,.006,st2,0.03,0.11,0.0,0,8),cylZ(.004,.004,dk,0.119,0.121,0.016,0,8));
+  L.push(cylZ(.02,.02,st,-0.012,0.03,0.008,0,12));for(let i=0;i<6;i++){const a=i/6*TAU;L.push(part(BX(.004,.006,.036),dk,Math.sin(a)*.02,.008+Math.cos(a)*.02,-0.009,0,0,-a));}
+  L.push(boxUV(-0.04,0.03,-0.02,0.028,0.021,st),boxUV(-0.034,-0.026,0.028,0.0415,0.004,st,0.006),boxUV(-0.034,-0.026,0.028,0.0415,0.004,st,-0.006),boxUV(0.108,0.118,0.022,0.0415,0.004,st));
+  L.push(part(BX(.01,.02,.014),st2,0,.03,.045,.5,0,0),prof([[-0.03,-0.014],[-0.008,-0.014],[-0.02,-0.1],[-0.055,-0.102],[-0.062,-0.03]],0.03,wd),part(new THREE.TorusGeometry(.017,.003,5,10,Math.PI),st,0,-0.02,-0.0,0,Math.PI/2,Math.PI));
+  return merge(L);}
+function buildHDM(){const L=[],st=0x2b2c2e,st2=0x3a3b3d,wd=0x3a2a1c;
+  L.push(boxUV(-0.04,0.1,0.0,0.026,0.024,st),cylZ(.016,.016,0x1e1f1e,0.1,0.29,0.012,0,14),cylZ(.017,.017,st2,0.1,0.11,0.012,0,14),cylZ(.006,.006,0x0a0a0a,0.289,0.291,0.012,0,8));
+  L.push(boxUV(0.0,0.09,-0.018,0.0,0.024,st),boxUV(-0.035,-0.025,0.026,0.0415,0.004,st,0.006),boxUV(-0.035,-0.025,0.026,0.0415,0.004,st,-0.006),boxUV(0.275,0.285,0.028,0.0415,0.004,st));
+  L.push(prof([[-0.035,0.0],[0.02,0.0],[0.0,-0.11],[-0.05,-0.11]],0.03,wd),part(new THREE.TorusGeometry(.02,.003,5,10,Math.PI),st,0,-0.02,-0.03,0,Math.PI/2,Math.PI));
+  if(!NOMAG)L.push(boxUV(-0.045,-0.008,-0.116,-0.108,0.022,st));
+  return merge(L);}
+function buildLiberator(){const L=[],st=0x5a5c58,st2=0x4a4c48;
+  L.push(boxUV(-0.03,0.04,-0.015,0.03,0.024,st),cylZ(.009,.009,st2,0.04,0.1,0.012,0,10),cylZ(.006,.006,0x0a0a0a,0.099,0.101,0.012,0,8),part(BX(.014,.02,.024),st2,0,.035,.035));
+  L.push(boxUV(-0.03,0.01,-0.11,-0.015,0.026,st),part(new THREE.TorusGeometry(.016,.003,5,10,Math.PI),st,0,-0.015,-0.03,0,Math.PI/2,Math.PI),boxUV(-0.025,-0.02,0.03,0.0415,0.004,st),boxUV(0.09,0.096,0.02,0.0415,0.003,st));
+  return merge(L);}
+const WG={ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),shotgun:buildShotgun(),m1911:buildM1911(),flamer:buildFlamer(),flamde:buildFlamde(),bazooka:buildBazooka(),garand:buildGarand(),carbine:buildCarbine(),bar:buildBAR(),pf:buildPF(),enfield:buildEnfield(),sniper:buildSpringfield(),thompson:buildThompson(),piat:buildPIAT(),kar:buildKar(),sten:buildSten(),bren:buildBren(),mp40:buildMP40(),mg42:buildMG42({drum:true}),m1928:buildM1928(),spring:buildSpring1903(),m1c:buildM1C(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),m1919:buildM1919(),m1917:buildM1917(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),w12:buildW12(),auto5:buildAuto5(),m2carb:buildM2Carb(),m1917e:buildM1917E(),udm42:buildUDM42(),jlmg:buildJLMG(),victory:buildVictory(),hdm:buildHDM(),liberator:buildLiberator()};
 const WT={
   ppsh:{name:'PPSh-41 (CAPTURED)',mag:71,res:142,rate:.065,dmg:40,head:105,spread:.034,ads:.012,auto:true,reload:3.2,fov:58,recoil:.011,snd:'smg',sight:[0,-.042,-.3],hip:[.14,-.13,-.34]},
   stg44:{name:'STURMGEWEHR 44',mag:30,res:120,rate:.11,dmg:62,head:150,spread:.02,ads:.005,auto:true,reload:2.6,fov:46,recoil:.016,snd:'lmg',sight:[0,-.052,-.3],hip:[.14,-.13,-.36]},
@@ -1003,6 +1068,15 @@ const WT={
   m1917:{name:'S&W M1917 REVOLVER',mag:6,res:30,rate:.3,dmg:58,head:140,spread:.022,ads:.007,auto:false,reload:2.6,fov:60,recoil:.04,snd:'carb',sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]},
   luger:{name:'LUGER P08 (CAPTURED)',mag:8,res:32,rate:.15,dmg:40,head:105,spread:.02,ads:.006,auto:false,reload:2.0,fov:60,recoil:.025,snd:'carb',sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]},
   p38:{name:'WALTHER P38 (CAPTURED)',mag:8,res:32,rate:.15,dmg:42,head:108,spread:.02,ads:.006,auto:false,reload:2.0,fov:60,recoil:.026,snd:'carb',sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]},
+  w12:{name:'WINCHESTER M12 TRENCH',mag:6,res:36,rate:.8,dmg:150,head:220,spread:.045,ads:.03,auto:false,reload:3.0,fov:56,recoil:.07,bolt:true,pellets:true,snd:'rifle',sight:[0,-.041,-.3],hip:[.15,-.16,-.4]},
+  auto5:{name:'BROWNING AUTO-5',mag:5,res:30,rate:.35,dmg:140,head:200,spread:.05,ads:.032,auto:false,reload:3.0,fov:56,recoil:.08,pellets:true,snd:'rifle',sight:[0,-.041,-.32],hip:[.15,-.16,-.4]},
+  m2carb:{name:'M2 CARBINE (SELECT-FIRE)',mag:30,res:120,rate:.075,dmg:55,head:140,spread:.024,ads:.007,auto:true,reload:2.4,fov:44,recoil:.016,snd:'carb',sight:[0,-.0415,-.185],hip:[.14,-.15,-.36]},
+  m1917e:{name:'M1917 ENFIELD',mag:6,res:42,rate:1.25,dmg:118,head:265,spread:.012,ads:.0005,auto:false,reload:2.8,fov:32,recoil:.055,bolt:true,bayonet:true,snd:'rifle',sight:[0,-.0485,-.195],hip:[.15,-.17,-.4]},
+  udm42:{name:'UNITED DEFENSE M42',mag:20,res:100,rate:.085,dmg:40,head:105,spread:.026,ads:.008,auto:true,reload:2.4,fov:58,recoil:.011,snd:'smg',sight:[0,-.045,-.165],hip:[.14,-.13,-.34]},
+  jlmg:{name:'JOHNSON M1941 LMG',mag:20,res:120,rate:.09,dmg:70,head:170,spread:.026,ads:.007,auto:true,reload:3.0,fov:48,recoil:.018,snd:'lmg',slow:.85,sight:[0,-.055,-.205],hip:[.14,-.13,-.36]},
+  victory:{name:'S&W VICTORY .38',mag:6,res:36,rate:.28,dmg:40,head:100,spread:.022,ads:.007,auto:false,reload:2.6,fov:60,recoil:.03,snd:'carb',sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]},
+  hdm:{name:'HIGH STANDARD HD-M (OSS)',mag:10,res:50,rate:.12,dmg:30,head:90,spread:.016,ads:.004,auto:false,reload:2.0,fov:60,recoil:.012,snd:'smg',quiet:true,sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]},
+  liberator:{name:'FP-45 LIBERATOR',mag:1,res:10,rate:.5,dmg:70,head:150,spread:.04,ads:.02,auto:false,reload:2.6,fov:62,recoil:.06,snd:'carb',sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]},
   hipower:{name:'BROWNING HI-POWER',mag:13,res:52,rate:.14,dmg:42,head:108,spread:.02,ads:.006,auto:false,reload:2.1,fov:60,recoil:.025,snd:'carb',sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]}
 };
 const WKEYS=Object.keys(WG);
@@ -1972,12 +2046,15 @@ function resetGame(){clearFlyHelms();nadeT=-1;kitT=-1;gnCD=8;
 const vm=new THREE.Group();camera.add(vm);
 const vmMat=new THREE.MeshLambertMaterial({vertexColors:true,map:grainTex});vmMat.fog=false;
 const VMS={};
-NOMAG=true;NOBOLT=true;const VMG={m1928:buildM1928(),spring:buildSpring1903(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),m1911:buildM1911(),kar:buildKar(),enfield:buildEnfield(),sniper:buildSpringfield(),sten:buildSten(),mp40:buildMP40(),thompson:buildThompson(),bren:buildBren(),carbine:buildCarbine(),bar:buildBAR()};NOMAG=false;NOBOLT=false;VMG.mg42=buildMG42();
+NOMAG=true;NOBOLT=true;const VMG={m2carb:buildM2Carb(),m1917e:buildM1917E(),udm42:buildUDM42(),hdm:buildHDM(),m1928:buildM1928(),spring:buildSpring1903(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),m1911:buildM1911(),kar:buildKar(),enfield:buildEnfield(),sniper:buildSpringfield(),sten:buildSten(),mp40:buildMP40(),thompson:buildThompson(),bren:buildBren(),carbine:buildCarbine(),bar:buildBAR()};NOMAG=false;NOBOLT=false;VMG.mg42=buildMG42();
 const BOLTG=merge([part(CY(.008,.008,.075,6),0x4a4c50,0.038,0,0,0,0,Math.PI/2),part(SP(.016,8,6),0x55575b,0.075,0,0),cylZ(.009,.009,C.met,-0.06,0.06,0,-0.03)]);
 const MGCOVER=merge([part(BX(.06,.022,.2),C.blk,0,.011,.1),part(BX(.064,.008,.02),C.blk,0,.022,.19)]);
 const MGBELT=merge([...[0,1,2,3,4,5,6,7,8].map(i=>part(CY(.0055,.0055,.05,6),C.brass,-0.02-i*0.016,0,0,Math.PI/2,0,0)),...[0,1,2,3,4,5,6,7,8].map(i=>part(BX(.012,.006,.012),0x3a3a34,-0.02-i*0.016,-.004,.02))]);
 const MGHANDLE=merge([part(BX(.02,.018,.03),C.met,0,0,0),part(CY(.006,.006,.03,6),C.met,.02,0,0,0,0,Math.PI/2)]);
-const MAGG={ppsh:{g:merge(ppshDrum()),d:[0,-1,.2],h:[0,-.09,-.08]},
+const MAGG={m2carb:{g:merge(m2Mag()),d:[0,-1,.2],h:[0,-.17,-.06]},
+  udm42:{g:merge([boxUV(0.03,0.065,-0.17,-0.05,0.024,0x2a2b28)]),d:[0,-1,.1],h:[0,-.18,-.05]},
+  hdm:{g:merge([boxUV(-0.045,-0.008,-0.116,-0.108,0.022,0x2b2c2e),boxUV(-0.04,-0.012,-0.108,-0.03,0.018,0x3a3b3d)]),d:[0,-1,0],h:[0,-.14,.02]},
+  ppsh:{g:merge(ppshDrum()),d:[0,-1,.2],h:[0,-.09,-.08]},
   m1928:{g:merge(m1928Drum()),d:[0,-1,.15],h:[0,-.21,-.05]},
   carbpara:{g:merge([boxUV(0.03,0.07,-0.11,-0.04,0.022,C.met)]),d:[0,-1,.1],h:[0,-.12,-.05]},
   reising:{g:merge([boxUV(0.03,0.065,-0.18,-0.05,0.024,C.met)]),d:[0,-1,.1],h:[0,-.19,-.05]},
@@ -1994,8 +2071,8 @@ const MAGG={ppsh:{g:merge(ppshDrum()),d:[0,-1,.2],h:[0,-.09,-.08]},
   carbine:{g:merge([boxUV(0.03,0.07,-0.11,-0.04,0.022,C.met)]),d:[0,-1,.1],h:[0,-.12,-.05]},
   bar:{g:merge([boxUV(0.02,0.1,-0.17,-0.05,0.032,C.met)]),d:[0,-1,.1],h:[0,-.18,-.06]},
   bren:{g:merge([[0.0,0.03],[0.012,0.075],[0.03,0.12],[0.055,0.16],[0.085,0.19]].map(([u,v],i)=>part(BX(.03,.05,.085),C.bren,0,v+0.02,-(u+0.04),-i*0.22,0,0))),d:[0,1,.3],h:[0,.24,-.1]}};
-const CHG={m1928:[0,.045,-.075],carbpara:[.024,.003,-.1],reising:[0,-.056,-.2],luger:[0,.022,.04],p38:[0,.02,.03],hipower:[0,.02,.03],thompson:[.034,.0205,-.075],m3:[.04,-.01,-.05],bar:[-.046,.006,-.12],carbine:[.024,.003,-.1],mp40:[-.038,0,-.135],stg44:[-.04,.017,-.14],ppsh:[.045,.009,-.12],sten:[-.05,0,-.12],g43:[-.035,.012,-.12],m1911:[0,.02,.03]};
-const RT={m1928:'mag',carbpara:'mag',reising:'mag',luger:'mag',p38:'mag',hipower:'mag',spring:'clip1',johnson:'clip2',m1c:'enbloc',m1919:'dip',m1917:'dip',ppsh:'mag',stg44:'mag',g43:'mag',m3:'mag',m1911:'mag',shotgun:'tube',flamer:'dip',flamde:'dip',bazooka:'piat',sten:'mag',mp40:'mag',thompson:'mag',bren:'mag',carbine:'mag',bar:'mag',enfield:'clip2',sniper:'clip2',kar:'clip1',garand:'enbloc',piat:'piat',mg42:'belt',pf:'dip'};
+const CHG={m2carb:[.024,.003,-.1],udm42:[.024,.012,-.06],hdm:[0,.02,.03],m1928:[0,.045,-.075],carbpara:[.024,.003,-.1],reising:[0,-.056,-.2],luger:[0,.022,.04],p38:[0,.02,.03],hipower:[0,.02,.03],thompson:[.034,.0205,-.075],m3:[.04,-.01,-.05],bar:[-.046,.006,-.12],carbine:[.024,.003,-.1],mp40:[-.038,0,-.135],stg44:[-.04,.017,-.14],ppsh:[.045,.009,-.12],sten:[-.05,0,-.12],g43:[-.035,.012,-.12],m1911:[0,.02,.03]};
+const RT={w12:'tube',auto5:'tube',m2carb:'mag',m1917e:'clip1',udm42:'mag',jlmg:'dip',victory:'dip',hdm:'mag',liberator:'dip',m1928:'mag',carbpara:'mag',reising:'mag',luger:'mag',p38:'mag',hipower:'mag',spring:'clip1',johnson:'clip2',m1c:'enbloc',m1919:'dip',m1917:'dip',ppsh:'mag',stg44:'mag',g43:'mag',m3:'mag',m1911:'mag',shotgun:'tube',flamer:'dip',flamde:'dip',bazooka:'piat',sten:'mag',mp40:'mag',thompson:'mag',bren:'mag',carbine:'mag',bar:'mag',enfield:'clip2',sniper:'clip2',kar:'clip1',garand:'enbloc',piat:'piat',mg42:'belt',pf:'dip'};
 const VMBOMB=merge([part(CY(.04,.04,.25,10),0x4a5034,0,0,-.05,Math.PI/2,0,0),part(new THREE.ConeGeometry(.045,.12,10),0x3a3f2a,0,0,.13,Math.PI/2,0,0)]);
 const RHG=merge([part(BX(.055,.07,.095),0xae8a6a,0,0,0),part(CY(.045,.05,.32,8),0x63573b,0,-.16,.1,-.55,0,0)]);
 const STRIPC=merge([part(BX(.012,.006,.075),C.brass,0,0,0),...[0,1,2,3,4].map(i=>part(CY(.0048,.0048,.055,6),0xb8923e,0,.03,-.03+i*.015)),...[0,1,2,3,4].map(i=>part(SP(.005,6,4),0x9a6a3a,0,.058,-.03+i*.015))]);
@@ -2006,7 +2083,7 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 for(const k of WKEYS){
   const g=new THREE.Group();g.add(new THREE.Mesh(VMG[k]||WG[k],vmMat));
   const L=[],sleeve=0x63573b,skin=0xae8a6a;
-  const PISTOL=['m1911','m1917','luger','p38','hipower'].includes(k);const grip=k==='sten'?V(0,-.05,.02):PISTOL?V(0,-.07,.01):V(0,-.07,.07),fore=PISTOL?V(-.02,-.1,.06):k==='m1928'?V(0,-.09,-.3):k==='m1919'?V(0,-.05,-.3):k==='m3'?V(0,-.14,-.08):k==='ppsh'?V(0,-.05,-.27):k==='sten'?V(-.14,-.02,-.12):k==='bren'?V(0,-.06,-.3):k==='mg42'?V(0,-.05,-.3):k==='mp40'?V(0,-.12,-.07):V(0,-.05,-.32);
+  const PISTOL=['m1911','m1917','luger','p38','hipower','victory','hdm','liberator'].includes(k);const grip=k==='sten'?V(0,-.05,.02):PISTOL?V(0,-.07,.01):V(0,-.07,.07),fore=PISTOL?V(-.02,-.1,.06):k==='m1928'?V(0,-.09,-.3):k==='m1919'||k==='jlmg'?V(0,-.04,-.33):k==='m3'?V(0,-.14,-.08):k==='ppsh'?V(0,-.05,-.27):k==='sten'?V(-.14,-.02,-.12):k==='bren'?V(0,-.06,-.3):k==='mg42'?V(0,-.05,-.3):k==='mp40'?V(0,-.12,-.07):V(0,-.05,-.32);
   const LL=[];armSeg(L,grip,V(.1,-.2,.28),.034,skin);armSeg(L,V(.03,-.1,.14),V(.18,-.32,.55),.05,sleeve);
   armSeg(LL,fore,V(-.12,-.22,.12),.032,skin);armSeg(LL,V(-.05,-.12,-.05),V(-.2,-.35,.4),.05,sleeve);
   L.push(part(BX(.055,.08,.1),skin,grip.x+.01,grip.y-.01,grip.z));LL.push(part(BX(.06,.06,.11),skin,fore.x,fore.y-.02,fore.z));
@@ -2019,9 +2096,9 @@ for(const k of WKEYS){
   const U=g.userData;U.g0=g;U.armsL=armsL;U.armsLB=armsLB;U.armsR=armsR;U.armsB=armsB;U.rt=RT[k]||'dip';
   U.rh=new THREE.Mesh(RHG,vmMat);U.rh.scale.setScalar(.6);U.rh.visible=false;g.add(U.rh);
   if(MAGG[k]){U.mag=new THREE.Mesh(MAGG[k].g,vmMat);g.add(U.mag);U.mdir=new THREE.Vector3(...MAGG[k].d);U.hoff=new THREE.Vector3(...MAGG[k].h);}
-  if(U.rt.startsWith('clip')||U.rt==='enbloc'){U.clip=new THREE.Mesh(U.rt==='enbloc'?ENBLOC:STRIPC,vmMat);U.clip.visible=false;g.add(U.clip);U.cb=new THREE.Vector3(...({enfield:[0,.03,-.01],sniper:[-.03,.03,-.01],kar:[0,.025,-.02],garand:[0,-.017,-.042],m1c:[0,-.017,-.042],spring:[0,.025,-.02],johnson:[.0,.028,-.03]}[k]));}
+  if(U.rt.startsWith('clip')||U.rt==='enbloc'){U.clip=new THREE.Mesh(U.rt==='enbloc'?ENBLOC:STRIPC,vmMat);U.clip.visible=false;g.add(U.clip);U.cb=new THREE.Vector3(...({enfield:[0,.03,-.01],sniper:[-.03,.03,-.01],kar:[0,.025,-.02],garand:[0,-.017,-.042],m1c:[0,-.017,-.042],m1917e:[0,.028,-.02],spring:[0,.025,-.02],johnson:[.0,.028,-.03]}[k]));}
   if(k==='garand'||k==='m1c'){U.oprod=new THREE.Mesh(OPRODG,vmMat);U.oprod.position.set(.027,-.002,-.1);g.add(U.oprod);U.gbolt=new THREE.Mesh(GBOLT,vmMat);U.gbolt.position.set(0,.0205,-.025);g.add(U.gbolt);}
-  if(k==='kar'||k==='enfield'||k==='sniper'||k==='spring'){const bp=new THREE.Group();bp.position.set(0,k==='kar'||k==='spring'?0:.012,k==='kar'||k==='spring'?.06:.03);bp.add(new THREE.Mesh(BOLTG,vmMat));g.add(bp);U.boltG=bp;}
+  if(k==='kar'||k==='enfield'||k==='sniper'||k==='spring'||k==='m1917e'){const KL=k==='kar'||k==='spring'||k==='m1917e';const bp=new THREE.Group();bp.position.set(0,KL?0:.012,KL?.06:.03);bp.add(new THREE.Mesh(BOLTG,vmMat));g.add(bp);U.boltG=bp;}
   if(k==='mg42'){const cp=new THREE.Group();cp.position.set(0,.04,-.2);cp.add(new THREE.Mesh(MGCOVER,vmMat));g.add(cp);U.cover=cp;U.belt=new THREE.Mesh(MGBELT,vmMat);U.belt.position.set(0,.045,-.08);g.add(U.belt);U.handle=new THREE.Mesh(MGHANDLE,vmMat);U.handle.position.set(.04,.0,-.06);g.add(U.handle);}
   if(U.rt==='piat'){U.bomb=new THREE.Mesh(VMBOMB,vmMat);U.bomb.rotation.y=Math.PI;U.bomb.visible=false;g.add(U.bomb);}
   g.userData.muzzle=new THREE.Vector3(0,0,-({ppsh:.44,stg44:.5,g43:.66,m3:.3,shotgun:.58,m1911:.17,flamer:.63,flamde:.58,bazooka:.75,garand:.8,carbine:.52,bar:.88,pf:.5,sniper:.78,thompson:.48,piat:.62,enfield:1.08,kar:.97,sten:.35,bren:.69,mp40:.31,mg42:.68}[k]));
@@ -2256,7 +2333,7 @@ function startReload(){const w=curW();if(!w||reloading>0||swapT>0||w.cur>=WT[w.t
 const EJ=[],EJG={rifle:merge([part(CY(.0052,.0062,.058,7),BRS,0,0,0,Math.PI/2,0,0),part(CY(.0062,.0062,.004,7),0x9a7530,0,0,.03,Math.PI/2,0,0)]),
   pistol:merge([part(CY(.0058,.006,.022,7),BRS,0,0,0,Math.PI/2,0,0)]),carb:merge([part(CY(.0046,.005,.032,7),BRS,0,0,0,Math.PI/2,0,0)]),
   shell:merge([part(CY(.0095,.0095,.05,8),0xa8241c,0,0,0,Math.PI/2,0,0),part(CY(.01,.01,.016,8),BRS,0,0,.02,Math.PI/2,0,0)]),link:merge([part(BX(.014,.006,.02),0x33332e,0,0,0)])};
-const EJT={m1c:['rifle',[.012,.03,-.04],[.5,1.7,.2]],m1928:['pistol',[.026,.012,-.06],[1.3,.7,.3]],spring:['rifle',[.02,.03,-.03],[1,1,.3]],carbpara:['carb',[.016,.016,-.03],[1.1,1.2,.2]],johnson:['rifle',[.022,.02,-.05],[1.3,.9,.2]],reising:['pistol',[.02,.016,-.04],[1.2,.9,.2]],m1919:['rifle',[0,-.05,-.04],[.1,-.7,.1]],luger:['pistol',[0,.03,-.02],[.4,1.6,.3]],p38:['pistol',[.016,.03,-.06],[1.2,1,.3]],hipower:['pistol',[.016,.032,-.09],[1.2,1,.3]],garand:['rifle',[.012,.03,-.04],[.5,1.7,.2]],carbine:['carb',[.016,.016,-.03],[1.1,1.2,.2]],bar:['rifle',[.03,.01,-.07],[1.4,.6,.2]],thompson:['pistol',[.026,.012,-.08],[1.3,.7,.3]],m3:['pistol',[.036,.015,-.05],[1.3,.5,.2]],
+const EJT={w12:['shell',[.026,.004,-.01],[1.2,.8,.2]],auto5:['shell',[.024,.01,-.03],[1.3,.8,.2]],m2carb:['carb',[.016,.016,-.03],[1.1,1.2,.2]],m1917e:['rifle',[.02,.03,-.03],[1,1,.3]],udm42:['pistol',[.02,.016,-.04],[1.2,.9,.2]],jlmg:['rifle',[.024,.0,-.05],[1.3,.4,.2]],hdm:['pistol',[.016,.028,-.05],[1,1,.3]],m1c:['rifle',[.012,.03,-.04],[.5,1.7,.2]],m1928:['pistol',[.026,.012,-.06],[1.3,.7,.3]],spring:['rifle',[.02,.03,-.03],[1,1,.3]],carbpara:['carb',[.016,.016,-.03],[1.1,1.2,.2]],johnson:['rifle',[.022,.02,-.05],[1.3,.9,.2]],reising:['pistol',[.02,.016,-.04],[1.2,.9,.2]],m1919:['rifle',[0,-.05,-.04],[.1,-.7,.1]],luger:['pistol',[0,.03,-.02],[.4,1.6,.3]],p38:['pistol',[.016,.03,-.06],[1.2,1,.3]],hipower:['pistol',[.016,.032,-.09],[1.2,1,.3]],garand:['rifle',[.012,.03,-.04],[.5,1.7,.2]],carbine:['carb',[.016,.016,-.03],[1.1,1.2,.2]],bar:['rifle',[.03,.01,-.07],[1.4,.6,.2]],thompson:['pistol',[.026,.012,-.08],[1.3,.7,.3]],m3:['pistol',[.036,.015,-.05],[1.3,.5,.2]],
   m1911:['pistol',[.016,.03,-.09],[1.2,1,.3]],shotgun:['shell',[.026,.004,-.01],[1.2,.8,.2]],kar:['rifle',[.02,.03,-.03],[1,1,.3]],sniper:['rifle',[.02,.03,-.03],[1,1,.3]],enfield:['rifle',[.02,.03,-.03],[1,1,.3]],
   mp40:['pistol',[.02,.01,-.09],[1.3,.6,.2]],stg44:['carb',[.025,.01,-.06],[1.3,.7,.2]],g43:['rifle',[.034,.01,-.11],[1.3,.8,.2]],ppsh:['pistol',[.03,.012,-.08],[1.2,.8,.2]],sten:['pistol',[-.026,.01,-.06],[-1.3,.6,.2]],
   bren:['rifle',[0,-.05,-.08],[.1,-.6,.1]],mg42:['rifle',[0,-.05,-.05],[.1,-.8,.1]],m2:['rifle',[0,-.06,0],[0,-.8,.1]]};
@@ -2627,7 +2704,7 @@ function updateWeapon(dt){
   if(P.busy>0){y-=.25;}
   if(VU.boltG){let lift=0,back=0;if(d.bolt&&boltT>0){const q=1-boltT/.95;lift=q<.2?0:q<.35?(q-.2)/.15:q<.75?1:q<.88?1-(q-.75)/.13:0;back=q<.35?0:q<.5?(q-.35)/.15:q<.62?1:q<.75?1-(q-.62)/.13:0;}
     if(reloading>0){const t=1-reloading/d.reload;lift=t<.06?t/.06:t>.92?Math.max(0,1-(t-.92)/.05):1;back=t<.08?Math.max(0,(t-.03)/.05):t>.88?Math.max(0,1-(t-.88)/.04):1;}
-    VU.boltG.rotation.z=-lift*1.45;VU.boltG.position.z=(w.t==='kar'||w.t==='spring'?.06:.03)+back*.085;}
+    VU.boltG.rotation.z=-lift*1.45;VU.boltG.position.z=(['kar','spring','m1917e'].includes(w.t)?.06:.03)+back*.085;}
   if(d.bolt&&boltT>0){if(!VU.ej&&boltT<.55){VU.ej=1;ejectCase(w.t);}if(boltT-dt<=0)VU.ej=0;boltT-=dt;if(boltT<.75){const t=Math.sin((.75-boltT)/.75*Math.PI);rzz+=t*.18;y-=t*.02;}}
   if(VU.cover){VU.cover.rotation.x=0;VU.belt.visible=true;VU.belt.position.x=0;VU.handle.position.z=-.06;
     if(reloading>0){const t=1-reloading/d.reload,bump=Math.sin(t*Math.PI);rzz-=.45*bump;rxx+=.12*bump;y-=.03*bump;
@@ -5056,10 +5133,11 @@ function loop(now){
 }
 
 // ================= HOME PAGE: beach backdrop, Play Campaigns, Appearance, Shop =================
+const BOOTS=['M1938 Leggings','Corcoran Jump Boots','M1943 Buckle Boots','Shoepacs','M1944 Arctic Overshoes','German Jackboots','Puttees','10th Mountain Ski Boots'];
 const UNIC=[{n:'M1941 Field Jacket',uni:0xa58f66,uniD:0x8a7550,pants:0x76664a,sl:0xa48c62},{n:'M1943 Field Jacket',uni:0x6c6a48,uniD:0x57553a,pants:0x625f44,sl:0x6c6a48},{n:'HBT Fatigues',uni:0x5c6a4a,uniD:0x4a573b,pants:0x5c6a4a,sl:0x5c6a4a},
   {n:'M1942 Jump Suit',uni:0xb3a27a,uniD:0x9a8a62,pants:0xa8966c,sl:0xb3a27a},{n:'Tanker Jacket',uni:0x6e5e3e,uniD:0x5a4c30,pants:0x5a5038,sl:0x6e5e3e},{n:'Mackinaw Coat',uni:0x8e7d58,uniD:0x766848,pants:0x625f44,sl:0x8e7d58},
   {n:'Officer\'s Ike Jacket',uni:0x56482e,uniD:0x463a24,pants:0x9a8a78,sl:0x56482e},{n:'Snow Smock',uni:0xe6e4dc,uniD:0xcac8c0,pants:0xdcdad2,sl:0xe6e4dc}];
-const HATS=['M1 Helmet','M1 with Netting','Netting &amp; Leaves','Medic Helmet','Bareheaded','M2 Paratrooper Helmet','Ranger Helmet','Officer\'s Helmet','Knit Wool Cap','Garrison Cap','Tanker Helmet','Officer\'s Service Cap'];
+const HATS=['M1 Helmet','M1 with Netting','Netting &amp; Leaves','Medic Helmet','Bareheaded','M2 Paratrooper Helmet','Ranger Helmet','Officer\'s Helmet','Knit Wool Cap','Garrison Cap','Tanker Helmet','Officer\'s Service Cap','MP Helmet','M1917A1 Kelly Helmet','HBT Field Cap','Jeep Cap','M1 with Burlap Cover'];
 const RANKS=[['Private','PVT.',0],['Private First Class','PFC.',800],['Corporal','CPL.',2000],['Sergeant','SGT.',4000],['Staff Sergeant','S/SGT.',6500],['Technical Sergeant','T/SGT.',9500],['Master Sergeant','M/SGT.',13000],['Second Lieutenant','2ND LT.',17500],['First Lieutenant','1ST LT.',23000],['Captain','CAPT.',30000],['Major','MAJ.',40000]];
 const SHOP=[{k:'garand',p:0,d:'The standard rifle of the US Army. Eight-round clip, hits hard, pings when empty.'},
  {k:'carbine',p:500,d:'Light and handy with a 15-round magazine. Weaker than the Garand, but fast follow-up shots.'},
@@ -5081,6 +5159,12 @@ const SHOP=[{k:'garand',p:0,d:'The standard rifle of the US Army. Eight-round cl
  {k:'m1c',p:2800,d:'M1C sniper Garand with the M84 scope on the side and a leather cheek pad. Eight fast aimed shots.',rank:3},
  {k:'sniper',p:3000,d:'Springfield M1903A4 with a scope. One shot, one kill, if you keep your nerve.',rank:3},
  {k:'m1919',p:3200,d:'Browning M1919A6. A belt-fed machine gun with a bipod and shoulder stock. 100 rounds before reloading.',rank:3},
+ {k:'udm42',p:1100,d:'United Defense M42. A walnut-stocked 9mm submachine gun dropped to the OSS and the Resistance.'},
+ {k:'m1917e',p:1000,d:'M1917 Enfield. The rifle most doughboys carried in 1918: six rounds, a long reach and the dog-leg bolt.'},
+ {k:'w12',p:1700,d:'Winchester Model 12 trench gun. Slicker than the 1897, with a ventilated heat shield and a bayonet lug.',rank:1},
+ {k:'auto5',p:1900,d:'Browning Auto-5. The humpback semi-automatic shotgun: five shells as fast as you can pull the trigger.',rank:2},
+ {k:'m2carb',p:2400,d:'M2 carbine. The select-fire carbine with the 30-round banana magazine. Light, fast and fully automatic.',rank:2},
+ {k:'jlmg',p:2900,d:'Johnson M1941 light machine gun. Side-mounted 20-round magazine and a bipod. Loved by the Paramarines and the First Special Service Force.',rank:3},
  {k:'flamer',p:3500,d:'M2 flamethrower. Burns out bunkers and trenches. Short range, terrifying.',rank:4}];
 const GEAR=[{k:'hat1',p:250,n:'M1 with Netting',d:'Camouflage net laced over the helmet, the way the veterans wear it.'},
  {k:'hat2',p:450,n:'Netting & Leaves',d:'Net stuffed with bocage leaves. Breaks up your outline in the hedgerows.',rank:2},
@@ -5095,6 +5179,18 @@ const GEAR=[{k:'hat1',p:250,n:'M1 with Netting',d:'Camouflage net laced over the
  {k:'hat9',p:350,n:'Garrison Cap',d:'The folding side cap with infantry blue piping.'},
  {k:'hat10',p:900,n:'Tanker Helmet',d:'The padded Rawlings crash helmet with goggles. Built for bouncing around inside a Sherman.',rank:2},
  {k:'hat11',p:1800,n:'Officer\'s Service Cap',d:'The crushed peaked cap with the eagle badge. For officers who never wear a helmet.',rank:5},
+ {k:'hat12',p:500,n:'MP Helmet',d:'White band and the big black MP letters of the Military Police.',rank:1},
+ {k:'hat13',p:600,n:'M1917A1 Kelly Helmet',d:'The flat "doughboy" helmet still worn by some units in North Africa in 1942.'},
+ {k:'hat14',p:250,n:'HBT Field Cap',d:'The herringbone twill cap with a short visor, worn in camp and behind the lines.'},
+ {k:'hat15',p:300,n:'Jeep Cap',d:'The OD knit cap with a small visor, called the jeep cap or beanie.'},
+ {k:'hat16',p:700,n:'M1 with Burlap Cover',d:'Burlap and scrim strips tied over the helmet to kill the shine and break up the outline.',rank:1},
+ {k:'boot1',p:600,n:'Corcoran Jump Boots',d:'The tall laced brown jump boots of the paratroopers. Every GI wanted a pair.',rank:1},
+ {k:'boot2',p:450,n:'M1943 Buckle Boots',d:'The double-buckle combat boots that replaced the leggings late in 1944.'},
+ {k:'boot3',p:500,n:'Shoepacs',d:'Rubber-bottomed winter boots with leather uppers. Warm and waterproof, terrible for marching.'},
+ {k:'boot4',p:550,n:'M1944 Arctic Overshoes',d:'Black rubber overshoes with four buckles, pulled on over the leggings in the snow.'},
+ {k:'boot5',p:900,n:'German Jackboots',d:'Captured marching boots, polished black. Hobnailed soles.',rank:2},
+ {k:'boot6',p:300,n:'Puttees',d:'Wool wrappings wound round the lower leg over ankle boots, as worn by the British and many Red Army men.'},
+ {k:'boot7',p:700,n:'10th Mountain Ski Boots',d:'The heavy leather ski-mountain boots with wool ski socks rolled over the top.',rank:1},
  {k:'uni3',p:900,n:'M1942 Jump Suit',d:'The tan paratrooper jump suit with big cargo pockets, as worn on D-Day night.',rank:1},
  {k:'uni4',p:700,n:'Tanker Jacket',d:'The zippered windbreaker with knit cuffs that every GI tried to steal from the tank crews.'},
  {k:'uni5',p:650,n:'Mackinaw Coat',d:'The heavy canvas coat with a wool lining for the cold Normandy nights.'},
@@ -5102,7 +5198,7 @@ const GEAR=[{k:'hat1',p:250,n:'M1 with Netting',d:'Camouflage net laced over the
  {k:'uni7',p:1000,n:'Snow Smock',d:'White over-whites for the coming winter in the Ardennes.',rank:3}];
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v?Object.assign(d,v):d;}catch(e){return d;}};
 const BANK=ld('tgwh_us_bank',{usd:0,xp:0,owned:['garand'],eq:'garand',won:{}});
-const LOOK=ld('tgwh_us_look',{name:'Jack Miller',hat:0,uni:0,face:3});
+const LOOK=ld('tgwh_us_look',{name:'Jack Miller',hat:0,uni:0,face:3});if(LOOK.boot==null)LOOK.boot=0;
 const SET=ld('tgwh_us_set',{sens:1,vol:.7});
 const saveBank=()=>{try{localStorage.setItem('tgwh_us_bank',JSON.stringify(BANK));}catch(e){}};
 const saveLook=()=>{try{localStorage.setItem('tgwh_us_look',JSON.stringify(LOOK));}catch(e){}};
@@ -5124,7 +5220,17 @@ const HP={r:null,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(26,1,.1
 HP.scene.add(HP.root);HP.scene.add(new THREE.HemisphereLight(0xf4f0e6,0x5a5a50,.78));
 {const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(-3,5,-4);HP.scene.add(dl);const bl=new THREE.DirectionalLight(0xc8d8ff,.35);bl.position.set(4,2,3);HP.scene.add(bl);}
 
-function uniGeos(u){if(u===0)return null;const k='u'+u;if(!HP.cache[k])HP.cache[k]=blockyGeos(true,UNIC[u]);return HP.cache[k];}
+function bootShin(pants,b){const R=[part(BX(.29,.18,.29),pants,0,-.09,0)];
+  if(b===1)R.push(part(BX(.3,.3,.3),0x6a3e1e,0,-.27,0),part(BX(.31,.03,.31),0x5a321a,0,-.13,0),part(BX(.3,.08,.35),0x4a2a14,0,-.43,-.02),...[0,1,2,3].map(i=>part(BX(.08,.01,.012),0xc8b088,0,-.16-i*.06,-.152)));
+  else if(b===2)R.push(part(BX(.3,.22,.3),0x7a4a26,0,-.3,0),part(BX(.305,.14,.305),0x6a4220,0,-.2,0),part(BX(.06,.025,.01),0xb8b0a0,.12,-.17,-.155),part(BX(.06,.025,.01),0xb8b0a0,.12,-.23,-.155),part(BX(.3,.08,.35),0x4a2e16,0,-.43,-.02));
+  else if(b===3)R.push(part(BX(.3,.18,.3),0x8a6a44,0,-.24,0),part(BX(.31,.12,.36),0x2a2218,0,-.4,-.02),part(BX(.31,.04,.37),0x1e1a14,0,-.45,-.02));
+  else if(b===4)R.push(part(BX(.32,.2,.33),0x1a1a1a,0,-.34,-.005),part(BX(.32,.08,.36),0x101010,0,-.43,-.02),...[0,1,2,3].map(i=>part(BX(.08,.02,.01),0x8a8a86,.08,-.27-i*.04,-.172)),part(BX(.29,.1,.29),0xb3a57a,0,-.2,0));
+  else if(b===5)R.push(part(BX(.31,.32,.31),0x0e0e0e,0,-.27,0),part(BX(.315,.02,.315),0x3a3a3a,0,-.12,0),part(BX(.31,.08,.36),0x0a0a0a,0,-.43,-.02),part(BX(.1,.25,.005),0x4a4a4a,.08,-.27,-.157));
+  else if(b===6){R.push(part(BX(.3,.08,.35),0x3a2a1a,0,-.43,-.02));for(let i=0;i<6;i++)R.push(part(BX(.305,.05,.305),i%2?0x8a7a54:0x7e6e4a,0,-.17-i*.045,0,0,0,i%2?.12:-.12));}
+  else if(b===7)R.push(part(BX(.31,.18,.31),0x5a3a20,0,-.33,0),part(BX(.32,.08,.4),0x3a2614,0,-.43,-.04),part(BX(.31,.1,.31),0x7a7a70,0,-.2,0),part(BX(.3,.02,.06),0x2a1a0e,0,-.47,-.2));
+  else R.push(part(BX(.305,.24,.305),0xb3a57a,0,-.29,0),part(BX(.3,.08,.34),0x5a3a22,0,-.43,-.02));
+  return merge(R);}
+function uniGeos(u,b){b=b||0;if(u===0&&b===0)return null;const k='u'+u+'b'+b;if(!HP.cache[k]){const G=blockyGeos(true,UNIC[u]);if(b)G.shin=bootShin(UNIC[u].pants,b);HP.cache[k]=G;}return HP.cache[k];}
 // a free-standing GI (normal meshes, not instanced), posed by the game's own rig code
 const HATG={};
 function hatGeo(h){if(h<5)return null;if(HATG[h])return HATG[h];const B=FCA_B,OD=0x5a5e3e,W=0xf0eee6,L=[];
@@ -5137,9 +5243,14 @@ function hatGeo(h){if(h<5)return null;if(HATG[h])return HATG[h];const B=FCA_B,OD
   else if(h===9)L.push(part(BX(.17,.08,.37),0x6a6648,0,.345,0),part(BX(.172,.012,.372),0x3a5aa8,0,.385,0),part(BX(.05,.06,.37),0x5e5a3e,0,.37,0,0,0,0),part(BX(.02,.025,.02),0xb89a40,-.086,.35,-.12));
   else if(h===10){L.push(part(new THREE.SphereGeometry(.205,18,9,0,TAU,0,Math.PI/2),0x5a4a30,0,.22,0,0,0,0,1,.85,1.05));for(let i=-2;i<=2;i++)L.push(part(BX(.03,.03,.42),0x4a3c26,i*.06,.37-Math.abs(i)*.03,0));
     for(const sx of[-1,1])L.push(part(BX(.03,.16,.12),0x4a3c26,sx*.19,.18,0));L.push(part(CY(.035,.035,.025,10),0x8a9aa0,-.055,.38,-.15,Math.PI/2.4,0,0),part(CY(.035,.035,.025,10),0x8a9aa0,.055,.38,-.15,Math.PI/2.4,0,0),part(BX(.2,.02,.03),0x3a2a1a,0,.38,-.14));}
+  else if(h===12){L.push(B.head.geometry,part(new THREE.CylinderGeometry(.214,.212,.055,24,1,true),0xf0eee6,0,.33,0));for(const sx of[-1,1])L.push(part(BX(.012,.05,.008),0x1a1a1a,-.05+sx*.0,.42,-.205),part(BX(.012,.05,.008),0x1a1a1a,-.02,.42,-.205),part(BX(.03,.012,.008),0x1a1a1a,-.035,.44,-.205,0,0,.6),part(BX(.012,.05,.008),0x1a1a1a,.025,.42,-.205),part(BX(.025,.03,.008),0x1a1a1a,.04,.435,-.205));}
+  else if(h===13)L.push(part(new THREE.SphereGeometry(.19,18,8,0,TAU,0,Math.PI/2),0x5a5e3e,0,.27,0,0,0,0,1,.55,1),part(CY(.33,.33,.02,24),0x555938,0,.27,0),part(new THREE.TorusGeometry(.33,.008,5,24),0x4a4e30,0,.27,0,Math.PI/2,0,0),part(BX(.02,.14,.012),0x4a3020,.15,.19,0,0,0,-.3),part(BX(.02,.14,.012),0x4a3020,-.15,.19,0,0,0,.3));
+  else if(h===14)L.push(part(CY(.19,.19,.11,18),0x6a7a4a,0,.33,0),part(CY(.19,.19,.02,18),0x5e6e40,0,.39,0),part(BX(.26,.02,.12),0x5a6a3c,0,.29,-.2,.25,0,0));
+  else if(h===15)L.push(part(new THREE.SphereGeometry(.19,18,9,0,TAU,0,Math.PI/2),0x5e6040,0,.21,0,0,0,0,1,.82,1),part(CY(.192,.192,.06,18),0x54563a,0,.22,0),part(BX(.24,.02,.1),0x54563a,0,.24,-.2,.3,0,0));
+  else if(h===16){L.push(B.head.geometry,part(new THREE.SphereGeometry(.218,20,9,0,TAU,0,Math.PI/2),0x9a8660,0,.3,0,0,0,0,1,.92,1.04));for(let i=0;i<7;i++)L.push(part(BX(.03,.012,.12),[0x6a6a3a,0x8a7a50,0x4a5a2e][i%3],rand(-.12,.12),.43+rand(-.02,.02),rand(-.12,.12),rand(-.3,.3),rand(0,3),rand(-.3,.3)));}
   else if(h===11)L.push(part(CY(.2,.18,.11,18),0x5e5a3e,0,.36,0),part(CY(.235,.23,.035,18),0x6a6648,0,.425,.01,-.08,0,0),part(BX(.26,.02,.12),0x2a1e14,0,.31,-.19,.35,0,0),part(BX(.06,.06,.01),0xc8a040,0,.38,-.205),part(BX(.36,.02,.01),0x8a6a2a,0,.33,-.19));
   return HATG[h]=merge(L);}
-function soldierGroup(L,o){o=o||{};const grp=new THREE.Group(),B=FCA_B,G=uniGeos(L.uni),wk=o.w||'garand';ensureLeaf(B);ensureMed(B);
+function soldierGroup(L,o){o=o||{};const grp=new THREE.Group(),B=FCA_B,G=uniGeos(L.uni,L.boot||0),wk=o.w||'garand';ensureLeaf(B);ensureMed(B);
   const mk=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.matrixAutoUpdate=false;m.frustumCulled=false;grp.add(m);return m;};
   const F={blocky:true,shx:B.shx,shy:B.shy,hipx:B.hipx,hy:B.hy,fl:B.fl};
   const HG=hatGeo(L.hat);for(const k of['hips','torso','head','net','dec','uarm','farm','thigh','shin','leaf','med','f'+L.face]){const src=B[k];const geo=k==='head'&&HG?HG:(G&&G[k]&&['hips','torso','uarm','farm','thigh','shin'].includes(k))?G[k]:src.geometry;const mat=src.material;const ms={};
@@ -5211,13 +5322,13 @@ function renderHomeScene(){homeCam();if(HFOR.mist){const p=HFOR.mist.geometry.at
 function modal(id){for(const m of document.querySelectorAll('#home .hmodal'))m.classList.toggle('hidden',m.id!==id);$('hMain').classList.toggle('dim',!!id);}
 function lookUI(){
   $('hName').value=LOOK.name;const oh=HATS.map((_,v)=>v).filter(v=>ownsLook('hat',v)).length,ou=UNIC.map((_,v)=>v).filter(v=>ownsLook('uni',v)).length;
-  $('vHat').innerHTML=HATS[LOOK.hat]+`<small>${oh} OF ${HATS.length} OWNED</small>`;$('vUni').innerHTML=UNIC[LOOK.uni].n+`<small>${ou} OF ${UNIC.length} OWNED</small>`;$('vFace').textContent='No. '+(LOOK.face+1)+' of '+NFACE;
+  $('vHat').innerHTML=HATS[LOOK.hat]+`<small>${oh} OF ${HATS.length} OWNED</small>`;$('vUni').innerHTML=UNIC[LOOK.uni].n+`<small>${ou} OF ${UNIC.length} OWNED</small>`;$('vFace').textContent='No. '+(LOOK.face+1)+' of '+NFACE;{const ob=BOOTS.map((_,v)=>v).filter(v=>ownsLook('boot',v)).length;$('vBoot').innerHTML=BOOTS[LOOK.boot||0]+`<small>${ob} OF ${BOOTS.length} OWNED</small>`;}
   const nm=(LOOK.name||'Soldier').replace(/[<>&]/g,''),ri=rankOf(BANK.xp),R=RANKS[ri],nx=RANKS[ri+1];
   $('hPlate').innerHTML=R[1]+' '+nm.toUpperCase()+'<span>'+R[0].toUpperCase()+' · 116TH INFANTRY</span>';
   $('hWelcome').innerHTML=`Welcome, ${R[1]} <b>${nm.split(' ').pop()}</b>!`;$('hRub').textContent='$ '+BANK.usd.toLocaleString();$('hPog').innerHTML=insignia(ri,30);
   $('hRank').innerHTML=`<b>${R[0].toUpperCase()}</b> · ${BANK.xp.toLocaleString()} XP`+(nx?`<i><u style="width:${Math.round((BANK.xp-R[2])/(nx[2]-R[2])*100)}%"></u></i><span>NEXT: ${nx[0].toUpperCase()} AT ${nx[2].toLocaleString()} XP</span>`:'<span>HIGHEST RANK</span>');
   const PL=MISS.filter(m=>m.k in PROG),done=PL.filter(m=>PROG[m.k]).length,nxt=PL.find(m=>!PROG[m.k]);$('hProg').textContent=`BATTLES WON ${done} / ${PL.length}`+(nxt?` · NEXT: ${nxt.t.toUpperCase()}`:'');}
-function cycleLook(k,d){const n={hat:HATS.length,uni:UNIC.length,face:NFACE}[k];let v=LOOK[k];for(let t=0;t<n;t++){v=(v+d+n)%n;if(k==='face'||ownsLook(k,v))break;}LOOK[k]=v;saveLook();lookUI();buildPreview();tone(520+d*60,.04,.05,'square');}
+function cycleLook(k,d){const n={hat:HATS.length,uni:UNIC.length,boot:BOOTS.length,face:NFACE}[k];let v=LOOK[k];for(let t=0;t<n;t++){v=(v+d+n)%n;if(k==='face'||ownsLook(k,v))break;}LOOK[k]=v;saveLook();lookUI();buildPreview();tone(520+d*60,.04,.05,'square');}
 function applyLookVM(){const sl=new THREE.Color(UNIC[LOOK.uni].sl),s0=new THREE.Color(0xa48c62);
   for(const k in VMS){const U=VMS[k]&&VMS[k].userData;if(!U||!U.armsB)continue;for(const [mesh,key] of [[U.armsB,'c0'],[U.armsLB,'c1']]){if(!mesh)continue;const c=mesh.geometry.attributes.color;if(!c)continue;if(!U[key])U[key]=c.array.slice();const C0=U[key];
     for(let i=0;i<c.count;i++){const r=C0[i*3],g=C0[i*3+1],b=C0[i*3+2];if(Math.abs(r-s0.r)<.02&&Math.abs(g-s0.g)<.02&&Math.abs(b-s0.b)<.02)c.setXYZ(i,sl.r,sl.g,sl.b);else c.setXYZ(i,r,g,b);}c.needsUpdate=true;}}}
@@ -5228,35 +5339,38 @@ function weaponThumb(k){if(HP.thumbs[k])return HP.thumbs[k];if(!ensureHP())retur
   const L=Math.max(sz.x,sz.y*2.3,sz.z),cam=new THREE.OrthographicCamera(-L*.55,L*.55,L*.26,-L*.26,.1,20);cam.position.set(0,0,5);cam.lookAt(0,0,0);
   HP.r.setSize(320,150,false);HP.r.render(sc,cam);const u=HP.r.domElement.toDataURL('image/png');HP.thumbs[k]=u;return u;}
 function gearThumb(it){const key='g_'+it.k+'_'+LOOK.face;if(HP.thumbs[key])return HP.thumbs[key];if(!ensureHP())return'';
-  const L={...LOOK};if(it.k[0]==='h')L.hat=+it.k.slice(3);else L.uni=+it.k.slice(3);
+  const L={...LOOK};{const[t,v]=lookKey(it.k);L[t]=v;}
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xf4f0e6,0x5a5a50,1));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(-2,3,-3);sc.add(dl);
-  const g=soldierGroup(L,{w:'garand',aim:0});g.rotation.y=-.5;sc.add(g);const hat=it.k[0]==='h';
-  const cam=new THREE.PerspectiveCamera(hat?20:30,320/150,.1,20);cam.position.set(0,hat?1.75:1.35,-3.2);cam.lookAt(0,hat?1.68:1.2,0);
+  const g=soldierGroup(L,{w:'garand',aim:0});g.rotation.y=-.5;sc.add(g);const hat=it.k[0]==='h',boot=it.k.startsWith('boot');
+  const cam=new THREE.PerspectiveCamera(hat||boot?20:30,320/150,.1,20);cam.position.set(0,hat?1.75:boot?.45:1.35,-3.2);cam.lookAt(0,hat?1.68:boot?.3:1.2,0);
   HP.r.setSize(320,150,false);HP.r.render(sc,cam);const u=HP.r.domElement.toDataURL('image/png');HP.thumbs[key]=u;return u;}
 let shopTab='p';const shopSel={p:'garand',s:'m1911',e:'nade2',c:'hat1'};
 const SEC=[{k:'m1911',p:600,d:'Colt M1911A1. Seven rounds of .45 for when the rifle runs dry. Carried in your second slot.'},
  {k:'m1917',p:450,d:'Smith & Wesson M1917 revolver. Six .45 rounds, heavy trigger, never jams.'},
  {k:'luger',p:800,d:'Captured Luger P08. The souvenir every GI wanted. Eight rounds of 9mm with the toggle action.'},
  {k:'p38',p:900,d:'Captured Walther P38. A double-action German service pistol, eight rounds.'},
+ {k:'victory',p:400,d:'Smith & Wesson Victory Model. A plain .38 revolver for aircrew, MPs and rear-echelon men.'},
+ {k:'liberator',p:250,d:'FP-45 Liberator. A crude single-shot .45 made to be dropped behind enemy lines. One shot, then pray.'},
+ {k:'hdm',p:1600,d:'High Standard HD-M with the OSS suppressor. A quiet .22 for quiet work.',rank:2},
  {k:'hipower',p:1100,d:'Browning Hi-Power. Thirteen rounds of 9mm, carried by Allied paratroopers and commandos.',rank:1},
  {k:'bazooka',p:3000,d:'M1 "Bazooka" rocket launcher. Knocks out tanks, bunkers and machine-gun nests. Carried in your second slot with five rockets.',rank:2}];
 const EQUIP=[{k:'nade2',p:300,n:'Grenade Pouch',d:'Two extra Mk 2 fragmentation grenades at the start of every mission.'},
  {k:'med1',p:350,n:'Medic Pouch',d:'One extra first aid kit at the start of every mission.'},
  {k:'bando',p:500,n:'Ammo Bandolier',d:'Fifty percent more reserve ammunition for your primary weapon.',rank:1}];
-const RNG={m1c:.95,spring:.85,johnson:.8,m1919:.72,m1928:.38,reising:.38,carbpara:.58,m1917:.24,luger:.26,p38:.26,hipower:.28,g43:.75,flamer:.12,sten:.34,sniper:1,garand:.82,kar:.8,enfield:.8,bar:.75,bazooka:.7,carbine:.62,stg44:.6,thompson:.4,mp40:.4,m3:.36,m1911:.26,shotgun:.2};
+const RNG={w12:.2,auto5:.22,m2carb:.55,m1917e:.84,udm42:.36,jlmg:.7,victory:.22,hdm:.2,liberator:.08,m1c:.95,spring:.85,johnson:.8,m1919:.72,m1928:.38,reising:.38,carbpara:.58,m1917:.24,luger:.26,p38:.26,hipower:.28,g43:.75,flamer:.12,sten:.34,sniper:1,garand:.82,kar:.8,enfield:.8,bar:.75,bazooka:.7,carbine:.62,stg44:.6,thompson:.4,mp40:.4,m3:.36,m1911:.26,shotgun:.2};
 function eqIcon(k){const sv={nade2:'<ellipse cx="80" cy="62" rx="20" ry="25" fill="#4a5034"/><g stroke="#33382a" stroke-width="2.5"><path d="M60,52 H100 M60,64 H100 M60,76 H100 M70,38 V86 M80,37 V87 M90,38 V86"/></g><rect x="72" y="28" width="16" height="10" fill="#6a6a62"/><path d="M88,30 Q104,28 101,48" stroke="#8a8a80" stroke-width="3" fill="none"/><ellipse cx="136" cy="62" rx="20" ry="25" fill="#4a5034"/><rect x="128" y="28" width="16" height="10" fill="#6a6a62"/>',
   med1:'<rect x="50" y="30" width="110" height="70" rx="10" fill="#5a6040"/><rect x="50" y="30" width="110" height="20" rx="8" fill="#4a5034"/><rect x="92" y="54" width="26" height="40" fill="#f0eee6"/><rect x="85" y="61" width="40" height="26" fill="#f0eee6"/><rect x="98" y="58" width="14" height="32" fill="#c0242c"/><rect x="89" y="67" width="32" height="14" fill="#c0242c"/>',
   bando:'<path d="M30,40 Q105,110 180,40" stroke="#6a6a48" stroke-width="22" fill="none"/>'+[0,1,2,3,4,5,6,7].map(i=>{const t=.1+i*.11,x=30+150*t,y=40+70*4*t*(1-t)*.98;return `<rect x="${x-6}" y="${y-12}" width="12" height="20" fill="#5a5a3c" stroke="#3a3a28"/><rect x="${x-3}" y="${y-22}" width="6" height="10" fill="#c8a040"/>`;}).join('')};
   return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 120">${sv[k]||''}</svg>`);}
 function shopList(t){return t==='p'?SHOP.map(it=>({...it,ty:'w'})):t==='s'?SEC.map(it=>({...it,ty:'w2'})):t==='e'?EQUIP.map(it=>({...it,ty:'e'})):GEAR.map(it=>({...it,ty:'g'}));}
 function shopState(it){const ri=rankOf(BANK.xp);let own=BANK.owned.includes(it.k)||it.p===0,act=false;
-  if(it.ty==='w')act=BANK.eq===it.k;else if(it.ty==='w2')act=BANK.eq2===it.k;else if(it.ty==='e')act=own;else{const t=it.k[0]==='h'?'hat':'uni';act=LOOK[t]===+it.k.slice(3);own=own||ownsLook(t,+it.k.slice(3));}
+  if(it.ty==='w')act=BANK.eq===it.k;else if(it.ty==='w2')act=BANK.eq2===it.k;else if(it.ty==='e')act=own;else{const[t,v]=lookKey(it.k);act=LOOK[t]===v;own=own||ownsLook(t,v);}
   const lock=!!(it.rank&&ri<it.rank&&!own);return{own,act,lock,can:BANK.usd>=it.p};}
 function shopName(it){return it.ty==='w'||it.ty==='w2'?WT[it.k].name:it.n;}
 function shopThumb(it){return it.ty==='w'||it.ty==='w2'?weaponThumb(it.k):it.ty==='e'?eqIcon(it.k):gearThumb(it);}
 function shopAct(it){const st=shopState(it);
   if(!st.own){if(st.lock||!st.can)return;BANK.usd-=it.p;BANK.owned.push(it.k);tone(880,.08,.12,'square',1320);}else tone(660,.05,.06,'square');
-  if(it.ty==='w')BANK.eq=it.k;else if(it.ty==='w2')BANK.eq2=(st.own&&BANK.eq2===it.k)?null:it.k;else if(it.ty==='g'){const t=it.k[0]==='h'?'hat':'uni';LOOK[t]=+it.k.slice(3);saveLook();}
+  if(it.ty==='w')BANK.eq=it.k;else if(it.ty==='w2')BANK.eq2=(st.own&&BANK.eq2===it.k)?null:it.k;else if(it.ty==='g'){const[t,v]=lookKey(it.k);LOOK[t]=v;saveLook();}
   saveBank();shopUI();lookUI();}
 function shopBtn(it,st,big){if(st.act)return it.ty==='w2'?{t:'UNEQUIP',c:'eq',on:true}:{t:it.ty==='e'?'OWNED ✓':it.ty==='g'?'WEARING ✓':'EQUIPPED ✓',c:'eq',on:false};
   if(st.own)return{t:it.ty==='g'?'WEAR':'EQUIP',c:'go',on:true};if(st.lock)return{t:big?'🔒 '+RANKS[it.rank][0].toUpperCase():'🔒 LOCKED',c:'',on:false};return{t:it.p?'BUY':'CLAIM',c:'',on:st.can};}
@@ -5270,7 +5384,7 @@ function shopUI(){$('sRub').textContent=BANK.usd.toLocaleString();
   $('dName').textContent=shopName(it);$('dImg').src=shopThumb(it);$('dDesc').textContent=it.d;
   if(it.ty==='w'||it.ty==='w2'){const W=WT[it.k],bars=[['Damage',W.proj?1:Math.min(1,W.dmg/150)],['Accuracy',clamp(1-W.ads*40-W.spread*8,.1,1)],['Range',RNG[it.k]||.5],['Fire Rate',clamp(1/W.rate/12,.06,1)]];
     $('dStats').innerHTML=bars.map(([n,v])=>`<span>${n}</span><div class="bar"><i style="width:${Math.round(v*100)}%"></i></div>`).join('')+`<span>Magazine</span><span>${W.mag} rds · ${W.auto?'automatic':W.bolt?'bolt action':W.proj?'single shot':'semi-auto'}</span>`;$('dStats').style.display='';}
-  else{$('dStats').innerHTML=it.ty==='e'?'<span>Slot</span><span>Equipment · always active once owned</span>':`<span>Slot</span><span>${it.k[0]==='h'?'Headgear':'Uniform'}</span>`;}
+  else{$('dStats').innerHTML=it.ty==='e'?'<span>Slot</span><span>Equipment · always active once owned</span>':`<span>Slot</span><span>${{hat:'Headgear',uni:'Uniform',boot:'Boots'}[lookKey(it.k)[0]]}</span>`;}
   $('dBuy').textContent=b.t;$('dBuy').className=b.c==='eq'?'eq':'';$('dBuy').disabled=!b.on;
   $('dPrice').innerHTML=st.own?'':`<i class="coin">★</i>${it.p.toLocaleString()}`;
   $('dBuy').onclick=()=>shopAct(it);
@@ -5285,7 +5399,8 @@ function shopSoldierBack(){const cv=HP.r&&HP.r.domElement;if(cv&&HP.home0&&cv.pa
   host.addEventListener('pointermove',e=>{if(drag==null)return;HP.yaw+=(e.clientX-drag)*.012;drag=e.clientX;renderHome();});
   const up=()=>{drag=null;host.style.cursor='grab';};host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
   for(const b of document.querySelectorAll('#shTurn button'))b.onclick=()=>{const y0=HP.yaw,y1=y0+(+b.dataset.d)*Math.PI/4,t0=performance.now();const step=()=>{const u=Math.min(1,(performance.now()-t0)/260);HP.yaw=y0+(y1-y0)*u*(2-u);renderHome();if(u<1)requestAnimationFrame(step);};step();};}
-function wear(k){if(k[0]==='h')LOOK.hat=+k.slice(3);else LOOK.uni=+k.slice(3);saveLook();saveBank();shopUI();lookUI();}
+function lookKey(k){return k.startsWith('boot')?['boot',+k.slice(4)]:k[0]==='h'?['hat',+k.slice(3)]:['uni',+k.slice(3)];}
+function wear(k){const[t,v]=lookKey(k);LOOK[t]=v;saveLook();saveBank();shopUI();lookUI();}
 // ---- pay and promotion at the end of a mission
 function payout(win){const k=MISSION==='cobra'?(XM[OP]?XM[OP].prog:'cobra'):'dday';const kills=stats.kills-(stats._paidK||0);stats._paidK=stats.kills;
   let usd=kills*5,xp=kills*10;const r0=rankOf(BANK.xp);
@@ -5299,7 +5414,7 @@ function showHome(){
   for(const e of document.querySelectorAll('.say'))e.style.display='none';$('radio').style.opacity=0;
   $('home').classList.remove('hidden');modal(null);lookUI();enterBackdrop();homeCam();}
 {
-  for(const[k,id]of[['hat','Hat'],['uni','Uni'],['face','Face']]){$('p'+id).onclick=()=>cycleLook(k,-1);$('n'+id).onclick=()=>cycleLook(k,1);}
+  for(const[k,id]of[['hat','Hat'],['uni','Uni'],['boot','Boot'],['face','Face']]){$('p'+id).onclick=()=>cycleLook(k,-1);$('n'+id).onclick=()=>cycleLook(k,1);}
   $('hName').oninput=e=>{LOOK.name=e.target.value.slice(0,22);saveLook();lookUI();};$('hName').onkeydown=e=>e.stopPropagation();
   $('bPlay').onclick=()=>{initAudio();if(master)master.gain.value=SET.vol;applyLookVM();leaveBackdrop();$('home').classList.add('hidden');showCamp();};
   $('bLook').onclick=()=>{initAudio();modal('mLook');ensureHP();buildPreview();};
