@@ -3574,7 +3574,7 @@ function playerDeathAnim(dt){
   if(t>3.4)endGame(false);
 }
 // ================= CAMPAIGN MAP / MISSION SELECT =================
-let PROG={dday:0,cobra:0,falaise:0,argentan:0};try{const s=JSON.parse(localStorage.getItem('tgwh_prog')||'null');if(s)PROG=Object.assign(PROG,s);}catch(e){}
+let PROG={dday:0,cobra:0,falaise:0,argentan:0,chambois:0};try{const s=JSON.parse(localStorage.getItem('tgwh_prog')||'null');if(s)PROG=Object.assign(PROG,s);}catch(e){}
 function saveProg(){try{localStorage.setItem('tgwh_prog',JSON.stringify(PROG));}catch(e){}}
 let FLAGURL=null;
 function flagURLs(){if(!FLAGURL)FLAGURL={us:usFlag().toDataURL(),uk:unionJack().toDataURL(),ca:redEnsign().toDataURL(),de:nazi().toDataURL()};return FLAGURL;}
@@ -3596,6 +3596,7 @@ const MISS=[
   {k:'dday',t:'D-DAY',d:'June 6, 1944',loc:'Omaha Beach, Normandy',desc:'Land at Omaha with the 1st Infantry Division, blow the wire at the seawall, clear the trenches and raise the flag over the bluff.'},
   {k:'cobra',t:'OPERATION COBRA',d:'July 25, 1944',loc:'West of Saint-Lô, Normandy',desc:'Breakout to Marigny. Breakfast at the bivouac, then ride six 3rd Armored Shermans east while the company marches behind. Clear the village, chase down retreating Germans, knock out the artillery gun and take the main trench, then race two trucks to rescue a surrounded company.'},
   {k:'argentan',t:'ARGENTAN',d:'August 20, 1944',loc:'Argentan, Normandy',desc:'The southern jaw of the Falaise Gap. Cross the open fields under mortar fire with the 80th Infantry Division, storm the rail yard and the station, fight up the main street, knock out a Panther with a bazooka and silence the snipers in the Saint-Germain church tower.'},
+  {k:'chambois',t:'CHAMBOIS',d:'August 19, 1944',loc:'Chambois, Normandy',desc:'Close the Falaise Gap with the 90th Infantry Division. Fight through an orchard under mortar fire, clear the main street, hold the square against waves of Germans trying to break out of the pocket, silence the snipers on the Donjon and link up with the Polish 1st Armoured Division.'},
   {k:'paris',t:'LIBERATION OF PARIS',d:'August 25, 1944'},
   {k:'hurtgen',t:'HÜRTGEN FOREST',d:'November 2, 1944'},
   {k:'bulge',t:'BATTLE OF THE BULGE',d:'December 16, 1944'}
@@ -3605,9 +3606,10 @@ const THUMB={
   cobra:'<svg viewBox="0 0 150 84"><rect width="150" height="84" fill="#7a8072"/><rect y="56" width="150" height="28" fill="#3f4a2c"/><g fill="#2c2f28"><path d="M20,22 h26 v2 h-26z M31,16 h4 v14 h-4z"/><path d="M70,12 h26 v2 h-26z M81,6 h4 v14 h-4z"/><path d="M108,26 h26 v2 h-26z M119,20 h4 v14 h-4z"/></g><g fill="#5a4a3a" opacity=".85"><ellipse cx="40" cy="58" rx="22" ry="12"/><ellipse cx="96" cy="56" rx="30" ry="15"/><ellipse cx="135" cy="60" rx="18" ry="10"/></g><path d="M0,66 Q20,60 40,66 T80,66 T120,64 T150,66 V70 H0Z" fill="#2b3a1e"/></svg>',
   argentan:'<svg viewBox="0 0 150 84"><rect width="150" height="84" fill="#8a8a80"/><rect y="56" width="150" height="28" fill="#6a6a44"/><g fill="#9a9384"><rect x="20" y="36" width="22" height="22"/><rect x="46" y="40" width="18" height="18"/><rect x="92" y="38" width="24" height="20"/></g><rect x="70" y="14" width="10" height="44" fill="#a89d84"/><path d="M68,14 L75,2 L82,14Z" fill="#45464d"/><g fill="#3a342e" opacity=".7"><ellipse cx="34" cy="26" rx="10" ry="14"/><ellipse cx="110" cy="24" rx="12" ry="16"/></g><rect x="96" y="60" width="26" height="8" fill="#5a5238"/><rect x="104" y="56" width="12" height="5" fill="#5a5238"/><rect x="90" y="58" width="12" height="2" fill="#5a5238"/></svg>',
   falaise:'<svg viewBox="0 0 150 84"><rect width="150" height="84" fill="#8a8470"/><rect y="50" width="150" height="34" fill="#4a5430"/><path d="M0,62 Q75,56 150,64 L150,70 Q75,62 0,68Z" fill="#7a6a50"/><g fill="#2a2624"><rect x="18" y="58" width="16" height="6"/><rect x="50" y="56" width="14" height="6"/><rect x="96" y="58" width="18" height="6"/></g><g fill="#3a342e" opacity=".75"><ellipse cx="28" cy="40" rx="10" ry="16"/><ellipse cx="104" cy="38" rx="12" ry="18"/></g><g fill="#ff8a30"><circle cx="26" cy="56" r="2.5"/><circle cx="104" cy="56" r="3"/></g><g fill="#2c2f28" transform="translate(70,18)"><rect x="-1" y="0" width="22" height="3"/><rect x="8" y="-5" width="4" height="13"/></g></svg>',
+  chambois:'<svg viewBox="0 0 150 84"><rect width="150" height="84" fill="#8c8678"/><rect y="58" width="150" height="26" fill="#5a6236"/><rect x="58" y="14" width="30" height="46" fill="#a69c86"/><g fill="#958b76"><rect x="58" y="10" width="5" height="5"/><rect x="67" y="10" width="5" height="5"/><rect x="76" y="10" width="5" height="5"/><rect x="84" y="10" width="4" height="5"/></g><g fill="#161412"><rect x="66" y="24" width="2" height="5"/><rect x="78" y="24" width="2" height="5"/><rect x="72" y="50" width="4" height="10"/></g><rect x="86" y="0" width="1.2" height="12" fill="#ddd"/><rect x="87" y="1" width="12" height="4" fill="#f4f2ee"/><rect x="87" y="5" width="12" height="4" fill="#d4213d"/><g fill="#2a2624"><rect x="10" y="62" width="16" height="6"/><rect x="110" y="64" width="20" height="6"/></g><g fill="#3a342e" opacity=".7"><ellipse cx="20" cy="44" rx="9" ry="14"/><ellipse cx="122" cy="46" rx="10" ry="15"/></g></svg>',
   lock:'<svg viewBox="0 0 150 84"><rect width="150" height="84" fill="#202120"/><rect x="62" y="38" width="26" height="20" rx="2" fill="#8d887a"/><path d="M66,38 v-6 a9,9 0 0 1 18,0 v6" fill="none" stroke="#8d887a" stroke-width="4"/></svg>'
 };
-function missionOpen(k){return k==='dday'||(k==='cobra'&&PROG.dday)||(k==='argentan'&&PROG.cobra);}
+function missionOpen(k){return k==='dday'||(k==='cobra'&&PROG.dday)||(k==='argentan'&&PROG.cobra)||(k==='chambois'&&PROG.argentan);}
 let campSel='dday';
 function buildCampMap(){
   const st=PROG.cobra?2:1,F=flagURLs(),L=CFL[st];let d=0;
@@ -3632,7 +3634,7 @@ function buildCampMap(){
       <text x="300" y="${st===2?250:280}" text-anchor="middle" font-size="16" letter-spacing="4" fill="#cfe2ff">ALLIED-HELD NORMANDY</text>
       <text x="${st===2?640:560}" y="${st===2?560:540}" text-anchor="middle" font-size="15" letter-spacing="3">GERMAN-OCCUPIED FRANCE</text>
     </g>
-    <g font-family="'Special Elite',monospace">${city(262,140,'CHERBOURG',-30,18)}${city(380,322,'CARENTAN',6,14)}${city(515,310,'BAYEUX',-20,16)}${city(640,372,'CAEN',8,4,1)}${city(430,432,'SAINT-LÔ',8,16,1)}${city(286,420,'PÉRIERS',-22,-8)}${city(232,458,'COUTANCES',-72,4)}${city(222,560,'AVRANCHES',8,4)}${city(400,522,'VIRE',8,4)}${city(765,249,'LE HAVRE',8,4)}${city(650,488,'FALAISE',8,4)}${city(690,600,'ARGENTAN',8,4)}</g>
+    <g font-family="'Special Elite',monospace">${city(262,140,'CHERBOURG',-30,18)}${city(380,322,'CARENTAN',6,14)}${city(515,310,'BAYEUX',-20,16)}${city(640,372,'CAEN',8,4,1)}${city(430,432,'SAINT-LÔ',8,16,1)}${city(286,420,'PÉRIERS',-22,-8)}${city(232,458,'COUTANCES',-72,4)}${city(222,560,'AVRANCHES',8,4)}${city(400,522,'VIRE',8,4)}${city(765,249,'LE HAVRE',8,4)}${city(650,488,'FALAISE',8,4)}${city(690,600,'ARGENTAN',8,4)}${city(724,548,'CHAMBOIS',8,4)}</g>
     <g fill="#d9442f" stroke="#fff" stroke-width="1"><circle cx="462" cy="297" r="3.4"/><circle cx="360" cy="292" r="3"/><circle cx="520" cy="301" r="3"/><circle cx="580" cy="298" r="3"/><circle cx="632" cy="305" r="3"/></g>
     <g font-family="'Special Elite',monospace" font-size="9" fill="#fff" style="paint-order:stroke;stroke:#000;stroke-width:2.5px"><text x="450" y="290">OMAHA ✓</text><text x="345" y="285">UTAH</text></g>
     ${fl(L.us,F.us,20,12)}${fl(L.uk,F.uk,20,11)}${fl(L.ca,F.ca,20,11)}${fl(L.de,F.de,18,12)}`;
@@ -3644,6 +3646,7 @@ function buildCampMap(){
   else{h+=`<g fill="none" stroke="#8fc0ff" stroke-width="4" stroke-linecap="round" marker-end="url(#ahB)"><path d="M420,432 Q330,478 246,462"/><path d="M426,438 Q340,530 240,556"/></g>
     <g fill="none" stroke="#ffd27a" stroke-width="4" stroke-linecap="round" marker-end="url(#ahC)"><path class="arr" d="M236,566 Q160,560 70,530"/><path class="arr" d="M470,488 Q560,510 640,492"/></g>
     <g font-family="'Black Ops One',sans-serif" font-size="13" fill="#ffd27a" style="paint-order:stroke;stroke:#000;stroke-width:3px"><text x="70" y="520">INTO BRITTANY</text><text x="520" y="530">TOWARD FALAISE</text><text x="300" y="470" fill="#9fe08a">COBRA ✓ BREAKOUT</text></g>`;}
+  if(PROG.argentan)h+=`<circle cx="724" cy="548" r="10" fill="none" stroke="#ffd27a" stroke-width="2.5" class="pulse"/><g font-family="'Black Ops One',sans-serif" font-size="13" fill="#ffd27a" style="paint-order:stroke;stroke:#000;stroke-width:3px"><text x="744" y="530">CLOSE THE GAP · 19 AUG</text></g>`;
   h+=`<g transform="translate(950,110)"><path d="M0,-26 L7,7 L0,2 L-7,7 Z" fill="#e9dcae"/><text y="-32" text-anchor="middle" font-family="'Black Ops One'" font-size="13" fill="#e9dcae">N</text></g></svg>`;
   return h;
 }
@@ -3654,7 +3657,7 @@ function campSelect(k){
   campSel=k;document.querySelectorAll('.mcard').forEach(e=>e.classList.toggle('on',e.dataset.k===k));
   const done=PROG[k];
   $('campInfo').innerHTML=`<h3>${m.t}</h3><div class="dt">${m.d.toUpperCase()} · ${m.loc.toUpperCase()}</div>${m.desc}${done?'<div style="color:#9fe08a;margin-top:6px">✓ MISSION COMPLETE</div>':''}<br><button class="btn" id="campGo">${done?'PLAY AGAIN':'START MISSION'}</button>`;
-  $('campGo').onclick=()=>{$('camp').classList.add('hidden');if(k==='cobra')beginCobra();else if(k==='falaise')beginFalaise();else if(k==='argentan')beginArgentan();else{if(MISSION==='cobra')restoreBeach();begin();}};
+  $('campGo').onclick=()=>{$('camp').classList.add('hidden');if(k==='cobra')beginCobra();else if(k==='falaise')beginFalaise();else if(k==='argentan')beginArgentan();else if(k==='chambois')beginChambois();else{if(MISSION==='cobra')restoreBeach();begin();}};
 }
 function showCamp(){
   state='camp';paused=false;try{document.exitPointerLock();}catch(e){}
@@ -3663,7 +3666,7 @@ function showCamp(){
   $('campStrip').innerHTML=MISS.map((m,i)=>{const open=missionOpen(m.k);return `<div class="mcard ${open?'open':'lock'}" data-k="${m.k}" style="animation-delay:${.4+i*.08}s"><div class="th">${open?THUMB[m.k]:THUMB.lock}${PROG[m.k]?'<span class="done">✓</span>':''}</div><div class="nm">${m.t}</div><div class="d">${open?m.d:'LOCKED'}</div></div>`;}).join('');
   document.querySelectorAll('.mcard').forEach(e=>e.onclick=()=>campSelect(e.dataset.k));
   $('campTitle').textContent=PROG.argentan?'FRANCE · AUGUST 1944':PROG.cobra?'NORMANDY · AUGUST 1944':'NORMANDY · JULY 1944';
-  campSelect(PROG.cobra?'argentan':PROG.dday?'cobra':'dday');
+  campSelect(PROG.argentan?'chambois':PROG.cobra?'argentan':PROG.dday?'cobra':'dday');
   const c=$('camp');c.classList.remove('hidden');c.style.animation='none';void c.offsetWidth;c.style.animation='';
   tone(220,.05,.4,'sine',330);
 }
@@ -4090,7 +4093,7 @@ function beginCobra(){
 }
 function cbG(kind,w,x,z,grp,o={}){const g=newRig(FDE,w);g.hs=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
   germans.push(Object.assign(g,{kind,grp,dormant:true,alive:true,hp:170,bx:x,hx:x,bz:z,x,z,x0:o.x0==null?x:o.x0,x1:o.x1==null?x:o.x1,y:cobraY(x,z),step:true,stepH:o.stepH==null?.55:o.stepH,yaw:o.yaw||0,up:Math.random()<.5,upT:rand(1,4),fireT:rand(.5,3),pfT:rand(3,8),dT:0,resp:1e9,flT:rand(2,5)}));return g;}
-function cbNest(x,z,grp){const gy=cobraY(x,z),top=cobraY0(x,z);const L=[];for(let k=0;k<9;k++){const a=-1.2+k*.3;const bx=x+Math.sin(a)*1.25,bz=z+Math.cos(a)*1.25;L.push(part(BX(.55,.22,.32),0x8a7d5c,bx,top+.11,bz,0,a,0),part(BX(.55,.22,.32),0x7f7354,bx,top+.32,bz,0,a,0));}
+function cbNest(x,z,grp){const gy=cobraY(x,z),top=XM[OP]?XM[OP].Y(x,z):cobraY0(x,z);const L=[];for(let k=0;k<9;k++){const a=-1.2+k*.3;const bx=x+Math.sin(a)*1.25,bz=z+Math.cos(a)*1.25;L.push(part(BX(.55,.22,.32),0x8a7d5c,bx,top+.11,bz,0,a,0),part(BX(.55,.22,.32),0x7f7354,bx,top+.32,bz,0,a,0));}
   addDyn(new THREE.Mesh(merge(L),VC),{solid:true,cover:false});
   const g=newRig(FDE,'mg42');g.hs=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
   germans.push(Object.assign(g,{kind:'nest',grp,dormant:true,alive:true,hp:100,bx:x,bz:z,x,z,y:gy+.55,yaw:0,cr:.35,aim:1,burstT:rand(1,3),shots:0,shotT:0,target:null,dT:0,resp:1e9}));}
@@ -4525,14 +4528,14 @@ let FPL=[];
 function spawnP47(o){const g=new THREE.Group();g.add(new THREE.Mesh(P47G.body,VC));const pr=new THREE.Mesh(P47G.prop,PROPM);pr.position.z=-4.62;g.add(pr);(XM[OP]?XM[OP].W:FW).add(g);
   const p={g,x:o.x0-420,z:o.z!=null?o.z:o.lineZ(o.x0-350)+(o.lat||0),dz:o.dz||0,y:70,x0:o.x0,x1:o.x1,lineZ:o.lineZ,v:o.v||105,dmg:!!o.dmg,fT:0,bT:0,heard:0,lat:o.lat||0};FPL.push(p);return p;}
 function falPlanes(dt){for(let i=FPL.length-1;i>=0;i--){const p=FPL[i];p.x+=p.v*dt;const zt=(p.lineZ?p.lineZ(p.x+70):p.z)+p.lat;p.z=lerp(p.z,zt,dt*.8);
-    const tgtY=p.x<p.x0-170?70:p.x<p.x0?lerp(70,15,(p.x-(p.x0-170))/170):p.x<p.x1?15:Math.min(120,15+(p.x-p.x1)*.5);p.y=lerp(p.y,falY0(p.x,p.z)+tgtY,dt*2.2);
+    const tgtY=p.x<p.x0-170?70:p.x<p.x0?lerp(70,15,(p.x-(p.x0-170))/170):p.x<p.x1?15:Math.min(120,15+(p.x-p.x1)*.5);p.y=lerp(p.y,(XM[OP]?XM[OP].Y:falY0)(p.x,p.z)+tgtY,dt*2.2);
     p.g.position.set(p.x,p.y,p.z);p.g.rotation.set(p.x>p.x1?-.25:p.x>p.x0-170&&p.x<p.x0?.18:0,-Math.PI/2,Math.sin(gameTime*1.3+i)*.06,'YXZ');
     const d=Math.hypot(P.x-p.x,P.z-p.z,P.y-p.y);if(d<260&&!p.heard){p.heard=1;tone(150,.16,2.4,'sawtooth',62);tone(310,.05,2,'square',140);}
     if(p.x>p.x0-40&&p.x<p.x1-40){p.fT-=dt;if(p.fT<=0){p.fT=.045;const hx=p.x+rand(55,80),hz=(p.lineZ?p.lineZ(hx):p.z)+p.lat+rand(-4,4),hy=falY0(hx,hz);
         for(const sd of[-1,1]){const fr=v1.set(p.x,p.y-.4,p.z+sd*3.5);tracer(fr.clone(),v2.set(hx,hy,hz+sd*.8).clone(),0xffd28a);}
         puff(hx,hy+.1,hz,0x8a7a5a,2,.7);if(Math.random()<.3)sfx.far(d*.6,'mg');
         if(p.dmg)for(const g of germans){if(g.alive&&!g.surr&&!g.dormant&&Math.hypot(g.x-hx,g.z-hz)<2.6&&Math.random()<.35)killGerman(g,false,'shot');}}
-      p.bT-=dt;if(p.bT<=0){p.bT=rand(.5,.9);const bx=p.x+rand(60,90),bz=(p.lineZ?p.lineZ(bx):p.z)+p.lat+rand(-3,3);explode(bx,falY0(bx,bz),bz,{big:true,r:p.dmg?5.5:0,dmg:140,enemies:p.dmg,allies:false,player:false});}}
+      p.bT-=dt;if(p.bT<=0){p.bT=rand(.5,.9);const bx=p.x+rand(60,90),bz=(p.lineZ?p.lineZ(bx):p.z)+p.lat+rand(-3,3);explode(bx,(XM[OP]?XM[OP].Y:falY0)(bx,bz),bz,{big:true,r:p.dmg?5.5:0,dmg:140,enemies:p.dmg,allies:false,player:false});}}
     if(p.x>CB.X1+500){p.g.parent&&p.g.parent.remove(p.g);FPL.splice(i,1);}}}
 const roadZ=x=>{for(let i=1;i<FROAD.length;i++)if(FROAD[i][0]>=x){const a=FROAD[i-1],b=FROAD[i],u=(x-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*u;}return FROAD[FROAD.length-1][1];};
 // ---- the world
@@ -5077,7 +5080,8 @@ function argFrame(dt){gameTime+=dt;
 // ---------- the French Forces of the Interior: civilians with armbands, a few old soldiers in Adrian helmets ----------
 const CIVS=[{j:0x2a3550,jd:0x1e2840,p:0x55565a,hat:'beret',hc:0x18181c},{j:0xe6e2d6,jd:0xc8c4b8,p:0x5a4a38,hat:'cap',hc:0x4a4a44,roll:true},{j:0x5a3a24,jd:0x4a2e1c,p:0x2e2e30,hat:'beret',hc:0x1a1a1e},
   {j:0x6a6a66,jd:0x55554f,p:0x2a2a2c,hat:'hair',hc:0x3a2a1e},{j:0x3a4a5a,jd:0x2e3a48,p:0x6a5a44,hat:'cap',hc:0x5a4a3a},{j:0xd8d0b8,jd:0xb8b098,p:0x3a3a40,hat:'beret',hc:0x23283a,roll:true},
-  {j:0x7a7350,jd:0x5e5a3e,p:0x6a6448,hat:'adrian',hc:0x6a6c58,army:true},{j:0x5f6e80,jd:0x4a5866,p:0x5f6e80,hat:'adrian',hc:0x6b7b8c,army:true}];
+  {j:0x7a7350,jd:0x5e5a3e,p:0x6a6448,hat:'adrian',hc:0x6a6c58,army:true},{j:0x5f6e80,jd:0x4a5866,p:0x5f6e80,hat:'adrian',hc:0x6b7b8c,army:true},
+  {j:0x7b6a48,jd:0x665838,p:0x7b6a48,hat:'brodie',hc:0x5a5c44,army:true,pol:true},{j:0x7b6a48,jd:0x665838,p:0x7b6a48,hat:'beret',hc:0x141416,army:true,pol:true}];
 const CIVG={};
 function civGeos(i){if(CIVG[i])return CIVG[i];const c=CIVS[i],skin=0xf0c79c,L={};
   L.hips=merge(c.roll?[part(BX(.6,.22,.3),c.p,0,0,0),part(BX(.62,.06,.32),0x2a1e16,0,.08,0),part(BX(.06,.05,.02),0x9a8a5a,0,.08,-.17)]:[part(BX(.6,.22,.3),c.j,0,0,0),part(BX(.2,.2,.02),c.jd,0,.0,-.155)].concat(c.army?[part(BX(.62,.07,.32),0x4a3a28,0,.08,0),part(BX(.13,.12,.07),0x4a3a28,.19,.04,-.18),part(BX(.13,.12,.07),0x4a3a28,-.19,.04,-.18)]:[]));
@@ -5086,12 +5090,13 @@ function civGeos(i){if(CIVG[i])return CIVG[i];const c=CIVS[i],skin=0xf0c79c,L={}
   if(c.roll)T.push(part(BX(.2,.08,.012),c.jd,0,.54,-.158),...[0,1,2,3].map(k=>part(BX(.02,.02,.01),0xf8f8f0,0,.16+k*.11,-.156)),part(BX(.04,.6,.015),0x4a3a2a,.13,.3,-.16,0,0,.1),part(BX(.04,.6,.015),0x4a3a2a,-.13,.3,-.16,0,0,-.1));
   if(c.army)T.push(...[0,1,2,3].map(k=>part(BX(.03,.03,.012),0x8a8060,0,.12+k*.12,-.158)),part(BX(.14,.12,.015),c.jd,.16,.43,-.158),part(BX(.14,.12,.015),c.jd,-.16,.43,-.158),part(BX(.06,.6,.02),0x4a3a28,.14,.3,-.165,0,0,.15));
   L.torso=merge(T);
-  L.uarm=merge([part(BX(.26,.33,.26),c.j,0,-.15,0),part(BX(.272,.085,.272),0xf0eee6,0,-.1,0),part(BX(.09,.087,.276),0x23397a,-.09,-.1,0),part(BX(.09,.087,.276),0xc0242c,.09,-.1,0)]);
+  L.uarm=merge(c.pol?[part(BX(.26,.33,.26),c.j,0,-.15,0),part(BX(.272,.045,.272),0xc0242c,0,-.035,0),part(BX(.272,.03,.272),0xf0eee6,0,-.07,0)]:[part(BX(.26,.33,.26),c.j,0,-.15,0),part(BX(.272,.085,.272),0xf0eee6,0,-.1,0),part(BX(.09,.087,.276),0x23397a,-.09,-.1,0),part(BX(.09,.087,.276),0xc0242c,.09,-.1,0)]);
   L.farm=merge(c.roll?[part(BX(.24,.22,.24),skin,0,-.11,0),part(BX(.255,.05,.255),c.j,0,-.02,0),part(BX(.235,.13,.235),skin,0,-.3,0)]:[part(BX(.25,.22,.25),c.j,0,-.11,0),part(BX(.255,.04,.255),c.jd,0,-.21,0),part(BX(.235,.13,.235),skin,0,-.3,0)]);
   L.thigh=merge([part(BX(.29,.46,.29),c.p,0,-.22,0)]);
   L.shin=merge(c.army?[part(BX(.29,.16,.29),c.p,0,-.08,0),part(BX(.3,.24,.3),0x6a6448,0,-.29,0),part(BX(.3,.08,.34),0x2a1e16,0,-.43,-.02)]:[part(BX(.29,.36,.29),c.p,0,-.18,0),part(BX(.3,.1,.34),0x2a1e16,0,-.42,-.02)]);
   const H=[];if(c.hat==='beret')H.push(part(CY(.205,.19,.06,16),c.hc,.02,.33,0,0,0,.14),part(CY(.012,.012,.04,6),c.hc,.02,.37,0));
   else if(c.hat==='cap')H.push(part(CY(.19,.185,.08,16),c.hc,0,.33,0),part(BX(.3,.02,.13),c.hc,0,.3,-.2,.18,0,0));
+  else if(c.hat==='brodie')H.push(part(new THREE.SphereGeometry(.19,16,8,0,TAU,0,Math.PI/2),c.hc,0,.27,0,0,0,0,1,.62,1.05),part(new THREE.CylinderGeometry(.31,.3,.018,22),c.hc,0,.27,0),part(BX(.3,.012,.012),0x3a3a2c,0,.29,0));
   else if(c.hat==='hair')H.push(part(new THREE.SphereGeometry(.18,16,8,0,TAU,0,Math.PI/2),c.hc,0,.23,0,0,0,0,1,.55,1));
   else H.push(part(new THREE.SphereGeometry(.2,18,8,0,TAU,0,Math.PI/2),c.hc,0,.25,0,0,0,0,1,.92,1.1),part(BX(.04,.05,.34),c.hc,0,.43,0),part(new THREE.CylinderGeometry(.25,.25,.014,20),c.hc,0,.25,0,0,0,0,1,1,1.32),part(BX(.06,.06,.01),0xb8a050,0,.34,-.215));
   L.head=merge(H);L.dec=tinyGeo();CIVG[i]=L;return L;}
@@ -5101,8 +5106,8 @@ function ffiMake(ci,w,x,z,yaw,o={}){const B=FCA_B,G=civGeos(ci),grp=new THREE.Gr
   for(const k of['hips','torso','head','net','dec','uarm','farm','thigh','shin','leaf','med','f'+face]){const src=B[k];const geo=G[k]||src.geometry;const mat=G[k]?BLOCKMAT:src.material;const ms={};
     F[k]={setMatrixAt(i,m){if(Math.abs(m.determinant())<1e-9){if(ms[i])ms[i].visible=false;return;}const q=ms[i]||(ms[i]=mk(geo,mat));q.visible=true;q.matrix.copy(m);},instanceMatrix:{}};}
   for(let v=0;v<NFACE;v++)if(!F['f'+v])F['f'+v]={setMatrixAt(){},instanceMatrix:{}};
-  const wm=mk(WG[w],VC);AW.add(grp);
-  const r={F,i:0,fi:0,fv:face,x,y:argY0(x,z),z,yaw,fall:0,roll:0,cr:o.cr||0,run:0,ph:Math.random()*6,lean:0,look:0,aim:o.aim==null?.12:o.aim,wpitch:0,w,wi:0,alive:true,
+  const wm=mk(WG[w],VC);(o.W||AW).add(grp);
+  const r={F,i:0,fi:0,fv:face,x,y:(o.Y||argY0)(x,z),z,yaw,fall:0,roll:0,cr:o.cr||0,run:0,ph:Math.random()*6,lean:0,look:0,aim:o.aim==null?.12:o.aim,wpitch:0,w,wi:0,alive:true,
     net:false,leaf:false,noHelm:false,medI:null,sleep:false,hs:[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],grp,wm,ffi:true,name:o.name||'FFI fighter',fireT:rand(1,4),shootAt:o.shootAt||null};
   ffiWrite(r);return r;}
 function ffiWrite(r){const saved=WI[r.w];WI[r.w]={setMatrixAt(i,m){r.wm.matrix.copy(m);}};try{writeRig(r);}finally{WI[r.w]=saved;}}
@@ -5125,7 +5130,7 @@ const _osv=new THREE.Vector3();
 function updateObjStar(){let p=null;
   if(state==='play'&&MISSION==='cobra'&&!cintro&&!P.dead&&typeof objStarPoint==='function'){try{p=objStarPoint();}catch(e){p=null;}}
   else if(state==='play'&&MISSION!=='cobra'&&!P.dead){try{p=ddObjPoint();}catch(e){p=null;}}
-  if(!p||(XM[OP]&&((OP==='arg'&&CST>=6&&ARG&&ARG.met)||(OP==='fal'&&CST>=6)))){OBJSTAR.style.display='none';return;}
+  if(!p||(XM[OP]&&((OP==='arg'&&CST>=6&&ARG&&ARG.met)||(OP==='fal'&&CST>=6)||(OP==='cha'&&CH&&CH.met)))){OBJSTAR.style.display='none';return;}
   const y=p[2]!=null?p[2]:(MISSION==='cobra'?cobraY(p[0],p[1]):groundY(p[0],p[1]))+2.2;_osv.set(p[0],y,p[1]);const dist=Math.hypot(p[0]-P.x,p[1]-P.z);
   camera.updateMatrixWorld();_osv.project(camera);let sx=_osv.x,sy=_osv.y;const behind=_osv.z>1;
   if(behind){sx=-sx;sy=-sy;}
@@ -5134,6 +5139,257 @@ function updateObjStar(){let p=null;
 
 XM.fal={LIST:FAL_LIST,W:FW,COV:FW_COV,SOL:FW_SOL,Y:falY0,obj:()=>falObj(),order:a=>falOrder(a),frame:dt=>falFrame(dt),endIntro:()=>endFalIntro(),begin:()=>beginFalaise(),cage:[FCAGE.x,FCAGE.z],title:'THE FALAISE POCKET',sub:'THE GAP IS CLOSED · NEXT STOP PARIS',prog:'falaise'};
 XM.arg={LIST:ARG_LIST,W:AW,COV:AW_COV,SOL:AW_SOL,Y:argY0,obj:()=>argObj(),order:a=>argOrder(a),frame:dt=>argFrame(dt),endIntro:()=>endArgIntro(),begin:()=>beginArgentan(),cage:[440,-60],title:'ARGENTAN',sub:'ARGENTAN IS FREE · NEXT STOP PARIS',prog:'argentan'};
+
+// ================= CHAMBOIS · 19 AUGUST 1944 (90th Infantry Division meets the Polish 1st Armoured Division) =================
+const CHB={X0:-80,X1:620,Z0:-230,Z1:120};
+const CHW=new THREE.Group();CHW.visible=false;scene.add(CHW);
+const CH_COV=[],CH_SOL=[],CH_LIST=[];let CH_EMIT=[],chBuilt=false,CH=null;
+const CKEEP={x:402,z:-62,hw:7.6,hd:6.1,h:22},CSQ={x:396,z:-28};
+function chRv(z){return 474+5*Math.sin(z*.028)+3*Math.sin(z*.011+1);}
+const CMAIN=[[-80,2],[120,0],[250,-2],[480,-4],[620,-6]],CNORTH=[[380,-12],[378,-60],[372,-120],[364,-180],[356,-250]];
+function chRoadZ(x){for(let i=1;i<CMAIN.length;i++)if(CMAIN[i][0]>=x){const a=CMAIN[i-1],b=CMAIN[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return -6;}
+// the village sits on a gentle rise; the Dives runs north-south past its eastern edge
+function chBase(x,z){let y=.35*Math.sin(x*.029)+.3*Math.sin(z*.024+1)+.12*Math.sin((x+z)*.06);
+  y+=1.4*sstep(232,272,x)*(1-sstep(440,462,x));
+  const d=Math.abs(x-chRv(z));if(d<13)y-=2.4*(1-(d/13)**2);
+  if(Math.abs(z-chRoadZ(x))<3.4&&d<15)y=Math.max(y,.45);
+  return y;}
+function chY0(x,z){if(Math.abs(x-CKEEP.x)<CKEEP.hw&&Math.abs(z-CKEEP.z)<CKEEP.hd)return chBase(CKEEP.x,CKEEP.z)+CKEEP.h;return chBase(x,z);}
+const CSQB={x0:362,x1:432,z0:-46,z1:-9};
+function chInSq(x,z,m){m=m||0;return x>CSQB.x0-m&&x<CSQB.x1+m&&z>CSQB.z0-m&&z<CSQB.z1+m;}
+function chKeep(x,z,pad){return plDist(CMAIN,x,z)<7+pad||plDist(CNORTH,x,z)<6+pad||(x>256&&x<464&&z>-50&&z<34)||Math.abs(x-chRv(z))<12+pad||Math.hypot(x-CKEEP.x,z-CKEEP.z)<16||Math.hypot(x-15,z)<26;}
+// houses along the main street, round the square, and a second row behind
+const CHOUSES=[];{let k=0;const add=(x,z,w,d,f,rot,back)=>{CHOUSES.push({x,z,w,d,f,rot,hw:(rot?d:w)/2,hd:(rot?w:d)/2,h:6+((k*7)%3)*1.5+(back?-.5:0),ruin:!back&&(k%5===2||k%9===4),style:['stone','timber','shop','render','stone'][(k*3)%5],back:!!back,k});k++;};
+  const rows=[[262,458,8.5,1,0],[262,458,-14.5,-1,0],[270,452,20,-1,1],[270,452,-26,1,1]];
+  for(const[x0,x1,zc,f,back]of rows){let x=x0;while(x<x1){
+      if(zc<0&&x>(back?348:364)&&x<(back?444:430)){x+=1;continue;}if(zc>0&&!back&&x>326&&x<336){x+=1;continue;}if(zc>0&&x>440)break;
+      const w=6+((k*5)%4)*.9,d=back?7:9;if(x+w>x1)break;const z=zc+(chRoadZ(x)+3);add(x+w/2,z,w,d,f,false,back);x+=w+(back?rand(.5,3):.05);}}
+  for(const[xc,f]of[[357,-1],[436,1]])for(let z=-22;z>-48;){const w=6.4+((k*3)%3)*.8;add(xc,z-w/2,w,8,f,true,false);z-=w+.05;}}
+const CHPOLE={x:378,z:-108};
+function chNX(z){for(let i=1;i<CNORTH.length;i++){const a=CNORTH[i-1],b=CNORTH[i];if(z<=a[1]&&z>=b[1])return a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]);}return z>-12?380:356;}
+function buildChWorld(){
+  if(chBuilt)return;chBuilt=true;const C=CH_LIST;
+  const am=(geo,mat,x,y,z,o={})=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);CHW.add(m);if(o.cover)CH_COV.push(m);if(o.solid)CH_SOL.push(m);return m;};
+  const box=(x0,x1,z0,z1)=>C.push({t:'b',x0,x1,z0,z1});
+  // ---- ground: fields, the orchard, the street and the square, the Dives banks
+  {const W=CHB.X1-CHB.X0+520,D=CHB.Z1-CHB.Z0+460,cx=(CHB.X0+CHB.X1)/2,cz=(CHB.Z0+CHB.Z1)/2,g=new THREE.PlaneGeometry(W,D,Math.round(W/3),Math.round(D/3));g.rotateX(-Math.PI/2);g.translate(cx,0,cz);
+    const p=g.attributes.position,col=[],c=new THREE.Color();
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,chBase(x,z));
+      const[fi,fj]=fieldCell(x,z);c.setHex(FIELDPAL[(fi*7+fj*13+((fi*fj)%5))%FIELDPAL.length]);
+      if(x>112&&x<238&&z>-80&&z<70)c.setHex(0x587a34);
+      if(z<-70&&x>250&&x<460)c.lerp(new THREE.Color(0x8a7a50),.35);
+      const rd=Math.abs(x-chRv(z));if(rd<13)c.setHex(rd<8?0x4a4438:0x5e6a3a);
+      const inTown=x>262&&x<460&&z>-50&&z<30,dm=plDist(CMAIN,x,z),dn=plDist(CNORTH,x,z);
+      if(dm<4.2)c.setHex(inTown?((Math.floor(x*1.3)+Math.floor(z*1.3))%2?0x6a665e:0x726e64):0x7a7262);
+      else if(dn<3.4)c.setHex(chInSq(x,z)?0x77736a:0x7a6c54);
+      else if(chInSq(x,z))c.setHex((Math.floor(x*1.2)+Math.floor(z*1.2))%2?0x7a756a:0x847f72);
+      else if(inTown&&dm<5.6)c.setHex(0x9a958a);
+      else if(inTown)c.setHex(0x6a7444);
+      c.multiplyScalar(.9+Math.random()*.12);col.push(c.r,c.g,c.b);}
+    g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:typeof grainTex!=='undefined'?grainTex:null}));CHW.add(m);m.receiveShadow=true;CH_SOL.push(m);CHW.userData.ground=m;}
+  // ---- the Dives
+  {const pos=[],idx=[];let n=0;for(let z=CHB.Z0-200;z<=CHB.Z1+200;z+=4){const x=chRv(z);pos.push(x-8,-1.3,z,x+8,-1.3,z);if(n){const a=(n-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}n++;}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();am(g,new THREE.MeshLambertMaterial({color:0x4a5a52,transparent:true,opacity:.88,side:THREE.DoubleSide}),0,0,0);}
+  // ---- the stone bridge on the main street
+  {const bx=chRv(-4),bz=chRoadZ(bx),L=[part(BX(24,.6,6.4),0x8e877a,0,.05,0)];for(const sz of[-1,1])L.push(part(BX(24,1,.45),0x9a9384,0,.85,sz*3),part(BX(24,.15,.6),0xa8a092,0,1.4,sz*3));
+    for(const ax of[-5,5]){L.push(part(BX(1.6,3,7),0x847d70,ax-4.4,-1.6,0),part(new THREE.CylinderGeometry(3.2,3.2,6.6,14,1,true,Math.PI/2,Math.PI),0x847d70,ax,-1.9,0,Math.PI/2,0,0));}
+    am(merge(L),VC,bx,0,bz,{cover:true,solid:true});box(bx-12,bx+12,bz-3.5,bz-2.9);box(bx-12,bx+12,bz+2.9,bz+3.5);}
+  // ---- the houses
+  for(const h of CHOUSES){const gy=chBase(h.x,h.z);const g=townHouse(h);if(h.rot)g.rotateY(Math.PI/2);am(g,VC,h.x,gy,h.z,{cover:true,solid:true});box(h.x-h.hw,h.x+h.hw,h.z-h.hd,h.z+h.hd);if(h.ruin)CH_EMIT.push({x:h.x,y:gy+1,z:h.z,rate:.22,t:0,c:0x2a2522,fire:true});}
+  // ---- the Donjon: the great square keep of Chambois, buttressed corners, narrow windows, battlements on top
+  {const{x,z,hw,hd,h}=CKEEP,gy=chBase(x,z),S=0xa69c86,S2=0x958b76,L=[part(BX(hw*2,h+3,hd*2),S,0,(h-3)/2,0),part(BX(hw*2+.6,.5,hd*2+.6),S2,0,h-.25,0)];
+    for(const[cx,cz]of[[-1,-1],[1,-1],[-1,1],[1,1]])L.push(part(BX(1.6,h+1,1.6),S2,cx*(hw-.3),(h-1)/2,cz*(hd-.3)));
+    for(const sx of[-1,0,1])for(const sz of[-1,1])L.push(part(BX(1.1,h-2,.7),S2,sx*hw*.45,(h-2)/2,sz*(hd+.2)));
+    for(let u=-hw;u<=hw+.01;u+=1.5)for(const sz of[-1,1]){if(Math.round(u/1.5)%2===0)L.push(part(BX(.9,1,.45),S2,u,h+.5,sz*(hd+.08)));}
+    for(let u=-hd;u<=hd+.01;u+=1.5)for(const sx of[-1,1]){if(Math.round(u/1.5)%2===0)L.push(part(BX(.45,1,.9),S2,sx*(hw+.08),h+.5,u));}
+    for(const sz of[-1,1]){L.push(part(BX(hw*2+.6,.6,.45),S2,0,h+.1,sz*(hd+.08)));}for(const sx of[-1,1])L.push(part(BX(.45,.6,hd*2+.6),S2,sx*(hw+.08),h+.1,0));
+    for(const yy of[5,10,15,19])for(const[fx,fz,ry]of[[-3,hd+.04,0],[3,hd+.04,0],[-3,-hd-.04,0],[3,-hd-.04,0],[hw+.04,0,Math.PI/2],[-hw-.04,0,Math.PI/2]])L.push(part(BX(.6,yy>16?1.6:2.2,.1),0x161412,fx,yy,fz,0,ry,0));
+    L.push(part(BX(2.2,3.6,.3),0x3a2a1e,0,1.8,hd+.1),part(BX(3,.5,.5),S2,0,3.9,hd+.15),part(BX(4,.25,5),0x6a5a44,0,.12,hd+2.5));
+    for(let k=0;k<12;k++)L.push(part(BX(rand(.5,1.2),rand(.3,.6),rand(.5,1)),0x8a8070,rand(-hw,hw),.2,hd+rand(1,4),rand(0,1),rand(0,3),0));
+    am(merge(L),VC,x,gy,z,{cover:true,solid:true});box(x-hw-.5,x+hw+.5,z-hd-.5,z+hd+.5);
+    const f=makeFlag(polishFlag());CHW.add(f);f.position.set(x+hw-1,gy+h+5.6,z-hd+1);f.visible=false;CHW.userData.pflag=f;
+    am(merge([part(CY(.06,.07,5,6),0x2a2a28,0,2.5,0)]),VC,x+hw-1.07,gy+h+1,z-hd+1);}
+  // ---- the church of Saint-Martin south of the street
+  {const x=300,z=40,gy=chBase(x,z),L=[part(BX(22,10,10),0xb8ad92,0,3.5,0),part(prismX(22.3,11,6),0x4a4b52,0,8.5,0),part(BX(6,18,6),0xb3a88c,-13,7,0),part(CY(.01,3.4,12,4),0x45474e,-13,22,0,0,Math.PI/4,0),part(CY(.05,.05,2,6),0x2a2a2a,-13,28.8,0)];
+    for(let k=0;k<4;k++)L.push(part(BX(1.1,4,.15),0x2a3550,-6+k*4,5,5.08),part(BX(1.1,4,.15),0x2a3550,-6+k*4,5,-5.08));am(merge(L),VC,x,gy,z,{cover:true,solid:true});box(x-16.1,x+11.1,z-5.1,z+5.1);}
+  // ---- the corridor of death: the wrecks of the German columns that tried to get out
+  {const L=[],K=[];const gy=(x,z)=>chBase(x,z);
+    const cart=(x,z,ry,horse)=>{const g=merge([part(BX(1.7,.5,3.4),0x5a4630,0,1,0),part(BX(1.7,.6,.1),0x4a3a26,0,1.5,1.65),part(BX(.08,.5,3.4),0x4a3a26,.85,1.45,0),part(BX(.08,.5,3.4),0x4a3a26,-.85,1.45,0),part(CY(.62,.62,.1,12),0x3a2e20,1,.62,.4,0,0,Math.PI/2),part(CY(.62,.62,.1,12),0x3a2e20,-1,.62,.4,0,0,Math.PI/2),part(BX(.08,.08,2.6),0x4a3a26,.4,.85,-2.9),part(BX(.08,.08,2.6),0x4a3a26,-.4,.85,-2.9),part(BX(1.4,.5,1.6),0x6a6450,0,1.5,-.6,.1,.3,0),part(CY(.3,.3,1.3,8),0x5a5a4a,.3,1.45,.8,0,0,Math.PI/2)]);g.rotateZ(rand(-.08,.08));g.rotateY(ry);g.translate(x,gy(x,z),z);L.push(g);K.push({t:'c',x,z,r:1.7});
+      if(horse){const hg=horseGeo();hg.rotateZ(Math.PI/2*.96);hg.rotateY(ry+rand(-.6,.6));hg.translate(x-Math.sin(ry)*4.4,gy(x,z)+.45,z-Math.cos(ry)*4.4);L.push(hg);}};
+    const truck=(x,z,ry)=>{const g=blitzGeo(0,true);g.rotateY(ry);g.translate(x,gy(x,z),z);L.push(g);K.push({t:'c',x:x-Math.sin(ry)*1.6,z:z-Math.cos(ry)*1.6,r:1.5},{t:'c',x:x+Math.sin(ry)*1.6,z:z+Math.cos(ry)*1.6,r:1.5});if(Math.random()<.6)CH_EMIT.push({x,y:gy(x,z)+1.5,z,rate:.25,t:0,c:0x24201c,fire:Math.random()<.5});};
+    const ht=(x,z,ry)=>{const g=htGeo(0,true);g.rotateY(ry);g.translate(x,gy(x,z),z);L.push(g);K.push({t:'c',x,z,r:2});};
+    for(let z=-70,k=0;z>-225;z-=rand(9,15),k++){const t=(z+12)/(-238),x=380-24*t+rand(-3.5,3.5),ry=rand(-.4,.4)+(k%2?0:Math.PI);if(k%4===0)truck(x+rand(-1,1),z,ry);else if(k%4===2)ht(x,z,ry);else cart(x,z,ry,true);}
+    for(const[x,z]of[[332,-120],[350,-178],[410,-140],[420,-196],[318,-200],[440,-110],[300,-150]])cart(x,z,rand(0,TAU),Math.random()<.7);
+    for(const[x,z]of[[90,-6],[140,6],[62,8],[520,-12],[560,2]])truck(x,z,Math.PI/2+rand(-.3,.3));
+    cart(196,-8,Math.PI/2+.3,true);ht(538,-14,1.3);
+    // dead horses in the fields and the ditches
+    const hg0=horseGeo();for(let k=0;k<16;k++){const x=k<8?rand(300,450):rand(60,240),z=k<8?rand(-215,-75):rand(-110,90);if(chKeep(x,z,0)&&k>=8)continue;const g=hg0.clone();g.rotateZ(Math.PI/2*.96);g.rotateY(rand(0,TAU));g.translate(x,gy(x,z)+.45,z);L.push(g);}
+    // a burnt-out Panther on the north road
+    {const g=new THREE.Group();g.add(new THREE.Mesh(PANG.hull,new THREE.MeshLambertMaterial({color:0x2c2a26})));const t=new THREE.Mesh(PANG.tur,new THREE.MeshLambertMaterial({color:0x2a2824}));t.position.set(0,2.2,.3);t.rotation.set(0,1.1,.16);g.add(t);
+      const gn=new THREE.Mesh(PANG.gun,new THREE.MeshLambertMaterial({color:0x2a2824}));gn.position.set(0,.45,-1.55);t.add(gn);g.position.set(368,gy(368,-96),-96);g.rotation.y=.25;CHW.add(g);CH_COV.push(g.children[0]);K.push({t:'c',x:368,z:-96,r:3});CH_EMIT.push({x:368,y:gy(368,-96)+2.4,z:-96,rate:.18,t:0,c:0x1e1a16,fire:true});}
+    // telegraph line along the main road, shell holes, rubble in the street and the square
+    let last=null;for(let x=-70;x<256;x+=26){const z=6,y=gy(x,z);L.push(part(CY(.11,.14,7,6),0x4a3c2e,x,y+3.5,z),part(BX(1.4,.12,.12),0x3a2c20,x,y+6.6,z));if(last){const dx=x-last[0],dy=y-last[1],len=Math.hypot(dx,dy);for(const oz of[-.6,.6])L.push(part(BX(len,.02,.02),0x1a1a1a,(x+last[0])/2,(y+last[1])/2+6.26,z+oz,0,0,Math.atan2(dy,dx)));}last=[x,y];}
+    for(let k=0;k<60;k++){const x=rand(40,460),z=rand(-210,100);if(plDist(CMAIN,x,z)<5||chKeep(x,z,-6)&&!(z<-60))continue;if(Math.hypot(x-CKEEP.x,z-CKEEP.z)<12)continue;const r=rand(1.3,2.5);L.push(part(new THREE.CylinderGeometry(r,r*.8,.06,10),0x3a3024,x,gy(x,z)+.04,z),part(new THREE.TorusGeometry(r,.3,4,10),0x5a4a34,x,gy(x,z)+.08,z,Math.PI/2,0,0,1,1,.6));if(k%3===0)K.push({t:'c',x,z,r:.6});}
+    for(let i=0;i<40;i++){const x=rand(266,456),zz=i<24?chRoadZ(x)+rand(-4,4):rand(-44,-12);if(i>=24&&!chInSq(x,zz))continue;L.push(part(BX(rand(.4,1.2),rand(.2,.5),rand(.4,1)),i%3?0x8a8070:0x5a5048,x,gy(x,zz)+.15,zz,rand(0,.6),rand(0,3),rand(0,.6)));}
+    // sandbags across the north road where it leaves the square, a well and a memorial in the square
+    for(let u=-5;u<=5;u+=.6)for(let row=0;row<3;row++){if(Math.abs(u)<1.6)continue;const px=378+u,pz=-48+(row%2)*.25;L.push(part(BX(.56,.22,.34),[0x8a7d5c,0x7f7354,0x928564][(row+(u*2|0)+9)%3],px,gy(px,pz)+.11+row*.21,pz,0,rand(-.1,.1),0));}K.push({t:'b',x0:372.7,x1:376.6,z0:-48.4,z1:-47.4},{t:'b',x0:379.4,x1:383.3,z0:-48.4,z1:-47.4});
+    L.push(part(CY(1.2,1.3,.9,12),0x8a8478,416,gy(416,-24)+.45,-24),part(CY(.06,.06,2.4,6),0x3a3a36,415,gy(416,-24)+1.6,-24),part(CY(.06,.06,2.4,6),0x3a3a36,417,gy(416,-24)+1.6,-24),part(BX(2.4,.12,.12),0x3a3a36,416,gy(416,-24)+2.8,-24));K.push({t:'c',x:416,z:-24,r:1.4});
+    am(merge(L),VC,0,0,0,{cover:true});C.push(...K);}
+  // ---- the orchard, hedgerows, poplars on the Dives, oaks in the fields
+  {const blob=(r,c,x,y,z,sy)=>part(new THREE.IcosahedronGeometry(r,r>=1.6?1:0),c,x,y,z,0,0,0,1,sy||.82,1);
+    const APPLE=merge([part(CY(.14,.2,1.8,6),0x4a3c2e,0,.9,0,.08,0,0),blob(1.9,0x4d6e2c,0,2.9,0,.75),blob(1.3,0x557a32,.9,3.4,.4,.8),blob(1.2,0x46662a,-.8,3.2,-.5,.8),...[[.9,2.4,1.2],[-1.1,2.6,.6],[.3,2.2,-1.5],[1.5,3,-.3],[-.4,3.8,.9]].map(([a,b,c2])=>part(SP(.09,5,4),0xb0302a,a,b,c2))]);
+    const OAK=merge([part(CY(.28,.46,5,7),0x4a3c2e,0,2.5,0),blob(2.8,0x3b5524,0,7.3,0),blob(2.2,0x44612a,2,6.8,.8),blob(2.1,0x34501f,-2,6.9,-.6),blob(1.9,0x4b6a2e,.5,8.6,-1.3)]);
+    const POP=merge([part(CY(.14,.26,5,6),0x4d4030,0,2.5,0),blob(1.35,0x3d5a26,0,5.4,0,1.6),blob(1.25,0x44632b,.1,7.6,.1,1.7),blob(1.05,0x3a5623,-.1,9.8,0,1.7)]);
+    const TL=[[],[],[]];
+    for(let x=122;x<234;x+=8)for(let z=-74;z<66;z+=8){const px=x+rand(-1.2,1.2),pz=z+rand(-1.2,1.2);if(Math.abs(pz-chRoadZ(px))<7||Math.random()<.12)continue;TL[0].push([px,chBase(px,pz)-.1,pz,rand(.85,1.15)]);}
+    for(let k=0;k<240;k++){const x=rand(CHB.X0-200,CHB.X1+200),z=rand(CHB.Z0-160,CHB.Z1+160);if(chKeep(x,z,5)||(x>110&&x<240&&z>-82&&z<72)||(x>280&&x<460&&z>-226&&z<-60))continue;TL[1].push([x,chBase(x,z)-.1,z,rand(.85,1.3)]);}
+    for(let z=-230;z<=120;z+=9){const x=chRv(z)+(z%18?13:-13);if(Math.abs(z+4)<10)continue;TL[2].push([x,chBase(x,z)-.1,z,rand(.85,1.15)]);}
+    const mm=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();[APPLE,OAK,POP].forEach((g,k)=>{const L=TL[k];if(!L.length)return;const IM=new THREE.InstancedMesh(g,VC,L.length);L.forEach((t,i)=>{mm.compose(new THREE.Vector3(t[0],t[1],t[2]),q.setFromEuler(e.set(0,rand(0,TAU),0)),new THREE.Vector3(t[3],t[3],t[3]));IM.setMatrixAt(i,mm);});CHW.add(IM);for(const t of L)if(t[0]>CHB.X0&&t[0]<CHB.X1&&t[2]>CHB.Z0&&t[2]<CHB.Z1)C.push({t:'c',x:t[0],z:t[2],r:k===0?.35:.45});});
+    const bank=[],bush=[];const hedge=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),n=Math.ceil(len/3.5);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;if(plDist(CMAIN,x,z)<7)continue;if((Math.abs(x-238)<2&&(Math.abs(z+30)<4||Math.abs(z-36)<4)))continue;
+        const gy=chBase(x,z),ry=Math.atan2(x1-x0,z1-z0);bank.push(part(BX(2.1,1.1,3.6),0x6a5838,x,gy+.3,z,0,ry,0));for(let k=0;k<2;k++)bush.push(part(new THREE.IcosahedronGeometry(1,0),[0x3d5a26,0x47662c,0x35501f][k],x+rand(-.3,.3),gy+1.4+rand(-.1,.4),z+rand(-.9,.9),rand(0,3),rand(0,3),0,rand(1.2,1.6),rand(1,1.4),rand(1.2,1.6)));C.push({t:'c',x,z,r:1.2});}};
+    hedge(112,-120,112,120);hedge(238,-82,238,72);hedge(112,-82,238,-82);hedge(112,72,238,72);hedge(-20,-120,-20,-30);hedge(-20,30,-20,120);
+    am(merge(bank),VC,0,0,0,{cover:true});am(merge(bush),new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),0,0,0,{cover:true});}
+  for(const[x,z]of[[330,-200],[420,-180],[290,-120],[560,-160],[200,-180],[520,80]])CH_EMIT.push({x,y:chBase(x,z)+6,z,rate:.4,t:0,c:0x3a342e,big:true});
+  // two Polish Shermans that come down the north road at the end
+  CHW.userData.psh=[0,1].map(i=>{const g=new THREE.Group();g.add(new THREE.Mesh(SHERMAN.hull,VC));const t=new THREE.Group();t.position.set(0,1.95,.2);t.add(new THREE.Mesh(SHERMAN.turret,VC));g.add(t);g.visible=false;CHW.add(g);return g;});
+  CHW.traverse(o=>{if(o.isMesh&&SHADOWS&&!o.material.transparent){o.castShadow=o!==CHW.userData.ground;o.receiveShadow=true;}});
+}
+// ---------- start ----------
+function beginChambois(){
+  initAudio();CP=null;clearTimeout(introTimer);clearTimeout(window._endTO);
+  for(const id of['menu','brief','end','pause','camp'])$(id).classList.add('hidden');
+  if(XM[OP])xLeave();OP='cha';MISSION='cobra';buildChWorld();setWorld(true);useXWorld(CH_LIST,CHB);
+  resetChambois();state='play';paused=false;
+  $('hud').classList.add('hidden');$('touch').classList.add('hidden');$('bars').classList.remove('hidden');$('skipBtn').classList.remove('hidden');
+  if(!isTouch)requestLock();}
+function chClearPoles(){if(CH&&CH.poles)for(const r of CH.poles)CHW.remove(r.grp);}
+function resetChambois(){clearFlyHelms();
+  nadeT=-1;kitT=-1;gnCD=14;clearDyn();clearInstances();
+  for(const pl of[smokePool,firePool,farSmoke,farFire,flakPool])for(const p of pl.arr){p.life=0;p.s.visible=false;}
+  emitters=CH_EMIT.map(e=>Object.assign({},e));intro=null;try{$('cross').style.visibility='';}catch(e){}
+  for(const p of FPL)p.g.parent&&p.g.parent.remove(p.g);FPL=[];
+  P={x:14,y:0,z:3,yaw:-Math.PI/2,pitch:-.05,hp:100,crouch:false,inBoat:false,vy:0,moving:false,sprint:false,eye:.9,bob:0,lastHurt:-99,dead:false,nades:6,busy:0,kits:3,inv:[startInv(true),startInv2(true)],death:'',ride:null,truck:null};P.y=cobraY(P.x,P.z);
+  invI=0;fireCD=0;reloading=0;swapT=0;aiming=false;adsT=0;triggerHeld=false;throwCD=0;
+  gameTime=0;phase=0;shake=0;dmgFlash=0;artT=1e9;openFire=1e9;wireUp=false;resupplyCD=0;radioQ=[];radioT=0;respawnPool=0;bang=null;flagT=-1;mortarT=0;hint={};
+  stats={kills:0,shots:0,hits:0,bunkers:0,bayonet:0};pbombs=[];meleeT=0;
+  boats=[];pBoat=null;allies=[];germans=[];bunkers=[];mines=[];grenades=[];mortars=[];rockets=[];shells=[];mounts=[];P.mount=null;art=null;tanks=[];TRUCKS=null;
+  COL={s:0,v:0,go:1e9,target:0,spd:0};surrStarted=true;qte=null;qteCD=0;$('qte').classList.add('hidden');CST=0;cYellT=3;cOut=null;stopTankSnd();
+  chClearPoles();CH={wave:0,waveT:0,barT:0,poles:[],e5:{},shT:0};CHW.userData.pflag.visible=false;for(const g of CHW.userData.psh)g.visible=false;
+  const spots=[[22,-2],[22,6],[24,-7],[21,10],[25,2]];
+  SQUAD.forEach((s,i)=>{const a=mkGI(s.w,spots[i][0],spots[i][1],{face:NRAND+i,squad:true,sIdx:i,name:s.n,hp:160});a.st='idle';a.idleCr=1;a.cr=.95;a.yaw=-Math.PI/2+rand(-.2,.2);a.y=cobraY(a.x,a.z);});
+  let n=0;const W=k=>k%31===12?'m1911':k%45===20?'bazooka':k===7||k===19||k%23===3?'bar':k%13===9?'carbine':k%17===4?'m3':k%11===5?'thompson':'garand';
+  while(allies.length<115){const x=rand(-50,20),z=rand(-100,100);if(Math.hypot(x-14,z-3)<8||Math.abs(x+20)<2.5)continue;const a=mkGI(W(n),x,z,{bi:n});n++;a.st='idle';a.idleCr=Math.random()<.7?1:0;a.yaw=-Math.PI/2+rand(-.3,.3);}
+  // grp 1: the orchard and the hedgerow on its far side
+  for(let k=0;k<22;k++){const x=k<12?rand(241,246):rand(170,232),z=rand(-78,68);if(Math.abs(z-chRoadZ(x))<4)continue;falG('rifle',gWeap(),x,z,1,{stepH:0,yaw:Math.PI/2});}
+  cbNest(243,-30,1);cbNest(243,36,1);
+  // grp 2: the main street
+  for(const h of CHOUSES)if(!h.back&&!h.rot&&h.x<372){const sd=h.z>chRoadZ(h.x)?-1:1;for(let k=0;k<(h.k%3?1:2);k++)falG('rifle',gWeap(),h.x+rand(-h.w/2+1,h.w/2-1),h.z+sd*(h.d/2+1+rand(0,1)),2,{stepH:0,yaw:Math.PI/2});}
+  for(let k=0;k<6;k++){const x=rand(330,370);falG('rifle',gWeap(),x,chRoadZ(x)+rand(-3,3),2,{stepH:0,yaw:Math.PI/2});}
+  cbNest(318,chRoadZ(318)-5.4,2);cbNest(366,chRoadZ(366)+4.8,2);
+  {const G2=germans.filter(g=>g.grp===2&&g.kind==='rifle');[G2[6],G2[22]].forEach(g=>{if(g){dropWeapon(g);giveWeapon(g,'flamde');g.kind='flame';g.fti=allocTank(g);}});}
+  // grp 3: three waves trying to break out through the square (hidden until they come)
+  for(let w=0;w<3;w++)for(let k=0;k<16;k++){const g=falG('rifle',w===2&&k<5?'mp40':k%7===3?'stg44':gWeap(),0,0,3,{stepH:0,yaw:0});g.wave=w;g.mover='charge';g.spd=rand(2.6,3.6);g.hidden0=true;g.x=g.bx=g.hx=g.x0=g.x1=-900;g.z=g.bz=-900;g.y=0;}
+  // grp 4: MG and snipers on top of the Donjon
+  {const{x,z,hw,hd}=CKEEP;for(const[dx,dz,w]of[[-hw+.8,hd-.8,'kar'],[hw-.8,hd-.8,'g43'],[-3,hd-.8,'kar'],[hw-.8,-1,'kar'],[-hw+.8,-2,'g43'],[3,-hd+.8,'kar']])falG('rifle',w,x+dx,z+dz,4,{stepH:0,yaw:0});cbNest(x+1.5,z+hd-.9,4);}
+  cintro={e:{},cha:true};camera.fov=60;camera.updateProjectionMatrix();setVM();
+  for(const a of allies)writeRig(a);for(const g of germans)writeRig(g);applyShadows();}
+// ---------- intro ----------
+function updateChIntro(dt){const I=cintro,T=gameTime;const once=(k,t,f)=>{if(T>=t&&!I.e[k]){I.e[k]=1;f();}};
+  const talk=(who,i,txt,dur,shout)=>{const a=sq(i);if(a)say(a,txt,!!shout,false);sub(who,txt,dur);};
+  once('cap',.4,()=>{$('cap').innerHTML='19 AUGUST 1944<br>CHAMBOIS, NORMANDY<br><span style="font-size:1.4em;letter-spacing:5px;color:#ffd27a">CLOSING THE FALAISE GAP</span>';$('cap').style.opacity=1;});
+  once('cap2',6.5,()=>{$('cap').style.opacity=0;});
+  once('p1',1,()=>{spawnP47({x0:300,x1:470,lineZ:()=>-150,lat:-4,dmg:true});spawnP47({x0:330,x1:500,lineZ:()=>-150,lat:12});});
+  once('s1',3,()=>sub('','Two German armies are trapped in the Falaise Pocket. The only way out is a narrow gap between Trun and Chambois.',5.4));
+  once('s2',8.8,()=>sub('','The roads out are choked with their wrecks. The pilots call it the Corridor of Death.',4.4));
+  once('p2',9,()=>spawnP47({x0:340,x1:520,lineZ:()=>-110,lat:0}));
+  once('cut',13.5,()=>{I.lane=1;$('subs').style.opacity=0;});
+  once('d1',14.4,()=>talk('Sgt. Brennan',0,'That\'s Chambois. The Poles are coming down from the hills on the other side.',4));
+  once('d2',18.6,()=>talk('Sgt. Brennan',0,'We meet them in the middle and the gap is shut. Every Kraut still in the pocket stays there.',4.4));
+  once('d3',23.2,()=>talk('Cpl. Rossi',1,'Krauts in the orchard, Sarge. MGs on the hedge line, and the town\'s full of them.',3.8));
+  once('d4',27.2,()=>talk('Pvt. Lucas',2,'How do we tell the Poles from the Krauts?',2.4));
+  once('d5',29.8,()=>talk('Sgt. Brennan',0,'British helmets and battledress. Don\'t shoot anybody wearing a soup bowl.',3.6));
+  once('d6',33.6,()=>{talk('Sgt. Brennan',0,'Through the orchard. On my whistle!',2.6);});
+  once('d7',36.4,()=>{talk('Sgt. Brennan',0,'GO! GO! GO!',2,1);tone(2400,.5,.1,'square',2300);});
+  once('end',38,()=>endChIntro());
+  if(!I.lane){const u=T/13.5,x=lerp(300,410,u),z=lerp(-250,-70,u),y=lerp(55,32,u);camera.position.set(x,y,z);camera.lookAt(lerp(380,330,u),4,lerp(-150,-8,u));}
+  else{P.eye=.9;camera.position.set(P.x,P.y+P.eye,P.z);const ty=-Math.PI/2+Math.sin(T*.2)*.25;P.yaw=lerp(P.yaw,ty,dt*1.5);P.pitch=lerp(P.pitch,-.04,dt*2);camera.rotation.set(P.pitch,P.yaw,0);}}
+function endChIntro(){if(!cintro)return;cintro=null;$('cap').style.opacity=0;$('subs').style.opacity=0;$('bars').classList.add('hidden');$('skipBtn').classList.add('hidden');
+  $('hud').classList.remove('hidden');if(isTouch)$('touch').classList.remove('hidden');
+  P.pitch=0;P.eye=1.65;P.y=cobraY(P.x,P.z);camera.fov=75;camera.updateProjectionMatrix();
+  CST=1;CH.barT=gameTime+3;wake(1);for(const a of allies){a.idleCr=0;a.t=a.squad?rand(0,1):rand(0,4);chOrder(a);}
+  supInit();radio('Through the orchard! MGs on the far hedgerow, stay low and keep moving!',4);}
+// ---------- orders ----------
+function chObj(){if(CST===1)return cbGrpPt(1)||[240,-4];if(CST===2)return cbGrpPt(2)||[340,-3];if(CST===3)return[CSQ.x,CSQ.z];
+  if(CST===4)return[CKEEP.x,CKEEP.z,chY0(CKEEP.x,CKEEP.z)+1.6];if(CST===5&&CH.major)return[CH.major.x,CH.major.z,CH.major.y+2.4];return CST<1?[240,-4]:[CSQ.x,CSQ.z];}
+function chOrder(a){if(a.pole)return;
+  if(CST<=1){a.gx=rand(150,232);a.gz=rand(-74,64);}
+  else if(CST===2){a.gx=rand(262,368);const rz=chRoadZ(a.gx);a.gz=Math.random()<.5?rz-rand(6.5,7.6):rz+rand(6.5,7.6);}
+  else if(CST===3||CST===4){a.gx=rand(364,430);a.gz=rand(-44,-10);if(Math.random()<.3){a.gx=rand(300,360);a.gz=chRoadZ(a.gx)+rand(-6,6);}}
+  else{a.gx=rand(366,428);a.gz=rand(-40,-6);}
+  for(let k=0;k<10&&CB_COLL.some(c=>c.t==='b'?(a.gx>c.x0-1&&a.gx<c.x1+1&&a.gz>c.z0-1&&a.gz<c.z1+1):Math.hypot(a.gx-c.x,a.gz-c.z)<c.r+1);k++){a.gx+=rand(-4,4);a.gz+=rand(-4,4);}
+  a.st='adv';}
+// ---------- the breakout: waves of Germans coming down from the pocket ----------
+function chMovers(dt){for(const g of germans){if(!g.alive||g.surr||g.dormant||!g.mover)continue;
+    if(g.mover==='charge'){if(g.stopT>0){g.stopT-=dt;g.run=lerp(g.run,0,dt*6);}else{if(g.z<-52){g.tx=378+(g.lane||0)*.3;g.tz=-46;}else{g.tx=g.ex;g.tz=g.ez;}
+        if(Math.hypot(g.x-g.ex,g.z-g.ez)<1.6)g.mover=null;moveTo(g,dt,g.spd);if(Math.random()<dt*.35)g.stopT=rand(1,2.4);}}
+    [g.x,g.z]=cobraCollide(g.x,g.z,g.x,g.z,.3);g.bx=g.hx=g.x;g.bz=g.z;g.x0=g.x1=g.x;g.y=cobraY(g.x,g.z);}}
+function chWave(w){const L=germans.filter(g=>g.grp===3&&g.wave===w);L.forEach((g,k)=>{g.x=rand(300,440);g.z=rand(-215,-170);g.bx=g.hx=g.x;g.bz=g.z;g.y=cobraY(g.x,g.z);g.lane=rand(-2.2,2.2);
+    g.ex=k%3===0?rand(300,360):rand(366,430);g.ez=k%3===0?chRoadZ(g.ex)+rand(-5,5):rand(-44,-14);g.dormant=false;g.fireT=rand(1,3);g.hidden0=false;});
+  radio(['Here they come! Krauts coming down from the pocket! Hold the square!','Second wave! Don\'t let them through to the bridge!','Everything they\'ve got! HOLD THE SQUARE!'][w],3.4);const b=sq(0);if(b)say(b,['Here they come!','Again! Here they come again!','Hold! HOLD!'][w],true,false);}
+function chLeft(grp,w){return germans.filter(g=>g.alive&&!g.surr&&g.grp===grp&&(w==null||g.wave===w)).length;}
+// ---------- the Poles ----------
+function chPoles(){const P0=CHPOLE;CH.poles=[];
+  const lead=ffiMake(9,'sten',P0.x,P0.z,Math.PI,{name:'Maj. Zgorzelski',face:4,W:CHW,Y:chY0});lead.path=[[383,-60],[388,-36]];lead.spd=2.4;CH.poles.push(lead);CH.major=lead;
+  for(let k=0;k<16;k++){const w=k%5===0?'bren':k%3===0?'sten':'enfield',x=P0.x+(k%2?-1:1)*rand(4.5,6),z=P0.z-4-k*1.8;const r=ffiMake(8,w,x,z,Math.PI,{W:CHW,Y:chY0,aim:.3});r.path=[[x,-60],[rand(370,428),rand(-44,-14)]];r.spd=rand(2.2,2.8);CH.poles.push(r);}
+  CHW.userData.psh.forEach((g,i)=>{g.visible=true;g.userData.z=-190-i*20;});}
+function chPolesUpdate(dt){if(!CH||!CH.poles)return;
+  CHW.userData.psh.forEach((g,i)=>{if(!g.visible)return;const u=g.userData,stop=i?-98:-78;if(u.z<stop){u.z=Math.min(stop,u.z+dt*5);if(!CH.tk){CH.tk=1;startTankSnd();}}else if(i===1&&CH.tk===1){CH.tk=2;stopTankSnd();}
+    const x=chNX(u.z)+(i?-1.4:1.4);g.position.set(x,chBase(x,u.z),u.z);g.rotation.y=Math.PI;});
+  for(const r of CH.poles){r.ph+=dt;if(r.path&&r.path.length){const[tx,tz]=r.path[0],dx=tx-r.x,dz=tz-r.z,d=Math.hypot(dx,dz);if(d<1){r.path.shift();r.run=0;}else{const st=Math.min(d,r.spd*dt);r.x+=dx/d*st;r.z+=dz/d*st;r.yaw=Math.atan2(-dx,-dz);r.run=Math.min(1,r.spd/4.5);r.y=chY0(r.x,r.z);}}
+    else{r.run=0;if(r===CH.major||r.face2P){const want=Math.atan2(-(P.x-r.x),-(P.z-r.z));let d=want-r.yaw;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;r.yaw+=clamp(d,-dt*2,dt*2);}}
+    if(r.cheer)r.aim=.12+Math.max(0,Math.sin(r.ph*3+r.x))*.9;r.look=Math.sin(r.ph*.7)*.08;ffiWrite(r);}}
+// ---------- objectives ----------
+function updateChObj(dt){const b=sq(0);
+  if(CST===1){if(gameTime>CH.barT){CH.barT=gameTime+rand(2,3.2);const near=Math.random()<.2;const x=near?P.x+rand(-12,12):rand(40,235),z=near?P.z+rand(-12,12):rand(-80,70);if(Math.hypot(x-P.x,z-P.z)>5&&x>30)shells.push({x,z,t:1.6});}
+    if(chLeft(1)<=4){surrenderGrp(1);CST=2;wake(2);reorder();radio('Orchard\'s clear! Into Chambois! Clear the main street house by house!',3.6);if(b)say(b,'Into the town! Hug the walls!',true,false);}}
+  else if(CST===2){if(chLeft(2)<=5){surrenderGrp(2);CST=3;CH.wave=0;CH.waveT=gameTime+7;reorder();radio('Street\'s ours! Get to the square and dig in. They\'re going to try to break out through here!',4.2);if(b)say(b,'Into the square! Find cover!',true,false);}}
+  else if(CST===3){if(CH.wave<3&&gameTime>CH.waveT){chWave(CH.wave);if(CH.wave===2)setTimeout(()=>{if(OP==='cha'&&CST===3){spawnP47({x0:300,x1:460,lineZ:()=>-150,lat:0,dmg:true});radio('Jugs on the road! Give \'em hell!',2.6);}},10000);CH.wave++;CH.waveT=1e9;CH.mT=gameTime+4;}
+    if(CH.wave>0&&gameTime>(CH.mT||0)&&CH.waveT===1e9){CH.mT=gameTime+rand(3,5);const x=rand(360,436),z=rand(-46,-8);if(Math.hypot(x-P.x,z-P.z)>6)shells.push({x,z,t:1.6});}
+    if(CH.wave>0&&CH.waveT===1e9&&chLeft(3,CH.wave-1)<=3){if(CH.wave<3)CH.waveT=gameTime+6;else{surrenderGrp(3);CST=4;wake(4);reorder();radio('They\'re breaking! Now the Donjon! MG and snipers up on top of the keep!',4);if(b)say(b,'Up on the tower! Hit them!',true,false);}}}
+  else if(CST===4){if(chLeft(4)===0){CST=5;CH.t5=gameTime;reorder();chPoles();radio('Keep\'s clear! Tanks coming down the north road... hold your fire! Those are Shermans! It\'s the Poles!',4.4);if(b)say(b,'Hold your fire! Friendlies!',true,false);}}
+  else if(CST===5){const m=CH.major;if(!CH.met&&m&&!m.path.length&&Math.hypot(P.x-m.x,P.z-m.z)<7){CH.met=1;CH.t6=gameTime;}
+    if(CH.met){const T=gameTime-CH.t6,E=CH.e5,once=(k,t,fn)=>{if(T>=t&&!E[k]){E[k]=1;fn();}};const talk=(who,a,txt,d)=>{if(a)say(a,txt,false,false);sub(who,txt,d);};
+      once('a',.2,()=>talk('Maj. Zgorzelski',m,'Americans! At last! Major Zgorzelski, 10th Mounted Rifles. Welcome to Chambois!',3.8));
+      once('b',4.2,()=>talk('Sgt. Brennan',sq(0),'Sergeant Brennan, 90th Infantry. Major, are we glad to see you.',3.2));
+      once('c',7.6,()=>talk('Maj. Zgorzelski',m,'We fought our way down from the hills for two days. Now the door is shut. The Germans cannot get out.',4.4));
+      once('d',12.2,()=>{CHW.userData.pflag.visible=true;for(const r of CH.poles)if(r!==m&&Math.random()<.6)r.cheer=true;talk('Pvt. Wade',sq(4),'They\'re putting their flag up on the tower!',2.8);});
+      once('e',15.4,()=>{talk('Cpl. Rossi',sq(1),'Next stop, Paris.',2.4);spawnP47({x0:300,x1:480,lineZ:()=>-20,lat:30});});
+      once('f',18.4,()=>talk('Sgt. Brennan',sq(0),'The pocket\'s closed, boys. It\'s over in Normandy.',3.2));
+      once('g',22.2,()=>{$('cap').innerHTML='19 AUGUST 1944<br>AMERICANS AND POLES MEET IN CHAMBOIS<br><span style="font-size:1.2em;letter-spacing:4px;color:#ffd27a">THE FALAISE GAP IS CLOSED</span>';$('cap').style.opacity=1;});
+      once('h',29,()=>{$('cap').style.opacity=0;endGame(true);});}}}
+function chObjText(){const N=(k,x)=>`${k}/5 · ${x}`;
+  if(cintro)return'South-west of Chambois';
+  if(CST===1)return N(1,`Fight through the orchard: ${chLeft(1)} Germans left`);
+  if(CST===2)return N(2,`Clear the main street of Chambois: ${chLeft(2)} left`);
+  if(CST===3)return N(3,CH.wave===0?'Get to the square and dig in':`Hold the square against the breakout: wave ${CH.wave}/3, ${chLeft(3,CH.wave-1)} left`);
+  if(CST===4)return N(4,`Silence the MG and snipers on top of the Donjon: ${chLeft(4)} left`);
+  return N(5,CH.met?'The Falaise Gap is closed':'Link up with the Polish 1st Armoured Division in the square');}
+function chFrame(dt){gameTime+=dt;
+  if(cintro)updateChIntro(dt);else if(P.dead)playerDeathAnim(dt);else{updatePlayer(dt);updateWeapon(dt);}
+  if(!P.truck&&window._mgOn){window._mgOn=false;aiming=false;$('cross').style.opacity='';camera.fov=75;camera.updateProjectionMatrix();}
+  for(let i=emitters.length-1;i>=0;i--){const e=emitters[i];if(e.life&&gameTime-e.born>e.life)emitters.splice(i,1);}
+  chMovers(dt);falPlanes(dt);chPolesUpdate(dt);
+  updateBurning(dt);updateHelm(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRockets(dt);updatePBombs(dt);updateArtillery(dt);updateWorld(dt);
+  if(!cintro)updateChObj(dt);updateSupport(dt);updateHUD(dt);updateSays(dt);
+  $('objTxt').textContent=chObjText();action=cintro?null:findAction();{const el=$('act');
+  if(action){$('actTxt').textContent=action.label;if(isTouch){$('bAct').style.display='flex';$('bAct').textContent=action.label.toUpperCase();el.style.display='none';}else el.style.display='block';}
+  else{el.style.display='none';$('bAct').style.display='none';}}
+  cYellT-=dt;if(!cintro&&cYellT<=0&&CST>=1&&CST<=4){cYellT=rand(2.5,5.5);const near=allies.filter(a=>a.alive&&Math.hypot(a.x-P.x,a.z-P.z)<30);const a=near[(Math.random()*near.length)|0];
+    if(a)say(a,['Keep moving!','MG on the hedge!','Covering fire!','Grenade!','Get down!','Sniper on the tower!','Move up, move up!','Don\'t let them get out!'][(Math.random()*8)|0],true,false);}
+  if(CHW.userData.pflag.visible)waveFlag(CHW.userData.pflag,gameTime);
+  flushRigs();}
+XM.cha={LIST:CH_LIST,W:CHW,COV:CH_COV,SOL:CH_SOL,Y:chY0,obj:()=>chObj(),order:a=>chOrder(a),frame:dt=>chFrame(dt),endIntro:()=>endChIntro(),begin:()=>beginChambois(),cage:[160,-4],title:'CHAMBOIS',sub:'THE FALAISE GAP IS CLOSED · NEXT STOP PARIS',prog:'chambois'};
 
 // ================= RAIN =================
 const RAIN={n:2600,box:[34,26,34]};
@@ -5470,7 +5726,7 @@ function wear(k){const[t,v]=lookKey(k);LOOK[t]=v;saveLook();saveBank();shopUI();
 // ---- pay and promotion at the end of a mission
 function payout(win){const k=MISSION==='cobra'?(XM[OP]?XM[OP].prog:'cobra'):'dday';const kills=stats.kills-(stats._paidK||0);stats._paidK=stats.kills;
   let usd=kills*5,xp=kills*10;const r0=rankOf(BANK.xp);
-  if(win&&!stats._paidW){stats._paidW=1;const first=!BANK.won[k];usd+=first?(k==='argentan'?1400:k==='falaise'?1300:k==='cobra'?1100:800):(k==='argentan'?450:k==='falaise'?400:k==='cobra'?350:250);xp+=first?1500:500;BANK.won[k]=1;}
+  if(win&&!stats._paidW){stats._paidW=1;const first=!BANK.won[k];usd+=first?(k==='chambois'?1500:k==='argentan'?1400:k==='falaise'?1300:k==='cobra'?1100:800):(k==='chambois'?500:k==='argentan'?450:k==='falaise'?400:k==='cobra'?350:250);xp+=first?1500:500;BANK.won[k]=1;}
   if(!usd&&!xp)return'';BANK.usd+=usd;BANK.xp+=xp;saveBank();const r1=rankOf(BANK.xp);
   return `<div class="pay">+ $ ${usd.toLocaleString()} · + ${xp.toLocaleString()} XP <span>(now $ ${BANK.usd.toLocaleString()})</span></div>`+(r1>r0?`<div class="promo">★ PROMOTED TO ${RANKS[r1][0].toUpperCase()} ★</div>`:'');}
 function showHome(){
