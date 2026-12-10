@@ -70,6 +70,9 @@ canvas{display:block}
 #bSwap{width:50px;height:50px;right:176px;bottom:104px;font-size:10px}
 #bAct{width:auto;height:46px;border-radius:10px;padding:0 16px;left:50%;transform:translateX(-50%);bottom:150px;font-size:13px;background:rgba(201,183,122,.6);display:none}
 #bMed{width:50px;height:50px;right:238px;bottom:100px;font-size:11px;background:rgba(40,120,60,.5)}
+#bDrink{width:50px;height:50px;right:238px;bottom:158px;font-size:10px;background:rgba(90,110,130,.5)}
+#squad .m[data-i]{pointer-events:auto;cursor:pointer}#squad .k{display:inline-block;min-width:13px;padding:0 3px;border:1px solid #d8c27a;border-radius:3px;font-size:10px;color:#d8c27a;margin-right:4px;text-align:center}
+#stbar{height:5px;margin-top:6px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.3)}#stfill{height:100%;width:100%;background:#8fb8d8}
 #squad .ab{color:#d8c27a;font-size:11px;margin-left:6px}#squad .ab.rd{color:#9fe58a}
 #bStab{width:58px;height:58px;right:110px;bottom:182px;display:none;background:rgba(120,30,20,.45)}
 #scope{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at center,rgba(0,0,0,0) 0,rgba(0,0,0,0) 34vmin,#000 34.6vmin)}
@@ -249,7 +252,7 @@ canvas{display:block}
   <div id="prompt"></div>
   <div id="act"><kbd>E</kbd><span id="actTxt"></span></div>
   <div id="reloadTxt">RELOADING</div>
-  <div id="hpwrap"><div class="lbl">HEALTH</div><div id="hpbar"><div id="hpfill"></div></div></div>
+  <div id="hpwrap"><div class="lbl">HEALTH</div><div id="hpbar"><div id="hpfill"></div></div><div id="stbar"><div id="stfill"></div></div></div>
   <div id="ammo"><div class="n" id="ammoN"></div><div class="w" id="wName"></div><div class="w2" id="wName2"></div><div class="g" id="nades"></div></div>
 </div>
 <div id="scope"></div>
@@ -269,6 +272,7 @@ canvas{display:block}
   <div class="tbtn" id="bAct">ACTION</div>
   <div class="tbtn" id="bStab">STAB</div>
   <div class="tbtn" id="bMed">MED</div>
+  <div class="tbtn" id="bDrink">DRINK</div>
   <div class="tbtn" id="bPause">II</div>
 </div>
 
@@ -2127,6 +2131,8 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyE')doAction();
   if(e.code==='KeyV')bayonetStab();
   if(e.code==='KeyH')useKit();
+  if(e.code==='KeyB')drinkCanteen();
+  if(e.code==='Digit3')requestSup(1);if(e.code==='Digit4')requestSup(0);if(e.code==='Digit5')requestSup(2);if(e.code==='Digit6')requestSup(4);
   if(e.code==='KeyL')qtePress();
   if(e.code==='KeyP')setPause(true);
 });
@@ -2157,6 +2163,7 @@ function tStart(e){
   for(const t of e.changedTouches){
     const btn=t.target.closest&&t.target.closest('.tbtn');
     if(btn){btnPress(btn.id,t);continue;}
+    const sqm=t.target.closest&&t.target.closest('#squad .m[data-i]');if(sqm){initAudio();requestSup(+sqm.dataset.i);continue;}
     if(t.clientX<innerWidth*0.42&&joy.id===null){joy.id=t.identifier;joy.ox=t.clientX;joy.oy=t.clientY;jb.style.left=(t.clientX-65)+'px';jb.style.top=(t.clientY-65)+'px';jb.style.bottom='auto';}
     else if(lookT===null)lookT={id:t.identifier,x:t.clientX,y:t.clientY};
   }
@@ -2190,6 +2197,7 @@ function btnPress(id,t){
   if(id==='bAct')doAction();
   if(id==='bStab')bayonetStab();
   if(id==='bMed')useKit();
+  if(id==='bDrink')drinkCanteen();
   if(id==='skipBtn')skipIntro();
   if(id==='bL')qtePress();
   if(id==='bPause')setPause(true);
@@ -2328,7 +2336,7 @@ function raySphere(o,d,c,r){const ox=o.x-c.x,oy=o.y-c.y,oz=o.z-c.z,b=ox*d.x+oy*d
 const HSR=[.15,.24,.21,.19];
 
 // ================= PLAYER WEAPON =================
-function startReload(){const w=curW();if(!w||reloading>0||swapT>0||w.cur>=WT[w.t].mag||w.res<=0||P.busy>0)return;reloading=WT[w.t].reload;sfx.reload();const U=VMS[w.t].userData;U.empty=w.cur===0;U.part=w.cur;U.need=Math.min(WT[w.t].mag-w.cur,w.res);U.pE=0;}
+function startReload(){const w=curW();if(handsBusy()||!w||reloading>0||swapT>0||w.cur>=WT[w.t].mag||w.res<=0||P.busy>0)return;reloading=WT[w.t].reload;sfx.reload();const U=VMS[w.t].userData;U.empty=w.cur===0;U.part=w.cur;U.need=Math.min(WT[w.t].mag-w.cur,w.res);U.pE=0;}
 // ---- spent cases, dropped magazines and the Garand clip, flying in view space
 const EJ=[],EJG={rifle:merge([part(CY(.0052,.0062,.058,7),BRS,0,0,0,Math.PI/2,0,0),part(CY(.0062,.0062,.004,7),0x9a7530,0,0,.03,Math.PI/2,0,0)]),
   pistol:merge([part(CY(.0058,.006,.022,7),BRS,0,0,0,Math.PI/2,0,0)]),carb:merge([part(CY(.0046,.005,.032,7),BRS,0,0,0,Math.PI/2,0,0)]),
@@ -2368,7 +2376,7 @@ function bayonetStab(){
   for(const g of germans){if(!g.alive)continue;const dx=g.hs[1].x-P.x,dz=g.hs[1].z-P.z,d=Math.hypot(dx,dz);if(d>bd)continue;if((dx*fx+dz*fz)/(d||1)<.55)continue;if(Math.abs(g.hs[1].y-(P.y+P.eye-.4))>1.8)continue;best=g;bd=d;}
   stabTarget=best;if(meleeKind==='stab')sfx.stab();else noise(.3,520,.14);
 }
-function playerShoot(){if(nadeT>=0||kitT>=0)return;
+function playerShoot(){if(handsBusy())return;
   const w=curW();if(!w)return;const d=WT[w.t];
   if(reloading>0||fireCD>0||swapT>0||P.busy>0||P.sprint||meleeT>0)return;
   if(w.cur<=0){sfx.click();fireCD=.25;startReload();return;}
@@ -2402,7 +2410,11 @@ function playerShoot(){if(nadeT>=0||kitT>=0)return;
 }
 let hitTO;
 function showHit(head){const h=$('hit');h.className=head?'head':'';h.style.opacity=1;clearTimeout(hitTO);hitTO=setTimeout(()=>h.style.opacity=0,120);}
-const NADEG=merge([part(SP(.034,10,8),0x48502f,0,0,0,0,0,0,1,1.3,1),...[-.024,-.008,.008,.024].map(y=>part(CY(.0355,.0355,.004,10),0x2f3420,0,y,0)),...[0,1,2,3,4,5].map(k=>part(BX(.004,.085,.004),0x2f3420,Math.cos(k*Math.PI/3)*.034,0,Math.sin(k*Math.PI/3)*.034,0,-k*Math.PI/3,0)),part(CY(.013,.013,.028,8),0x7a7a6e,0,.052,0),part(BX(.012,.075,.006),0x8a8a7a,.03,.03,0,0,0,-.15)]);
+const NADEG=(()=>{const L=[part(SP(.031,12,10),0x3e4428,0,0,0,0,0,0,1,1.32,1)];
+  for(let r=0;r<6;r++){const y=-.035+r*.0136,rr=.031*Math.sqrt(Math.max(.05,1-(y/.041)**2));for(let c=0;c<8;c++){const a=c/8*TAU+(r%2)*0;L.push(part(BX(rr*.62,.011,.008),r%2?0x4a5232:0x474f30,Math.cos(a)*rr,y,Math.sin(a)*rr,0,Math.PI/2-a,0));}}
+  L.push(part(CY(.012,.016,.008,12),0xd8b62c,0,.041,0),part(CY(.016,.016,.004,12),0x3e4428,0,.036,0),part(CY(.01,.011,.022,10),0x8e8e86,0,.055,0),part(CY(.012,.012,.006,10),0x9a9a92,0,.066,0),
+    part(BX(.02,.006,.014),0x9a9a92,.008,.068,0),part(BX(.004,.07,.012),0x8a8a82,.036,.035,0,0,0,.08),part(BX(.004,.022,.012),0x8a8a82,.033,-.004,0,0,0,.35),part(new THREE.TorusGeometry(.017,.0025,5,14),0xb8b8b0,.022,.058,0,0,Math.PI/2,0));
+  return merge(L);})();
 const PING=merge([part(new THREE.TorusGeometry(.022,.0035,5,12),0xd8d4b8,0,0,0,Math.PI/2,0,0),part(CY(.002,.002,.03,4),0xc8c4a8,0,0,.025,Math.PI/2,0,0)]);
 const NV=new THREE.Group();camera.add(NV);NV.visible=false;
 const NVR=new THREE.Group(),NVL=new THREE.Group();NV.add(NVR,NVL);
@@ -2411,7 +2423,7 @@ const NVR=new THREE.Group(),NVL=new THREE.Group();NV.add(NVR,NVL);
 const NVP=new THREE.Mesh(PING,vmMat);NV.add(NVP);
 let nadeT=-1,nadeRel=false,nadeS=0;
 function throwGrenade(){
-  if(P.nades<=0||throwCD>0||P.dead||P.busy>0||nadeT>=0||kitT>=0||P.mount)return;
+  if(P.nades<=0||throwCD>0||P.dead||P.busy>0||handsBusy()||P.mount)return;
   P.nades--;throwCD=1.5;nadeT=0;nadeRel=false;nadeS=0;triggerHeld=false;aiming=false;if(reloading>0)reloading=0;
   NVR.getObjectByName('nade').visible=true;NVP.visible=true;
 }
@@ -2460,10 +2472,10 @@ function releaseNade(dropped){
 const STICKG=merge([part(CY(.013,.013,.27,8),0x7a5a36,0,-.13,0),part(CY(.035,.035,.1,10),0x55594c,0,.04,0),part(CY(.015,.015,.02,8),0x777777,0,-.27,0)]);
 let gnCD=8;
 function germanNades(dt){
-  gnCD-=dt;if(gnCD>0||P.dead||intro||state!=='play')return;gnCD=MISSION==='cobra'?rand(16,26):rand(3.5,6.5);
+  gnCD-=dt;if(gnCD>0||P.dead||intro||state!=='play')return;gnCD=MISSION==='cobra'?rand(34,52):rand(9,15);
   let best=null,bd=1e9;
   for(const g of germans){if(!g.alive||g.surr||g.dormant||g.fti!=null||g.kind==='crew'||g.kind==='nest'||g.kind==='at'||(g.nCD||0)>gameTime)continue;const d=Math.hypot(P.x-g.x,P.z-g.z);if(d>7&&d<27&&d<bd){bd=d;best=g;}}
-  if(!best)return;best.nCD=gameTime+(MISSION==='cobra'?rand(40,60):rand(14,22));
+  if(!best)return;best.nCD=gameTime+(MISSION==='cobra'?rand(70,100):rand(28,40));
   const o=best.hs[0].clone();o.y+=.2;const tx=P.x+rand(-2.2,2.2)+(P.vx||0)*.6,tz=P.z+rand(-2.2,2.2)+(P.vz||0)*.6,ty=groundY(tx,tz);
   const T=Math.max(.9,bd/13+.35);const vx=(tx-o.x)/T,vz=(tz-o.z)/T,vy=(ty+.1-o.y+.5*9.8*T*T)/T;
   const m=new THREE.Mesh(STICKG,VC);m.position.copy(o);m.castShadow=SHADOWS;addDyn(m);grenades.push({m,vx,vy,vz,fuse:T+rand(1.3,2),ger:true,warned:false});
@@ -2479,7 +2491,7 @@ function updateGrenades(dt){
     for(const b of bunkers){if(Math.abs(p.x-b.x)<3.4&&Math.abs(p.z-b.z)<2.6&&p.y<PLAT+2.95){if(py>=PLAT+2.9){p.y=PLAT+2.95;g.vy*=-.3;g.vx*=.5;g.vz*=.5;}else{p.x=px;p.z=pz;g.vx*=-.08;g.vz*=-.08;}}}
     const gy=groundY(p.x,p.z);
     if(p.z>SH-7&&p.y<0){g.vx*=.9;g.vz*=.9;if(g.vy<-1)g.vy=-1;}
-    if(p.y<gy+.07){p.y=gy+.07;g.vy=Math.abs(g.vy)>2?-g.vy*.3:0;g.vx*=.55;g.vz*=.55;if(g.ger&&!g.warned){g.warned=true;if(Math.hypot(P.x-p.x,P.z-p.z)<9){prompt('GRENADE! Get away from it!');tone(900,.12,.06,'square');}}}
+    if(p.y<gy+.07){p.y=gy+.07;g.vy=Math.abs(g.vy)>2?-g.vy*.3:0;g.vx*=.55;g.vz*=.55;if(g.ger)g.landed=true;if(g.ger&&!g.warned){g.warned=true;if(Math.hypot(P.x-p.x,P.z-p.z)<9){prompt(isTouch?'GRENADE! Run, or get close and tap ACTION to throw it back!':'GRENADE! Run, or get close and press E to throw it back!');tone(900,.12,.06,'square');}}}
     g.m.rotation.x+=dt*8;g.fuse-=dt;
     if(g.fuse<=0){scene.remove(g.m);grenades.splice(i,1);if(g.ger)explode(p.x,p.y,p.z,{r:5.5,dmg:160,player:true,allies:true,why:'KILLED BY A GERMAN GRENADE'});else explode(p.x,p.y,p.z,{r:5.5,dmg:150,player:true,enemies:true,bunkers:true,byPlayer:true,why:'KILLED BY YOUR OWN GRENADE'});}
   }
@@ -2491,6 +2503,7 @@ function takeCrate(c){
 }
 function findAction(){
   if(P.dead||P.busy>0||P.inBoat)return null;
+  for(const g of grenades)if(g.ger&&g.landed&&g.fuse>.45&&Math.hypot(g.m.position.x-P.x,g.m.position.z-P.z)<2.4&&!handsBusy())return{label:'Throw the grenade back!',fn:()=>throwBack(g)};
   if(P.mount)return{label:'Leave M2',fn:()=>{const m=P.mount;P.mount=null;P.x=m.x+Math.sin(P.yaw)*1.4;P.z=m.z+Math.cos(P.yaw)*1.4;P.crouch=false;camera.fov=75;camera.updateProjectionMatrix();}};
   for(const m of mounts)if(Math.hypot(m.x-P.x,m.z-P.z)<1.7)return{label:'Man the M2 Browning',fn:()=>{P.mount=m;P.yaw=0;P.pitch=0;aiming=false;reloading=0;}};
   if(MISSION==='cobra'){if(CST===21&&P.ride&&!P.truck)return{label:'Jump off the tank',fn:hopOff};if(canMount())return{label:'Climb onto the tank (X)',fn:mountTank};if(canTruck())return{label:'Man the .50 cal (X)',fn:boardTruck};if(canTankMG())return{label:P.truck?'Back to your seat (X)':'Man the tank\'s .50 cal (X)',fn:toggleTankMG};const ga=gunAction();if(ga)return ga;}
@@ -2589,7 +2602,8 @@ function updatePlayer(dt){
   const jl=Math.hypot(joy.x,joy.y);
   let l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l;l=1;}
   P.moving=l>.1;
-  P.sprint=(keys.ShiftLeft||keys.ShiftRight||(jl>1.05&&joy.y<-.6))&&!aiming&&mz<-.3&&P.busy<=0;
+  P.sprint=(keys.ShiftLeft||keys.ShiftRight||(jl>1.05&&joy.y<-.6))&&!aiming&&mz<-.3&&P.busy<=0&&canSprint();
+  stamTick(dt);
   if(P.sprint&&P.crouch)P.crouch=false;
   const w=curW();
   let sp=P.crouch?2.3:(P.sprint?6.7:4.3);if(aiming)sp*=.6;if(w&&WT[w.t].slow)sp*=WT[w.t].slow;
@@ -2611,7 +2625,7 @@ function updatePlayer(dt){
   if(!P.inBoat&&P.z>SH-8)camY=Math.max(camY,.45+waveY(P.x,P.z,gameTime)*.3);
   shake=Math.max(0,shake-dt*2.2);const sh=Math.min(shake,1.2)*.12;
   camera.position.set(P.x+rand(-sh,sh),camY+rand(-sh,sh),P.z+rand(-sh,sh));
-  camera.rotation.set(P.pitch+rand(-sh,sh)*.3,P.yaw,(P.inBoat&&!b.arrived)?Math.sin(gameTime*1.3)*.03:0);
+  camera.rotation.set(clamp(P.pitch+(P.lookOff||0),-1.5,1.5)+rand(-sh,sh)*.3,P.yaw,(P.inBoat&&!b.arrived)?Math.sin(gameTime*1.3)*.03:0);
   if(gameTime-P.lastHurt>4.5&&P.hp<100)P.hp=Math.min(100,P.hp+14*dt);
   // mines
   if(!P.inBoat)for(const m of mines){if(m.live&&Math.abs(m.x-P.x)<.6&&Math.abs(m.z-P.z)<.6){triggerMine(m);hurtPlayer(999,'KILLED BY A LANDMINE');P.fly=true;}}
@@ -2644,7 +2658,7 @@ function collide(ox,oz,nx,nz,r){
 function updateWeapon(dt){
   if(P.mount){throwCD-=dt;vm.visible=false;$('cross').style.opacity=1;return;}
   const w=curW();if(!w)return;const d=WT[w.t];
-  fireCD-=dt;throwCD-=dt;if(swapT>0)swapT-=dt;updateNadeVM(dt);updateKitVM(dt);if(nadeT>=0||kitT>=0){triggerHeld=false;aiming=false;}
+  fireCD-=dt;throwCD-=dt;if(swapT>0)swapT-=dt;updateNadeVM(dt);updateKitVM(dt);updateCanVM(dt);updateCatchVM(dt);if(handsBusy()){triggerHeld=false;aiming=false;}
   if(reloading>0){reloading-=dt;if(reloading<=0){const take=Math.min(d.mag-w.cur,w.res);w.cur+=take;w.res-=take;reloading=0;}}
   if(triggerHeld&&!P.dead){if(d.auto||!firedPress){playerShoot();firedPress=true;}}
   if(w.cur===0&&w.res>0&&reloading<=0&&fireCD<=0&&!triggerHeld)startReload();
@@ -2652,7 +2666,7 @@ function updateWeapon(dt){
   const fov=lerp(75,d.fov,adsT);if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}
   kick=Math.max(0,kick-dt*(d.bolt?5:14));
   const g=VMS[w.t];
-  let x=lerp(d.hip[0],d.sight[0],adsT),y=lerp(d.hip[1],d.sight[1],adsT)-.45*Math.max(nadeDip(),kitDip()),z=lerp(d.hip[2],d.sight[2],adsT);
+  let x=lerp(d.hip[0],d.sight[0],adsT),y=lerp(d.hip[1],d.sight[1],adsT)-.45*Math.max(nadeDip(),kitDip(),canDip(),catchDip()),z=lerp(d.hip[2],d.sight[2],adsT);
   const bobA=P.moving?(P.sprint?1.6:1)*(1-adsT*.85):0;
   x+=Math.cos(P.bob*.5)*.012*bobA;y+=Math.abs(Math.sin(P.bob*.5))*.014*bobA;
   z+=kick*(d.bolt?.06:.025);y+=kick*.008;
@@ -2941,7 +2955,8 @@ function updateHUD(dt){
   if(P.mount){$('ammoN').innerHTML=P.mount.rl>0?'<small>RELOADING</small>':`${P.mount.cur} <small>/ ∞</small>`;$('wName').textContent='M2 BROWNING .50 CAL';}
   else if(w){$('ammoN').innerHTML=`${w.cur} <small>/ ${w.res}</small>`;$('wName').textContent=WT[w.t].name;}
   const o=P.inv[1-invI];$('wName2').textContent=o?'['+(isTouch?'SWAP':'Q')+'] '+WT[o.t].name:'';
-  $('nades').textContent='GRENADES ×'+P.nades+'  ·  FIRST AID ×'+(P.kits||0);
+  $('nades').textContent='GRENADES ×'+P.nades+'  ·  MEDKIT ×'+(P.kits||0)+(isTouch?'':'  ·  CANTEEN (B)');
+  {const st=P.stam==null?STAM_MAX:P.stam;$('stfill').style.width=(st/STAM_MAX*100)+'%';$('stfill').style.background=P.exh?'#c9905a':'#8fb8d8';}
   $('hpfill').style.width=P.hp+'%';$('hpfill').style.background=P.hp<35?'#d0533f':'#cfd8b0';
   $('reloadTxt').style.opacity=reloading>0?1:0;
   dmgFlash=Math.max(0,dmgFlash-dt*1.6);$('vig').style.opacity=Math.max(dmgFlash,(1-P.hp/100)*.75);
@@ -2949,8 +2964,8 @@ function updateHUD(dt){
   const al=allies.filter(a=>a.alive&&!a.crew).length;
   $('counts').innerHTML=`<b>ALLIES</b> ${al}${tanks.length?`<br><b>SHERMANS</b> ${tanks.filter(t=>!t.dead).length}/${tanks.length}`:''}<br><b>GERMANS</b> ${germansLeft()}<br><b>KILLS</b> ${stats.kills}`;
   $('squad').innerHTML='<div class="lbl">YOUR SECTION</div>'+allies.filter(a=>a.squad).sort((x,y)=>x.sIdx-y.sIdx).map(a=>{const i=a.sIdx,rem=supAt[i]-gameTime;let ab='';
-    if(i===3)ab='RIFLEMAN';else{const nm=SUPNAME[i];ab=supAt[i]>1e8?nm+' · STAND BY':rem<=0?nm+' · READY':nm+' '+Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0');}
-    return `<div class="m"><span>${a.name}</span><span class="ab${rem<=0&&supAt[i]<1e8?' rd':''}">${ab}</span></div>`;}).join('');
+    if(i===3)ab='RIFLEMAN';else{const nm=SUPNAME[i];ab=supAt[i]>1e8?nm+' · STAND BY':rem<=0?nm+(isTouch?' · TAP TO ASK':' · READY'):nm+' '+Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0');}
+    return `<div class="m"${i===3?'':` data-i="${i}"`}><span>${i===3||isTouch?'':`<b class="k">${SUPKEY[i]}</b>`}${a.name}</span><span class="ab${rem<=0&&supAt[i]<1e8?' rd':''}">${ab}</span></div>`;}).join('');
   radioT-=dt;const r=$('radio');
   if(radioT<=0){if(radioQ.length){const m=radioQ.shift();r.textContent=m.msg;r.style.opacity=1;radioT=m.dur;}else r.style.opacity=0;}
   // markers on last Germans
@@ -3211,32 +3226,147 @@ function restoreCheckpoint(){
 }
 function warCrime(){if(state!=='play'||P.dead)return;P.crime=true;P.inv2=0;hurtPlayer(99999,'YOU ARE NOT ALLOWED TO SHOOT UNARMED SOLDIERS!');}
 
-// ================= SQUAD SUPPORT (every 2 minutes) =================
-const SUPNAME=['AMMO','SPOTTER','FIRST AID','','GRENADES'],SUPFIRST=[40,45,25,1e9,60],SUPCD=120;
-let supAt=[1e9,1e9,1e9,1e9,1e9],spotUntil=0,spotList=[];
-function supInit(){for(let i=0;i<5;i++)supAt[i]=SUPFIRST[i]>1e8?1e9:gameTime+SUPFIRST[i];spotUntil=0;spotList=[];}
+// ================= STAMINA, CANTEEN, SUPPLY POUCHES =================
+// Stamina: 20 points. Only sprinting uses it. Empty = out of breath, 20 seconds to get it all back. A drink from the canteen gives +20.
+const STAM_MAX=20;
+function stamTick(dt){if(P.stam==null){P.stam=STAM_MAX;P.exh=false;}
+  if(P.sprint&&P.moving){P.stam-=dt*2.2;if(P.stam<=0){P.stam=0;P.exh=true;prompt(isTouch?'Out of breath! Tap DRINK for your canteen':'Out of breath! Press B to drink from your canteen');tone(180,.25,.06,'sine',140);}}
+  else{P.stam=Math.min(STAM_MAX,P.stam+dt*STAM_MAX/20);if(P.exh&&P.stam>=STAM_MAX)P.exh=false;}}
+function canSprint(){return P.stam==null||(!P.exh&&P.stam>0);}
+function handsBusy(){return nadeT>=0||kitT>=0||canT>=0||catchT>=0;}
+// ---- the M1910 canteen and its cover on the belt
+const CANV=new THREE.Group();camera.add(CANV);CANV.visible=false;
+const CNR=new THREE.Group(),CNL=new THREE.Group();CANV.add(CNR,CNL);
+{const rh=new THREE.Mesh(RHG,vmMat);rh.scale.setScalar(.72);CNR.add(rh);const lh=new THREE.Mesh(RHG,vmMat);lh.scale.set(-.72,.72,.72);CNL.add(lh);}
+const CANTEEN=new THREE.Group();
+{const AL=0x7c786a,AL2=0x6a675b,ov=(g,sz)=>{g.scale(1,1,sz);return g;};
+ CANTEEN.add(new THREE.Mesh(merge([part(ov(new THREE.CylinderGeometry(.07,.067,.12,22),.47),AL,0,0,0),part(ov(new THREE.SphereGeometry(.07,22,10,0,TAU,0,Math.PI/2),.47),AL,0,.06,0,0,0,0,1,.62,1),
+  part(ov(new THREE.CylinderGeometry(.0718,.0718,.007,22),.49),AL2,0,.061,0),part(ov(new THREE.CylinderGeometry(.067,.064,.006,22),.47),AL2,0,-.062,0),part(CY(.017,.019,.026,12),AL2,0,.112,0),part(CY(.022,.022,.004,14),AL2,0,.101,0),
+  ...[0,1,2,3,4,5].map(i=>part(BX(.006,.004,.004),0x6a685e,.024+i*.004,.128-i*.009,.004,0,0,.9))]),vmMat));}
+const CCAP=new THREE.Mesh(merge([part(CY(.021,.021,.028,14),0x151515,0,0,0),...[0,1,2,3,4,5,6,7,8,9].map(i=>part(BX(.004,.026,.004),0x0c0c0c,Math.cos(i*TAU/10)*.021,0,Math.sin(i*TAU/10)*.021,0,-i*TAU/10,0)),part(CY(.016,.016,.004,12),0x222,0,.015,0),part(new THREE.TorusGeometry(.006,.0015,4,8),0x555,.024,.004,0,0,Math.PI/2,0)]),vmMat);CANTEEN.add(CCAP);CCAP.position.set(0,.135,0);
+CNR.add(CANTEEN);CANTEEN.position.set(0,.05,-.05);CANTEEN.rotation.set(0,0,-.15);
+// the OD canvas cover on the belt: two top flaps with brass snaps, US stencilled on the front, the black cap showing between the flaps
+const CCOVER=new THREE.Group();CANV.add(CCOVER);CCOVER.position.set(.15,-.62,-.2);CCOVER.rotation.set(.35,-.3,0);
+{const OD=0x5e6040,OD2=0x51533a,ov=(g,sz)=>{g.scale(1,1,sz);return g;},zf=.078*.54+.001;
+ CCOVER.add(new THREE.Mesh(merge([part(ov(new THREE.CylinderGeometry(.078,.074,.15,22),.54),OD,0,0,0),part(ov(new THREE.CylinderGeometry(.075,.075,.012,22),.56),OD2,0,-.072,0),
+  ...[-.03,-.018,-.006,.006,.018,.03].map(x=>part(BX(.0015,.12,.002),0x4a4c32,x,-.01,zf)),
+  part(BX(.005,.024,.002),0x151515,-.024,-.01,zf+.001),part(BX(.005,.024,.002),0x151515,-.008,-.01,zf+.001),part(BX(.021,.005,.002),0x151515,-.016,-.0215,zf+.001),
+  part(BX(.018,.004,.002),0x151515,.014,.0005,zf+.001),part(BX(.018,.004,.002),0x151515,.014,-.01,zf+.001),part(BX(.018,.004,.002),0x151515,.014,-.0205,zf+.001),part(BX(.004,.011,.002),0x151515,.006,-.005,zf+.001),part(BX(.004,.011,.002),0x151515,.022,-.015,zf+.001),
+  part(BX(.16,.03,.02),0x4a4830,0,.06,-.045)]),vmMat));
+ const flap=sx=>{const g=new THREE.Group();g.add(new THREE.Mesh(merge([part(BX(.075,.009,.085),OD2,sx*.0375,0,0),part(BX(.07,.032,.006),OD,sx*.037,-.016,.043),part(CY(.008,.008,.005,10),0xb08a3a,sx*.045,-.02,.047,Math.PI/2,0,0)]),vmMat));
+   g.position.set(-sx*.075,.08,0);CCOVER.add(g);return g;};
+ var CFLAP=flap(1),CFLAP2=flap(-1);
+ var CPEEK=new THREE.Mesh(merge([part(CY(.021,.021,.02,12),0x151515,0,.085,0)]),vmMat);CCOVER.add(CPEEK);}
+let canT=-1,canS=0;
+function drinkCanteen(){if(P.dead||state!=='play'||P.inBoat||P.mount||P.ride&&P.truck)return;if(handsBusy()||reloading>0||swapT>0)return;
+  if(P.stam>=STAM_MAX-.05){prompt('You\'re not thirsty, stamina is full');return;}
+  canT=0;canS=0;triggerHeld=false;aiming=false;CANTEEN.visible=true;CNR.add(CANTEEN);CANTEEN.add(CCAP);CCAP.position.set(0,.135,0);CCAP.rotation.set(0,0,0);}
+function canDip(){if(canT<0)return 0;return canT<.25?_sm(canT/.25):canT>5.6?1-_sm((canT-5.6)/.3):1;}
+function updateCanVM(dt){
+  if(canT<0){CANV.visible=false;P.lookOff=lerp(P.lookOff||0,0,Math.min(1,dt*8));return;}
+  if(P.dead){canT=-1;CANV.visible=false;return;}
+  canT+=dt;const t=canT;CANV.visible=true;const L=(a,b,u)=>a+(b-a)*u,lv=(A,B,u)=>A.map((v,i)=>L(v,B[i],u)),S=_sm;
+  const POUCH=[.15,-.6,-.17],FRONT=[.07,-.17,-.33],MOUTH=[.0,-.02,-.26],LOW=[.24,-.62,-.36],LLOW=[-.26,-.62,-.36];
+  // head: look down at the pouch, up while drinking, down again to put it away
+  let look=0;if(t<.7)look=-.75*S(t/.6);else if(t<1.3)look=-.75;else if(t<1.8)look=-.75*(1-S((t-1.3)/.5));else if(t<2.6)look=0;else if(t<3.0)look=.4*S((t-2.6)/.4);else if(t<4.0)look=.4;else if(t<4.4)look=.4*(1-S((t-4.0)/.4));else if(t<5.1)look=0;else if(t<5.5)look=-.75*S((t-5.1)/.4);else if(t<6.0)look=-.75;else look=-.75*(1-S((t-6.0)/.4));
+  P.lookOff=look;CANV.rotation.x=-look;// the pouch and hands stay where they are on the body while the head turns
+  // flaps of the cover
+  const fo=t>.8&&t<1.3?S((t-.8)/.3):t>=1.3&&t<5.6?1:t>=5.6&&t<6.0?1-S((t-5.6)/.3):0;CFLAP.rotation.set(0,0,fo*2.3);CFLAP2.rotation.set(0,0,-fo*2.3);CCOVER.visible=t<6.3;CPEEK.visible=!(t>.95&&t<5.75);
+  // right hand: to the pouch, canteen out, up to the front, up to the mouth, back, back into the pouch
+  let rp,rr=[0,0,0];const inP=[POUCH[0],POUCH[1]+.05,POUCH[2]];
+  if(t<.8)rp=lv(LOW,[inP[0],inP[1]+.1,inP[2]],S(t/.8));
+  else if(t<1.3)rp=lv([inP[0],inP[1]+.1,inP[2]],inP,S((t-.8)/.3));
+  else if(t<1.9)rp=lv(inP,FRONT,S((t-1.3)/.6));
+  else if(t<2.6)rp=FRONT;
+  else if(t<3.0){rp=lv(FRONT,MOUTH,S((t-2.6)/.4));rr=[1.15*S((t-2.6)/.4),0,0];}
+  else if(t<4.0){rp=MOUTH;rr=[1.15+Math.sin(t*9)*.05,0,0];}
+  else if(t<4.4){rp=lv(MOUTH,FRONT,S((t-4.0)/.4));rr=[1.15*(1-S((t-4.0)/.4)),0,0];}
+  else if(t<5.1)rp=FRONT;
+  else if(t<5.6)rp=lv(FRONT,inP,S((t-5.1)/.5));
+  else if(t<6.0)rp=inP;else rp=lv(inP,LOW,S((t-6.0)/.4));
+  CNR.position.set(...rp);CNR.rotation.set(...rr);CANTEEN.visible=t>.95&&t<5.75;
+  // left hand: unscrew the cap, hold it, screw it back on
+  const capAt=[FRONT[0]-.0,FRONT[1]+.2,FRONT[2]+.04];let lp=LLOW,lr=[0,0,0];
+  if(t>=1.8&&t<2.0)lp=lv(LLOW,[capAt[0]-.03,capAt[1]-.06,capAt[2]],S((t-1.8)/.2));
+  else if(t>=2.0&&t<2.5){lp=[capAt[0]-.03,capAt[1]-.06+.02*S((t-2.0)/.5),capAt[2]];lr=[0,0,Math.sin((t-2)*30)*.5];}
+  else if(t>=2.5&&t<4.4)lp=lv([capAt[0]-.08,capAt[1]-.08,capAt[2]],[-.14,-.3,-.36],S((t-2.5)/.3));
+  else if(t>=4.4&&t<4.6)lp=lv([-.14,-.3,-.36],[capAt[0]-.03,capAt[1]-.04,capAt[2]],S((t-4.4)/.2));
+  else if(t>=4.6&&t<5.05){lp=[capAt[0]-.03,capAt[1]-.04-.02*S((t-4.6)/.45),capAt[2]];lr=[0,0,Math.sin((t-4.6)*30)*.5];}
+  else if(t>=5.05&&t<5.4)lp=lv([capAt[0]-.03,capAt[1]-.06,capAt[2]],LLOW,S((t-5.05)/.35));
+  CNL.position.set(...lp);CNL.rotation.set(...lr);CNL.visible=t>=1.75&&t<5.45;CNR.visible=t>=.25&&t<6.35;
+  // the cap: twisted off, hangs on its chain while you drink, twisted back on
+  if(t>=2.0&&t<2.5){CCAP.rotation.y=(t-2)*24;CCAP.position.y=.135+.02*S((t-2)/.5);if(canS<1){canS=1;noise(.25,3200,.05,'highpass');}}
+  else if(t>=2.5&&t<4.6){CCAP.position.set(.04,.09,.02);CCAP.rotation.set(0,0,1.4);if(canS<2){canS=2;tone(1500,.03,.05,'square');}}
+  else if(t>=4.6&&t<5.05){CCAP.position.set(0,.155-.02*S((t-4.6)/.45),0);CCAP.rotation.set(0,(t-4.6)*24,0);if(canS<4){canS=4;noise(.3,3000,.05,'highpass');}}
+  else if(t>=5.05){CCAP.position.set(0,.135,0);CCAP.rotation.set(0,0,0);}
+  // gulps
+  if(t>3.0&&t<3.95){const k=Math.floor((t-3.0)/.42);if(canS<10+k){canS=10+k;tone(170,.12,.07,'sine',120);noise(.1,600,.05,'lowpass');}}
+  if(t>=3.9&&canS<20){canS=20;P.stam=STAM_MAX;P.exh=false;prompt('+20 stamina');tone(660,.08,.08,'sine',880);}
+  if(t>6.4){canT=-1;CANV.visible=false;}}
+// ---- pouches thrown by the section: medkit (red cross in a white circle), grenades and ammo (brown)
+function pouchGeo(c,c2,cross){const L=[part(BX(.11,.1,.042),c,0,0,0),part(BX(.114,.006,.046),c2,0,-.05,0),part(BX(.006,.1,.046),c2,-.055,0,0),part(BX(.006,.1,.046),c2,.055,0,0),
+    part(BX(.114,.01,.048),c2,0,.051,0),part(BX(.114,.058,.005),c,0,.022,.0235),part(BX(.114,.005,.006),c2,0,-.007,.0245),part(BX(.005,.058,.006),c2,-.0545,.022,.0245),part(BX(.005,.058,.006),c2,.0545,.022,.0245),
+    part(CY(.0075,.0075,.005,12),0x0e0e0e,-.031,.002,.027,Math.PI/2,0,0),part(CY(.0075,.0075,.005,12),0x0e0e0e,.031,.002,.027,Math.PI/2,0,0),part(BX(.05,.003,.002),c2,0,-.03,.0215),part(BX(.03,.003,.002),c2,-.03,-.02,.0215)];
+  if(cross)L.push(part(CY(.021,.021,.004,20),0xf4f1ea,0,.026,.0265,Math.PI/2,0,0),part(BX(.026,.008,.004),0xd8221e,0,.026,.0285),part(BX(.008,.026,.004),0xd8221e,0,.026,.0285));
+  return merge(L);}
+const POUCHG={med:pouchGeo(0x5c6038,0x4c5030,true),brown:pouchGeo(0x6e5636,0x5a4428,false)};
+const CATCHV=new THREE.Group();camera.add(CATCHV);CATCHV.visible=false;
+const CATR=new THREE.Group(),CATL=new THREE.Group();CATCHV.add(CATR,CATL);
+{const rh=new THREE.Mesh(RHG,vmMat);rh.scale.setScalar(.72);CATR.add(rh);const lh=new THREE.Mesh(RHG,vmMat);lh.scale.set(-.72,.72,.72);CATL.add(lh);}
+const CPOUCH=new THREE.Mesh(POUCHG.med,vmMat);CATCHV.add(CPOUCH);
+let catchT=-1,catchTy=null,throwing=null;
+function catchDip(){if(catchT<0)return 0;return catchT<.15?_sm(catchT/.15):catchT>.95?1-_sm((catchT-.95)/.25):1;}
+function updateCatchVM(dt){
+  if(throwing){const f=throwing;f.t+=dt;const u=Math.min(1,f.t/f.T);const to=camera.getWorldPosition(v1);to.y-=.25;f.m.position.set(lerp(f.a.x,to.x,u),lerp(f.a.y,to.y,u)+Math.sin(u*Math.PI)*f.arc,lerp(f.a.z,to.z,u));f.m.rotation.x+=dt*9;f.m.rotation.y+=dt*5;
+    if(u>=1){scene.remove(f.m);throwing=null;if(P.dead)return;catchT=0;catchTy=f.ty;CPOUCH.geometry=f.ty==='med'?POUCHG.med:POUCHG.brown;sfx.pick();noise(.08,900,.4,'bandpass',1);}}
+  if(catchT<0){CATCHV.visible=false;return;}
+  catchT+=dt;const t=catchT,S=_sm,L=(a,b,u)=>a+(b-a)*u,lv=(A,B,u)=>A.map((v,i)=>L(v,B[i],u));CATCHV.visible=true;
+  const C=[0,-.15,-.36],DOWN=[.12,-.62,-.3];let pp;
+  if(t<.12)pp=lv([0,.05,-.9],C,S(t/.12));else if(t<.7)pp=[C[0],C[1]+Math.sin((t-.12)*12)*.006,C[2]];else pp=lv(C,DOWN,S((t-.7)/.45));
+  CPOUCH.position.set(...pp);CPOUCH.rotation.set(.25,t<.7?Math.sin(t*3)*.1:.6*S((t-.7)/.45),0);
+  CATR.position.set(pp[0]+.075,pp[1]-.04,pp[2]+.03);CATL.position.set(pp[0]-.075,pp[1]-.04,pp[2]+.03);CATR.rotation.set(.2,0,.5);CATL.rotation.set(.2,0,-.5);
+  if(t>.14&&catchTy){const ty=catchTy;catchTy=null;
+    if(ty==='ammo'){P.inv.forEach(sl=>{if(sl)sl.res=Math.max(sl.res,WT[sl.t].res+WT[sl.t].mag);});prompt('Caught it! Ammo refilled');}
+    else if(ty==='med'){P.kits=Math.min(3,(P.kits||0)+1);prompt(isTouch?'Caught the medkit! Tap MED to use it':'Caught the medkit! Press H to use it');}
+    else if(ty==='nade'){P.nades=Math.min(8,P.nades+2);prompt('Caught it! +2 grenades');}}
+  if(t>1.2){catchT=-1;CATCHV.visible=false;}}
+// ---- asking your section for help (they only throw when you ask)
+const SUPNAME=['AMMO','SPOTTER','MEDKIT','','GRENADES'],SUPKEY=['4','3','5','','6'],SUPFIRST=[30,40,20,1e9,45],SUPCD=120;
+let supAt=[1e9,1e9,1e9,1e9,1e9],supSaid=[0,0,0,0,0],spotUntil=0,spotList=[];
+function supInit(){for(let i=0;i<5;i++){supAt[i]=SUPFIRST[i]>1e8?1e9:gameTime+SUPFIRST[i];supSaid[i]=0;}spotUntil=0;spotList=[];throwing&&scene.remove(throwing.m);throwing=null;catchT=-1;}
 function updateSupport(dt){
   if(P.dead||P.inBoat||qte)return;
-  for(let i=0;i<5;i++){
-    if(supAt[i]>gameTime)continue;
-    const m=allies.find(a=>a.squad&&a.sIdx===i);if(!m)continue;
-    if(Math.hypot(m.x-P.x,m.z-P.z)>11)continue;
-    supAt[i]=gameTime+SUPCD;sfx.pick();
-    if(i===0){P.inv.forEach(sl=>{if(sl)sl.res=Math.max(sl.res,WT[sl.t].res+WT[sl.t].mag);});say(m,'Ammo! Catch!',true,false);prompt('Sgt. Brennan gave you ammo');radio('Sgt. Brennan: Fresh ammo, don\'t waste it!',2.6);}
-    else if(i===2){P.kits=Math.min(3,(P.kits||0)+1);say(m,'First aid! Press H!',true,false);prompt('Pvt. Lucas gave you a first aid kit (H)');radio('Pvt. Lucas: Patch yourself up when you need it!',2.8);}
-    else if(i===4){P.nades=Math.min(8,P.nades+2);say(m,'Grenades! Make them count!',true,false);prompt('Pvt. Wade gave you 2 grenades');radio('Pvt. Wade: Two more for the trench!',2.6);}
-    else if(i===1){
-      const list=[];for(const g of germans)if(g.alive&&!g.surr&&Math.hypot(g.x-P.x,g.z-P.z)<75)list.push(g);for(const b of bunkers)if(b.alive&&Math.hypot(b.x-P.x,b.z-P.z)<75)list.push(b);
-      list.sort((a,b)=>Math.hypot((a.x)-P.x,(a.z)-P.z)-Math.hypot((b.x)-P.x,(b.z)-P.z));spotList=list.slice(0,8);spotUntil=gameTime+14;
-      say(m,'Contact! There, there and there!',true,false);prompt('Cpl. Rossi marked the enemy near you');radio('Cpl. Rossi: I\'ve got them! Everyone fire on the marked targets!',3.2);
-    }
-  }
-}
+  if(P.hp<35&&gameTime>(P._hurtSay||0)){P._hurtSay=gameTime+25;const m=allies.find(a=>a.squad&&a.alive&&Math.hypot(a.x-P.x,a.z-P.z)<30);if(m)say(m,P.kits>0?'Harry! You\'re hit! Patch yourself up!':'Harry\'s hit! Lucas, get him a medkit!',true,false);}
+  for(const i of[0,1,2,4]){if(supAt[i]>gameTime||supSaid[i])continue;supSaid[i]=1;const m=allies.find(a=>a.squad&&a.sIdx===i&&a.alive);if(!m)continue;
+    const key=isTouch?'tap my name':'press '+SUPKEY[i];
+    radio([`Sgt. Brennan: Harry, I've got ammo for you. Holler if you need it (${key}).`,`Cpl. Rossi: Harry, I can spot for you. Just say the word (${key}).`,`Pvt. Lucas: Medkit ready for ya, Harry (${key}).`,'',`Pvt. Wade: Harry, I've got some grenades if you want 'em (${key}).`][i],3.4);}}
+function requestSup(i){
+  if(state!=='play'||P.dead||intro||cintro||P.inBoat||!(i in SUPNAME)||i===3)return;
+  const m=allies.find(a=>a.squad&&a.sIdx===i);const nm=m?m.name:SQUAD[i].n;
+  if(!m||!m.alive){prompt(nm+' is down. He can\'t help you.');return;}
+  if(supAt[i]>gameTime){const r=supAt[i]-gameTime;prompt(`${nm} has nothing for you yet. Ready in ${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`);return;}
+  if(throwing||catchT>=0){return;}
+  const d=Math.hypot(m.x-P.x,m.z-P.z);
+  if(i===1){supAt[i]=gameTime+SUPCD;supSaid[i]=0;const list=[];for(const g of germans)if(g.alive&&!g.surr&&Math.hypot(g.x-P.x,g.z-P.z)<75)list.push(g);for(const b of bunkers)if(b.alive&&Math.hypot(b.x-P.x,b.z-P.z)<75)list.push(b);
+    list.sort((a,b)=>Math.hypot((a.x)-P.x,(a.z)-P.z)-Math.hypot((b.x)-P.x,(b.z)-P.z));spotList=list.slice(0,8);spotUntil=gameTime+14;
+    say(m,'Harry! There, there and there!',true,false);prompt('Cpl. Rossi marked the enemy near you');radio('Cpl. Rossi: Got \'em marked, Harry! Light \'em up!',3);return;}
+  if(d>30){prompt(`${nm} is too far away to throw it to you (${Math.round(d)} m). Get closer.`);say(m,'Get over here, Harry!',true,false);return;}
+  supAt[i]=gameTime+SUPCD;supSaid[i]=0;
+  const ty=i===0?'ammo':i===2?'med':'nade';
+  m.yaw=Math.atan2(-(P.x-m.x),-(P.z-m.z));
+  say(m,i===0?'Here\'s some ammo, Harry! Catch!':i===2?'Medkit for ya, Harry! Catch!':'I have some grenades, Harry. Catch!',true,false);
+  sub(nm,i===0?'Here\'s some ammo, Harry!':i===2?'Medkit ready for ya, Harry!':'I have some grenades. Catch!',2.2);
+  setTimeout(()=>{if(state!=='play'||P.dead||!m.alive)return;const pm=new THREE.Mesh(ty==='med'?POUCHG.med:POUCHG.brown,VC);pm.scale.setScalar(1.6);const a=new THREE.Vector3(m.x,m.y+1.55,m.z);pm.position.copy(a);addDyn(pm);
+    const dd=Math.hypot(m.x-P.x,m.z-P.z);throwing={m:pm,a,t:0,T:Math.max(.45,dd/14),arc:Math.min(3,.6+dd*.12),ty};sfx.throwN();},450);}
+// ---- throwing a German grenade back
+function throwBack(g){camera.getWorldDirection(fwd);const o=camera.getWorldPosition(v1);g.m.position.copy(o).addScaledVector(fwd,.5);g.ger=false;g.back=true;g.landed=false;g.vx=fwd.x*13;g.vy=fwd.y*13+3.8;g.vz=fwd.z*13;g.fuse=Math.max(.8,Math.min(g.fuse,2.2));
+  sfx.throwN();prompt('Thrown back!');stats.backs=(stats.backs||0)+1;const b=allies.find(a=>a.squad&&a.alive&&Math.hypot(a.x-P.x,a.z-P.z)<25);if(b&&Math.random()<.6)say(b,'Nice throw, Harry!',true,false);}
+
 function useKit(){
   if(P.dead||P.busy>0||state!=='play'||P.inBoat&&!pBoat.rampDown)return;
-  if(!(P.kits>0)){prompt('No first aid kit. Pvt. Lucas brings one every 2 minutes.');return;}
+  if(!(P.kits>0)){prompt(isTouch?'No medkit. Tap Pvt. Lucas in your section list to ask for one.':'No medkit. Press 5 to ask Pvt. Lucas for one.');return;}
   if(P.hp>=100){prompt('Health is already full');return;}
-  if(kitT>=0||nadeT>=0)return;
+  if(handsBusy())return;
   P.kits--;P.busy=3.3;kitT=0;kitS=0;kitHeal=0;triggerHeld=false;aiming=false;if(reloading>0)reloading=0;
   KVL.visible=KVR.visible=true;KTIN.visible=KLID.visible=true;KPACK.visible=KBAND.visible=false;KTIN.add(KLID);KLID.position.set(0,.03,0);KLID.rotation.set(0,0,0);
   KVR.add(KTIN);KTIN.position.set(0,.06,-.04);KTIN.rotation.set(0,0,0);
@@ -3246,8 +3376,10 @@ function useKit(){
 const KV=new THREE.Group();camera.add(KV);KV.visible=false;
 const KVR=new THREE.Group(),KVL=new THREE.Group();KV.add(KVR,KVL);
 {const rh=new THREE.Mesh(RHG,vmMat);rh.scale.setScalar(.72);KVR.add(rh);const lh=new THREE.Mesh(RHG,vmMat);lh.scale.set(-.72,.72,.72);KVL.add(lh);}
-const KTIN=new THREE.Mesh(merge([part(BX(.1,.055,.034),0x5c5d3a,0,0,0),part(BX(.07,.03,.002),0xd8cfa8,0,0,-.0175),part(BX(.016,.006,.003),0xb01818,0,.004,-.019),part(BX(.006,.016,.003),0xb01818,0,.004,-.019),part(BX(.096,.04,.03),0xe9e4d4,0,.012,0)]),vmMat);
-const KLID=new THREE.Mesh(merge([part(BX(.104,.012,.038),0x55563a,0,0,0),part(BX(.03,.006,.01),0x77785a,.045,.004,-.02)]),vmMat);
+// the medkit: a square olive pouch, red cross in a white circle; the flap opens to the sulfa and the bandage
+const KTIN=new THREE.Mesh(merge([part(BX(.11,.07,.042),0x5c6038,0,-.017,0),part(BX(.114,.006,.046),0x4c5030,0,-.052,0),part(BX(.006,.07,.046),0x4c5030,-.055,-.017,0),part(BX(.006,.07,.046),0x4c5030,.055,-.017,0),part(BX(.1,.03,.034),0xe9e4d4,0,.02,0),part(BX(.05,.003,.002),0x4c5030,0,-.035,.0215)]),vmMat);
+const KLID=new THREE.Mesh(merge([part(BX(.114,.009,.048),0x4c5030,0,0,0),part(BX(.114,.058,.005),0x5c6038,0,-.029,.0235),part(BX(.114,.005,.006),0x4c5030,0,-.058,.0245),part(CY(.0075,.0075,.005,12),0x0e0e0e,-.031,-.049,.027,Math.PI/2,0,0),part(CY(.0075,.0075,.005,12),0x0e0e0e,.031,-.049,.027,Math.PI/2,0,0),
+  part(CY(.021,.021,.004,20),0xf4f1ea,0,-.025,.0265,Math.PI/2,0,0),part(BX(.026,.008,.004),0xd8221e,0,-.025,.0285),part(BX(.008,.026,.004),0xd8221e,0,-.025,.0285)]),vmMat);
 const KPACK=new THREE.Mesh(merge([part(BX(.048,.07,.006),0xece4c8,0,0,0),part(BX(.03,.012,.007),0x2a3a6a,0,.012,0),part(BX(.012,.004,.008),0xb01818,0,-.012,0),part(BX(.004,.012,.008),0xb01818,0,-.012,0)]),vmMat);
 const KBAND=new THREE.Mesh(merge([part(CY(.024,.024,.07,12),0xf2efe6,0,0,0,0,0,Math.PI/2),part(CY(.025,.025,.03,12),0xbfae84,0,0,0,0,0,Math.PI/2),part(BX(.03,.12,.003),0xf2efe6,-.03,-.06,-.02)]),vmMat);
 KVL.add(KPACK);KVL.add(KBAND);KPACK.position.set(0,.06,-.04);KBAND.position.set(0,.05,-.05);
@@ -5517,7 +5649,8 @@ const BOOTS=['M1938 Leggings','Corcoran Jump Boots','M1943 Buckle Boots','Shoepa
 const UNIC=[{n:'M1941 Field Jacket',uni:0xa58f66,uniD:0x8a7550,pants:0x76664a,sl:0xa48c62},{n:'M1943 Field Jacket',uni:0x6c6a48,uniD:0x57553a,pants:0x625f44,sl:0x6c6a48},{n:'HBT Fatigues',uni:0x5c6a4a,uniD:0x4a573b,pants:0x5c6a4a,sl:0x5c6a4a},
   {n:'M1942 Jump Suit',uni:0xb3a27a,uniD:0x9a8a62,pants:0xa8966c,sl:0xb3a27a},{n:'Tanker Jacket',uni:0x6e5e3e,uniD:0x5a4c30,pants:0x5a5038,sl:0x6e5e3e},{n:'Mackinaw Coat',uni:0x8e7d58,uniD:0x766848,pants:0x625f44,sl:0x8e7d58},
   {n:'Officer\'s Ike Jacket',uni:0x56482e,uniD:0x463a24,pants:0x9a8a78,sl:0x56482e},{n:'Snow Smock',uni:0xe6e4dc,uniD:0xcac8c0,pants:0xdcdad2,sl:0xe6e4dc}];
-const HATS=['M1 Helmet','M1 with Netting','Netting &amp; Leaves','Medic Helmet','Bareheaded','M2 Paratrooper Helmet','Ranger Helmet','Officer\'s Helmet','Knit Wool Cap','Garrison Cap','Tanker Helmet','Officer\'s Service Cap','MP Helmet','M1917A1 Kelly Helmet','HBT Field Cap','Jeep Cap','M1 with Burlap Cover'];
+const HATS=['M1 Helmet','M1 with Netting','Netting &amp; Leaves','Medic Helmet','Bareheaded','M2 Paratrooper Helmet','Ranger Helmet','Officer\'s Helmet','Knit Wool Cap','Garrison Cap','Tanker Helmet','Officer\'s Service Cap','MP Helmet','M1917A1 Kelly Helmet','HBT Field Cap','Jeep Cap','M1 with Burlap Cover','M1 Helmet Liner'];
+const HAT_OK=[0,1,2,17],UNI_OK=[0,1,2,3,4,5,7];
 const RANKS=[['Private','PVT.',0],['Private First Class','PFC.',800],['Corporal','CPL.',2000],['Sergeant','SGT.',4000],['Staff Sergeant','S/SGT.',6500],['Technical Sergeant','T/SGT.',9500],['Master Sergeant','M/SGT.',13000],['Second Lieutenant','2ND LT.',17500],['First Lieutenant','1ST LT.',23000],['Captain','CAPT.',30000],['Major','MAJ.',40000]];
 const SHOP=[{k:'garand',p:0,d:'The standard rifle of the US Army. Eight-round clip, hits hard, pings when empty.'},
  {k:'carbine',p:500,d:'Light and handy with a 15-round magazine. Weaker than the Garand, but fast follow-up shots.'},
@@ -5547,23 +5680,10 @@ const SHOP=[{k:'garand',p:0,d:'The standard rifle of the US Army. Eight-round cl
  {k:'jlmg',p:2900,d:'Johnson M1941 light machine gun. Side-mounted 20-round magazine and a bipod. Loved by the Paramarines and the First Special Service Force.',rank:3},
  {k:'flamer',p:3500,d:'M2 flamethrower. Burns out bunkers and trenches. Short range, terrifying.',rank:4}];
 const GEAR=[{k:'hat1',p:250,n:'M1 with Netting',d:'Camouflage net laced over the helmet, the way the veterans wear it.'},
+ {k:'hat17',p:150,n:'M1 Helmet Liner',d:'The light fibre liner on its own, without the steel pot. Cool and light for behind the line.'},
  {k:'hat2',p:450,n:'Netting & Leaves',d:'Net stuffed with bocage leaves. Breaks up your outline in the hedgerows.',rank:2},
- {k:'hat3',p:500,n:'Medic Helmet',d:'White circles with red crosses. The Germans are supposed to hold their fire.'},
- {k:'hat4',p:0,n:'Bareheaded',d:'Lose the helmet. Brave, or foolish.'},
  {k:'uni1',p:600,n:'M1943 Field Jacket',d:'The new olive-drab four-pocket jacket issued in late 1944.'},
  {k:'uni2',p:400,n:'HBT Fatigues',d:'Herringbone twill work uniform. Cool, tough, and green.'},
- {k:'hat5',p:700,n:'M2 Paratrooper Helmet',d:'The airborne helmet with the leather chin cup and a white spade on the side, the mark of the 506th.',rank:1},
- {k:'hat6',p:800,n:'Ranger Helmet',d:'The orange diamond of the 2nd Ranger Battalion painted on the back. Pointe du Hoc veterans only.',rank:2},
- {k:'hat7',p:1500,n:'Officer\'s Helmet',d:'White stripe down the back and captain\'s bars on the front. Snipers love it.',rank:4},
- {k:'hat8',p:300,n:'Knit Wool Cap',d:'The OD wool "beanie" worn under the helmet, or on its own behind the line.'},
- {k:'hat9',p:350,n:'Garrison Cap',d:'The folding side cap with infantry blue piping.'},
- {k:'hat10',p:900,n:'Tanker Helmet',d:'The padded Rawlings crash helmet with goggles. Built for bouncing around inside a Sherman.',rank:2},
- {k:'hat11',p:1800,n:'Officer\'s Service Cap',d:'The crushed peaked cap with the eagle badge. For officers who never wear a helmet.',rank:5},
- {k:'hat12',p:500,n:'MP Helmet',d:'White band and the big black MP letters of the Military Police.',rank:1},
- {k:'hat13',p:600,n:'M1917A1 Kelly Helmet',d:'The flat "doughboy" helmet still worn by some units in North Africa in 1942.'},
- {k:'hat14',p:250,n:'HBT Field Cap',d:'The herringbone twill cap with a short visor, worn in camp and behind the lines.'},
- {k:'hat15',p:300,n:'Jeep Cap',d:'The OD knit cap with a small visor, called the jeep cap or beanie.'},
- {k:'hat16',p:700,n:'M1 with Burlap Cover',d:'Burlap and scrim strips tied over the helmet to kill the shine and break up the outline.',rank:1},
  {k:'boot1',p:600,n:'Corcoran Jump Boots',d:'The tall laced brown jump boots of the paratroopers. Every GI wanted a pair.',rank:1},
  {k:'boot2',p:450,n:'M1943 Buckle Boots',d:'The double-buckle combat boots that replaced the leggings late in 1944.'},
  {k:'boot3',p:500,n:'Shoepacs',d:'Rubber-bottomed winter boots with leather uppers. Warm and waterproof, terrible for marching.'},
@@ -5574,16 +5694,15 @@ const GEAR=[{k:'hat1',p:250,n:'M1 with Netting',d:'Camouflage net laced over the
  {k:'uni3',p:900,n:'M1942 Jump Suit',d:'The tan paratrooper jump suit with big cargo pockets, as worn on D-Day night.',rank:1},
  {k:'uni4',p:700,n:'Tanker Jacket',d:'The zippered windbreaker with knit cuffs that every GI tried to steal from the tank crews.'},
  {k:'uni5',p:650,n:'Mackinaw Coat',d:'The heavy canvas coat with a wool lining for the cold Normandy nights.'},
- {k:'uni6',p:1400,n:'Officer\'s Ike Jacket',d:'The short wool jacket with "pinks" trousers. Smart enough for Paris.',rank:4},
  {k:'uni7',p:1000,n:'Snow Smock',d:'White over-whites for the coming winter in the Ardennes.',rank:3}];
 const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v?Object.assign(d,v):d;}catch(e){return d;}};
 const BANK=ld('tgwh_us_bank',{usd:0,xp:0,owned:['garand'],eq:'garand',won:{}});
-const LOOK=ld('tgwh_us_look',{name:'Jack Miller',hat:0,uni:0,face:3});if(LOOK.boot==null)LOOK.boot=0;
+const LOOK=ld('tgwh_us_look',{name:'Harry Jensen',hat:0,uni:0,face:3});if(LOOK.boot==null)LOOK.boot=0;LOOK.name='Harry Jensen';if(!HAT_OK.includes(LOOK.hat))LOOK.hat=0;if(!UNI_OK.includes(LOOK.uni))LOOK.uni=0;
 const SET=ld('tgwh_us_set',{sens:1,vol:.7});
 const saveBank=()=>{try{localStorage.setItem('tgwh_us_bank',JSON.stringify(BANK));}catch(e){}};
 const saveLook=()=>{try{localStorage.setItem('tgwh_us_look',JSON.stringify(LOOK));}catch(e){}};
 const saveSet=()=>{try{localStorage.setItem('tgwh_us_set',JSON.stringify(SET));}catch(e){}};
-function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1][2])i++;return i;}
+function rankOf(xp){return 0;}// Harry Jensen stays a private
 function ownsLook(k,v){return v===0||BANK.owned.includes(k+v);}
 function startInv(cobra){const k=WT[BANK.eq]?BANK.eq:'garand',W=WT[k];return{t:k,cur:W.mag,res:Math.round(W.res*(cobra?2:1)*(BANK.owned.includes('bando')?1.5:1))};}
 function startInv2(cobra){const k=BANK.eq2;if(!k||!WT[k]||!BANK.owned.includes(k))return null;const W=WT[k];return{t:k,cur:W.mag,res:k==='bazooka'?4:W.res};}
@@ -5628,6 +5747,7 @@ function hatGeo(h){if(h<5)return null;if(HATG[h])return HATG[h];const B=FCA_B,OD
   else if(h===14)L.push(part(CY(.19,.19,.11,18),0x6a7a4a,0,.33,0),part(CY(.19,.19,.02,18),0x5e6e40,0,.39,0),part(BX(.26,.02,.12),0x5a6a3c,0,.29,-.2,.25,0,0));
   else if(h===15)L.push(part(new THREE.SphereGeometry(.19,18,9,0,TAU,0,Math.PI/2),0x5e6040,0,.21,0,0,0,0,1,.82,1),part(CY(.192,.192,.06,18),0x54563a,0,.22,0),part(BX(.24,.02,.1),0x54563a,0,.24,-.2,.3,0,0));
   else if(h===16){L.push(B.head.geometry,part(new THREE.SphereGeometry(.218,20,9,0,TAU,0,Math.PI/2),0x9a8660,0,.3,0,0,0,0,1,.92,1.04));for(let i=0;i<7;i++)L.push(part(BX(.03,.012,.12),[0x6a6a3a,0x8a7a50,0x4a5a2e][i%3],rand(-.12,.12),.43+rand(-.02,.02),rand(-.12,.12),rand(-.3,.3),rand(0,3),rand(-.3,.3)));}
+  else if(h===17)L.push(B.head.geometry,part(new THREE.SphereGeometry(.212,20,9,0,TAU,0,Math.PI/2),0x7c7656,0,.3,0,0,0,0,1,.9,1.03),part(new THREE.CylinderGeometry(.216,.216,.014,20),0x6c684a,0,.302,0),part(new THREE.CylinderGeometry(.009,.009,.012,6),0xa6a696,0,.34,-.2,Math.PI/2,0,0));
   else if(h===11)L.push(part(CY(.2,.18,.11,18),0x5e5a3e,0,.36,0),part(CY(.235,.23,.035,18),0x6a6648,0,.425,.01,-.08,0,0),part(BX(.26,.02,.12),0x2a1e14,0,.31,-.19,.35,0,0),part(BX(.06,.06,.01),0xc8a040,0,.38,-.205),part(BX(.36,.02,.01),0x8a6a2a,0,.33,-.19));
   return HATG[h]=merge(L);}
 function soldierGroup(L,o){o=o||{};const grp=new THREE.Group(),B=FCA_B,G=uniGeos(L.uni,L.boot||0),wk=o.w||'garand';ensureLeaf(B);ensureMed(B);
@@ -5701,14 +5821,14 @@ function renderHomeScene(){homeCam();if(HFOR.mist){const p=HFOR.mist.geometry.at
 // ---- panels
 function modal(id){for(const m of document.querySelectorAll('#home .hmodal'))m.classList.toggle('hidden',m.id!==id);$('hMain').classList.toggle('dim',!!id);}
 function lookUI(){
-  $('hName').value=LOOK.name;const oh=HATS.map((_,v)=>v).filter(v=>ownsLook('hat',v)).length,ou=UNIC.map((_,v)=>v).filter(v=>ownsLook('uni',v)).length;
-  $('vHat').innerHTML=HATS[LOOK.hat]+`<small>${oh} OF ${HATS.length} OWNED</small>`;$('vUni').innerHTML=UNIC[LOOK.uni].n+`<small>${ou} OF ${UNIC.length} OWNED</small>`;$('vFace').textContent='No. '+(LOOK.face+1)+' of '+NFACE;{const ob=BOOTS.map((_,v)=>v).filter(v=>ownsLook('boot',v)).length;$('vBoot').innerHTML=BOOTS[LOOK.boot||0]+`<small>${ob} OF ${BOOTS.length} OWNED</small>`;}
-  const nm=(LOOK.name||'Soldier').replace(/[<>&]/g,''),ri=rankOf(BANK.xp),R=RANKS[ri],nx=RANKS[ri+1];
+  $('hName').value=LOOK.name;const oh=HAT_OK.filter(v=>ownsLook('hat',v)).length,ou=UNI_OK.filter(v=>ownsLook('uni',v)).length;
+  $('vHat').innerHTML=HATS[LOOK.hat]+`<small>${oh} OF ${HAT_OK.length} OWNED</small>`;$('vUni').innerHTML=UNIC[LOOK.uni].n+`<small>${ou} OF ${UNI_OK.length} OWNED</small>`;$('vFace').textContent='No. '+(LOOK.face+1)+' of '+NFACE;{const ob=BOOTS.map((_,v)=>v).filter(v=>ownsLook('boot',v)).length;$('vBoot').innerHTML=BOOTS[LOOK.boot||0]+`<small>${ob} OF ${BOOTS.length} OWNED</small>`;}
+  const nm='Harry Jensen',ri=0,R=RANKS[0],nx=null;
   $('hPlate').innerHTML=R[1]+' '+nm.toUpperCase()+'<span>'+R[0].toUpperCase()+' · 116TH INFANTRY</span>';
   $('hWelcome').innerHTML=`Welcome, ${R[1]} <b>${nm.split(' ').pop()}</b>!`;$('hRub').textContent='$ '+BANK.usd.toLocaleString();$('hPog').innerHTML=insignia(ri,30);
-  $('hRank').innerHTML=`<b>${R[0].toUpperCase()}</b> · ${BANK.xp.toLocaleString()} XP`+(nx?`<i><u style="width:${Math.round((BANK.xp-R[2])/(nx[2]-R[2])*100)}%"></u></i><span>NEXT: ${nx[0].toUpperCase()} AT ${nx[2].toLocaleString()} XP</span>`:'<span>HIGHEST RANK</span>');
+  $('hRank').innerHTML=`<b>${R[0].toUpperCase()}</b> · ${BANK.xp.toLocaleString()} XP`+(nx?`<i><u style="width:${Math.round((BANK.xp-R[2])/(nx[2]-R[2])*100)}%"></u></i><span>NEXT: ${nx[0].toUpperCase()} AT ${nx[2].toLocaleString()} XP</span>`:'<span>RIFLEMAN · 1ST SQUAD</span>');
   const PL=MISS.filter(m=>m.k in PROG),done=PL.filter(m=>PROG[m.k]).length,nxt=PL.find(m=>!PROG[m.k]);$('hProg').textContent=`BATTLES WON ${done} / ${PL.length}`+(nxt?` · NEXT: ${nxt.t.toUpperCase()}`:'');}
-function cycleLook(k,d){const n={hat:HATS.length,uni:UNIC.length,boot:BOOTS.length,face:NFACE}[k];let v=LOOK[k];for(let t=0;t<n;t++){v=(v+d+n)%n;if(k==='face'||ownsLook(k,v))break;}LOOK[k]=v;saveLook();lookUI();buildPreview();tone(520+d*60,.04,.05,'square');}
+function cycleLook(k,d){const n={hat:HATS.length,uni:UNIC.length,boot:BOOTS.length,face:NFACE}[k];let v=LOOK[k];for(let t=0;t<n;t++){v=(v+d+n)%n;if(k==='hat'&&!HAT_OK.includes(v))continue;if(k==='uni'&&!UNI_OK.includes(v))continue;if(k==='face'||ownsLook(k,v))break;}LOOK[k]=v;saveLook();lookUI();buildPreview();tone(520+d*60,.04,.05,'square');}
 function applyLookVM(){const sl=new THREE.Color(UNIC[LOOK.uni].sl),s0=new THREE.Color(0xa48c62);
   for(const k in VMS){const U=VMS[k]&&VMS[k].userData;if(!U||!U.armsB)continue;for(const [mesh,key] of [[U.armsB,'c0'],[U.armsLB,'c1']]){if(!mesh)continue;const c=mesh.geometry.attributes.color;if(!c)continue;if(!U[key])U[key]=c.array.slice();const C0=U[key];
     for(let i=0;i<c.count;i++){const r=C0[i*3],g=C0[i*3+1],b=C0[i*3+2];if(Math.abs(r-s0.r)<.02&&Math.abs(g-s0.g)<.02&&Math.abs(b-s0.b)<.02)c.setXYZ(i,sl.r,sl.g,sl.b);else c.setXYZ(i,r,g,b);}c.needsUpdate=true;}}}
@@ -5745,7 +5865,7 @@ function eqIcon(k){const sv={nade2:'<ellipse cx="80" cy="62" rx="20" ry="25" fil
 function shopList(t){return t==='p'?SHOP.map(it=>({...it,ty:'w'})):t==='s'?SEC.map(it=>({...it,ty:'w2'})):t==='e'?EQUIP.map(it=>({...it,ty:'e'})):GEAR.map(it=>({...it,ty:'g'}));}
 function shopState(it){const ri=rankOf(BANK.xp);let own=BANK.owned.includes(it.k)||it.p===0,act=false;
   if(it.ty==='w')act=BANK.eq===it.k;else if(it.ty==='w2')act=BANK.eq2===it.k;else if(it.ty==='e')act=own;else{const[t,v]=lookKey(it.k);act=LOOK[t]===v;own=own||ownsLook(t,v);}
-  const lock=!!(it.rank&&ri<it.rank&&!own);return{own,act,lock,can:BANK.usd>=it.p};}
+  const lock=false;return{own,act,lock,can:BANK.usd>=it.p};}
 function shopName(it){return it.ty==='w'||it.ty==='w2'?WT[it.k].name:it.n;}
 function shopThumb(it){return it.ty==='w'||it.ty==='w2'?weaponThumb(it.k):it.ty==='e'?eqIcon(it.k):gearThumb(it);}
 function shopAct(it){const st=shopState(it);
@@ -5758,7 +5878,7 @@ function shopUI(){$('sRub').textContent=BANK.usd.toLocaleString();
   for(const b of document.querySelectorAll('#shTabs button'))b.classList.toggle('on',b.dataset.t===shopTab);
   const L=shopList(shopTab);if(!L.some(it=>it.k===shopSel[shopTab]))shopSel[shopTab]=L[0].k;
   $('sGrid').innerHTML=L.map(it=>{const st=shopState(it),b=shopBtn(it,st);
-    return `<div class="sc${it.k===shopSel[shopTab]?' sel':''}" data-k="${it.k}"><div class="sn">${shopName(it)}</div>${it.rank&&!st.own?`<div class="tag">${RANKS[it.rank][1]}+</div>`:''}<img src="${shopThumb(it)}" alt="">
+    return `<div class="sc${it.k===shopSel[shopTab]?' sel':''}" data-k="${it.k}"><div class="sn">${shopName(it)}</div><img src="${shopThumb(it)}" alt="">
       ${st.own?`<div class="sp own">${st.act?(it.ty==='e'?'ACTIVE':'IN USE'):'OWNED'}</div>`:`<div class="sp"><i class="coin">★</i>${it.p.toLocaleString()}</div>`}<button class="sb ${b.c}" data-a="${it.k}" ${b.on?'':'disabled'}>${b.t}</button></div>`;}).join('');
   const it=L.find(i=>i.k===shopSel[shopTab]),st=shopState(it),b=shopBtn(it,st,true);
   $('dName').textContent=shopName(it);$('dImg').src=shopThumb(it);$('dDesc').textContent=it.d;
@@ -5795,7 +5915,7 @@ function showHome(){
   $('home').classList.remove('hidden');modal(null);lookUI();enterBackdrop();homeCam();}
 {
   for(const[k,id]of[['hat','Hat'],['uni','Uni'],['boot','Boot'],['face','Face']]){$('p'+id).onclick=()=>cycleLook(k,-1);$('n'+id).onclick=()=>cycleLook(k,1);}
-  $('hName').oninput=e=>{LOOK.name=e.target.value.slice(0,22);saveLook();lookUI();};$('hName').onkeydown=e=>e.stopPropagation();
+  $('hName').readOnly=true;$('hName').title='Pvt. Harry Jensen';$('hName').onkeydown=e=>e.stopPropagation();
   $('bPlay').onclick=()=>{initAudio();if(master)master.gain.value=SET.vol;applyLookVM();leaveBackdrop();$('home').classList.add('hidden');showCamp();};
   $('bLook').onclick=()=>{initAudio();modal('mLook');ensureHP();buildPreview();};
   $('bShop').onclick=()=>{initAudio();modal('mShop');shopUI();};
