@@ -1212,10 +1212,10 @@ function helmM1(R,y0,col,strap,noStraps){
     p.setXYZ(i,x,y,z);}g.computeVertexNormals();}
   L.push(part(g,col,0,ysh,0,0,0,0,1,1,1.08));
   // leather chinstrap lying on the shell (not hanging): front band along the rim, plus a strap up each side
-  L.push(part(m1Strip(R,ysh,-1.3,1.3,.0,.1,true,14,1),strap,0,0,0));
-  for(const sd of[-1,1]){L.push(part(m1Strip(R,ysh,sd*1.42-.08,sd*1.42+.08,-.04,.52,false,1,6),strap,0,0,0));
-    L.push(part(BX(R*.11,R*.09,R*.05),0x8a8a7a,sd*1.04*R,ysh-.02*R*HS+R*.02,R*.05));}
-  L.push(part(BX(R*.16,R*.1,R*.06),0x8a8a7a,0,ysh+.05*R*HS-R*.02,-1.3*R));
+  L.push(part(m1Strip(R,ysh,-1.25,1.25,.02,.14,true,16,1),strap,0,0,0));
+  for(const sd of[-1,1]){L.push(part(m1Strip(R,ysh,sd*1.42-.08,sd*1.42+.08,-.04,.5,false,1,6),0x7a7452,0,0,0));
+    L.push(part(BX(R*.12,R*.1,R*.05),0x9a9a8a,sd*1.04*R,ysh-.02*R*HS+R*.02,R*.05),part(BX(R*.05,R*.34,R*.04),0x7a7452,sd*1.0*R,ysh-.2*R,R*.12,.2,0,sd*.1));}
+  L.push(part(BX(R*.18,R*.12,R*.06),0x9c9c8c,R*.5,ysh+.05*R*HS-R*.02,-1.24*R,0,-.4,0),part(BX(R*.06,R*.08,R*.065),0x6a6a5a,R*.5,ysh+.05*R*HS-R*.02,-1.25*R,0,-.4,0));
   return L;}
 function helmM1Net(R,y0){return[part(new THREE.SphereGeometry(R*1.035,24,10,0,TAU,0,Math.PI/2),0xffffff,0,y0,0,0,0,0,1,.97,1.08),part(new THREE.CylinderGeometry(R*1.035,R*1.06,R*.3,24,1,true),0xffffff,0,y0-R*.15,0,0,0,0,1,1,1.08)];}
 function stahlShell(R){
@@ -1331,15 +1331,26 @@ function blockyGeos(ca,U){
   const uni=U?U.uni:ca?0xa58f66:0x646b5e,uniD=U?U.uniD:ca?0x8a7550:0x51574b,web=ca?0x6e6a48:0x2a241e,skin=0xf0c79c,boot=ca?0x4a3220:0x161514,hel=ca?0x5a5e3e:0x3c403a,pants=U?U.pants:ca?0x76664a:0x646b5e;
   const half=r=>new THREE.SphereGeometry(r,20,8,0,TAU,0,Math.PI/2);
   const hips=[part(BX(.6,.22,.3),uni,0,0,0),part(BX(.62,.07,.32),web,0,.08,0),part(BX(.08,.06,.02),0x9a8a5a,0,.08,-.17)];
-  if(ca)hips.push(part(BX(.13,.12,.07),web,.19,.04,-.18),part(BX(.13,.12,.07),web,-.19,.04,-.18),part(CY(.06,.06,.17,10),0x4f5a3a,.34,.0,.06));
+  if(ca){// cartridge belt with its ammunition pockets, snaps, the first-aid pouch and canteen
+    for(const x of[-.24,-.12,.12,.24])hips.push(part(BX(.1,.11,.07),web,x,.04,-.18),part(BX(.104,.035,.075),0x5e5a3c,x,.09,-.182),part(CY(.008,.008,.008,6),0x8a7a4a,x,.08,-.22,Math.PI/2,0,0));
+    hips.push(part(BX(.08,.08,.06),web,0,.05,-.18),part(CY(.06,.06,.17,10),0x5a5e40,.34,.0,.06),part(BX(.12,.12,.07),0x5e6040,-.32,.02,.08));}
   else hips.push(part(BX(.15,.1,.07),0x2d2620,.18,.05,-.18),part(BX(.15,.1,.07),0x2d2620,-.18,.05,-.18),part(BX(.2,.17,.09),0x6e6a55,.3,-.02,.12),part(BX(.03,.25,.05),0x111111,-.32,-.08,.08,.2));
   const torso=[part(BX(.6,.6,.3),uni,0,.3,0),part(BX(.6,.04,.3),uniD,0,.025,0)];
-  if(ca){torso.push(part(BX(.15,.13,.015),uniD,.16,.42,-.158),part(BX(.15,.13,.015),uniD,-.16,.42,-.158),part(BX(.07,.62,.02),web,.15,.3,-.165),part(BX(.07,.62,.02),web,-.15,.3,-.165),part(BX(.07,.62,.02),web,.15,.3,.165),part(BX(.07,.62,.02),web,-.15,.3,.165),part(BX(.38,.32,.13),web,0,.36,.22),part(BX(.16,.2,.06),0x6b6448,0,.12,.2),part(BX(.2,.07,.31),uniD,0,.575,0),part(BX(.62,.09,.32),0x4a5236,0,.2,0));}
+  if(ca){const JP=!U||U===UNIC[0],pk=JP?uniD:uni;
+    // slanted bellows chest pockets and big lower pockets, each with a flap and a snap; zip down the front; collar
+    for(const sx of[-1,1]){torso.push(part(BX(.17,.15,.035),pk,sx*.15,.4,-.165,0,0,sx*.22),part(BX(.18,.05,.04),uniD,sx*.155,.48,-.17,0,0,sx*.22),part(CY(.012,.012,.01,8),0x2a2a22,sx*.15,.465,-.19,Math.PI/2,0,0),
+      part(BX(.19,.17,.035),pk,sx*.16,.13,-.165),part(BX(.2,.05,.04),uniD,sx*.16,.22,-.17),part(CY(.012,.012,.01,8),0x2a2a22,sx*.16,.205,-.19,Math.PI/2,0,0));}
+    torso.push(part(BX(.016,.58,.01),0x3a3a30,0,.3,-.156),part(BX(.42,.075,.33),uniD,0,.575,0),part(BX(.14,.06,.02),uniD,-.2,.55,-.16,0,0,.4),part(BX(.14,.06,.02),uniD,.2,.55,-.16,0,0,-.4));
+    // web suspenders over the shoulders, crossing into a Y at the back; the field pack on the back
+    torso.push(part(BX(.06,.62,.02),web,.15,.3,-.19),part(BX(.06,.62,.02),web,-.15,.3,-.19),part(BX(.06,.3,.02),web,.1,.45,.19,0,0,-.35),part(BX(.06,.3,.02),web,-.1,.45,.19,0,0,.35),part(BX(.06,.32,.02),web,0,.18,.19),
+      part(BX(.07,.035,.07),web,.15,.62,0),part(BX(.07,.035,.07),web,-.15,.62,0),part(BX(.03,.03,.012),0x8a8a7a,.15,.06,-.2),part(BX(.03,.03,.012),0x8a8a7a,-.15,.06,-.2),
+      part(BX(.34,.26,.12),web,0,.38,.24),part(BX(.36,.06,.13),0x5e5a3c,0,.5,.24),part(BX(.07,.012,.04),0x6a6a60,-.17,.52,-.18,.3,0,.15),part(BX(.04,.14,.03),0x4a3020,-.17,.45,-.19,0,0,.15));}
   else{torso.push(part(BX(.36,.08,.32),0x2f3a2c,0,.575,0),part(BX(.06,.035,.01),0x9a9a8a,.1,.565,-.165),part(BX(.06,.035,.01),0x9a9a8a,-.1,.565,-.165),part(BX(.06,.6,.02),0x2a241e,.13,.3,-.165,0,0,.12),part(BX(.06,.6,.02),0x2a241e,-.13,.3,-.165,0,0,-.12),...[0,1,2,3].map(k=>part(BX(.03,.03,.012),0x9a9a8a,0,.12+k*.12,-.158)),part(BX(.14,.12,.015),uniD,.17,.43,-.158),part(BX(.14,.12,.015),uniD,-.17,.43,-.158),part(CY(.07,.07,.3,10),0x5f6655,.1,.25,.2,0,0,.25),part(BX(.14,.16,.06),0x444a44,-.12,.42,.18));}
-  const uarm=[part(BX(.26,.33,.26),uni,0,-.15,0),part(BX(.265,.03,.265),uniD,0,-.27,0)];
-  const farm=[part(BX(.25,.22,.25),uni,0,-.11,0),part(BX(.255,.04,.255),uniD,0,-.21,0),part(BX(.235,.13,.235),skin,0,-.3,0)];
-  const thigh=[part(BX(.29,.46,.29),pants,0,-.22,0),...(ca?[part(BX(.12,.15,.02),0x66583e,-.03,-.18,-.155)]:[])];
-  const shin=ca?[part(BX(.29,.18,.29),pants,0,-.09,0),part(BX(.305,.24,.305),0xb3a57a,0,-.29,0),part(BX(.3,.08,.34),boot,0,-.43,-.02)]:[part(BX(.29,.14,.29),uni,0,-.07,0),part(BX(.3,.28,.3),boot,0,-.28,0),part(BX(.3,.08,.34),boot,0,-.43,-.02)];
+  const JP=ca&&(!U||U===UNIC[0]),RE=0x6e6c4c;// reinforced elbows and knees on the jump suit
+  const uarm=[part(BX(.26,.33,.26),uni,0,-.15,0),part(BX(.265,.03,.265),uniD,0,-.27,0),...(JP?[part(BX(.266,.09,.266),RE,0,-.27,0)]:[])];
+  const farm=[part(BX(.25,.22,.25),uni,0,-.11,0),part(BX(.255,.04,.255),uniD,0,-.21,0),part(BX(.235,.13,.235),skin,0,-.3,0),...(JP?[part(BX(.256,.08,.256),RE,0,-.03,0)]:[])];
+  const thigh=[part(BX(.29,.46,.29),pants,0,-.22,0),...(ca?[part(BX(.2,.2,.035),JP?uniD:0x66583e,0,-.2,-.16),part(BX(.21,.05,.04),uniD,0,-.09,-.165),part(CY(.011,.011,.01,8),0x2a2a22,0,-.1,-.19,Math.PI/2,0,0),...(JP?[part(BX(.04,.18,.03),0x4a3020,.13,-.12,-.13)]:[])]:[])];
+  const shin=ca?[part(BX(.29,.18,.29),pants,0,-.09,0),...(JP?[part(BX(.296,.15,.296),RE,0,-.06,0)]:[]),part(BX(.305,.24,.305),0xb3a57a,0,-.29,0),part(BX(.3,.08,.34),boot,0,-.43,-.02)]:[part(BX(.29,.14,.29),uni,0,-.07,0),part(BX(.3,.28,.3),boot,0,-.28,0),part(BX(.3,.08,.34),boot,0,-.43,-.02)];
   const head=ca?helmM1(.208,.298,hel,0x7a5432)
                :helmStahl(.235,.19,hel,0x1a1714);
   const out={};if(!U)for(let v=0;v<NFACE;v++)out['f'+v]=blockyHeadGeo(ca,v);
@@ -1826,7 +1837,9 @@ function updatePool(pool,dt){
   }
 }
 function puff(x,y,z,c=0x9b8a6c,n=4,sz=1){for(let i=0;i<n;i++)spawn(smokePool,x+rand(-.15,.15),y+rand(0,.2),z+rand(-.15,.15),{c,life:rand(.5,1),vx:rand(-.6,.6),vy:rand(.8,2.2),vz:rand(-.6,.6),s0:.25*sz,s1:rand(.9,1.4)*sz,a:.7});}
-function blood(x,y,z,n=3,sz=1){for(let i=0;i<n;i++)spawn(smokePool,x+rand(-.1,.1),y+rand(-.1,.1),z+rand(-.1,.1),{c:0x6a0c08,life:rand(.35,.7),vx:rand(-1,1),vy:rand(-.2,1.2),vz:rand(-1,1),g:-3,s0:.12*sz,s1:.55*sz,a:.85});}
+function blood(x,y,z,n=3,sz=1,dx,dz){// a spurt of droplets (thrown away from the shot if a direction is given) and a little red mist
+  for(let i=0;i<n*3;i++){const sp=rand(1.2,4.2)*Math.sqrt(sz);spawn(smokePool,x+rand(-.05,.05),y+rand(-.05,.05),z+rand(-.05,.05),{c:Math.random()<.5?0x5a0806:0x7a0e0a,life:rand(.35,.75),vx:(dx!=null?dx*sp:rand(-1.4,1.4))+rand(-.8,.8),vy:rand(-.2,2.2),vz:(dz!=null?dz*sp:rand(-1.4,1.4))+rand(-.8,.8),g:-9.8,s0:rand(.025,.05)*sz,s1:rand(.03,.07)*sz,a:.95});}
+  for(let i=0;i<Math.ceil(n/3);i++)spawn(smokePool,x,y,z,{c:0x6a0c08,life:rand(.2,.35),vx:(dx||0)*1.2+rand(-.4,.4),vy:rand(0,.5),vz:(dz||0)*1.2+rand(-.4,.4),g:-1,s0:.06*sz,s1:.28*sz,a:.5});}
 function splash(x,z,big){const n=big?16:5;for(let i=0;i<n;i++)spawn(smokePool,x+rand(-.5,.5)*(big?2:1),0.2,z+rand(-.5,.5)*(big?2:1),{c:0xdfe6e6,life:rand(.8,1.6),vx:rand(-1,1),vy:big?rand(7,14):rand(2,4),vz:rand(-1,1),g:-12,s0:big?1.2:.4,s1:big?3.2:1,a:.85});}
 const boomLight=new THREE.PointLight(0xffa04a,0,45,1.6);scene.add(boomLight);let boomI=0;
 const tracers=[];
@@ -2257,14 +2270,13 @@ function killRig(r,how,dir){
   r.alive=false;r.dT=0;r.cr=0;r.run=0;r.aim=0;
   r.fallDir=Math.random()<.5?1:-1;
   if(how==='blast'){const a=Math.random()*TAU;r.fly={vx:Math.cos(a)*rand(2,5),vy:rand(5,9),vz:Math.sin(a)*rand(2,5),spin:rand(6,10)*(Math.random()<.5?1:-1)};}
-  if(!r.fly){const gy=r.F===FDE?groundY(r.x,r.z):(r.st==='boat'||r.st==='wait'||r.st==='exit'||r.st==='crew')?r.y:groundY(r.x,r.z);if(gy>-.1)bloodDecal(r.x+rand(-.4,.4),gy,r.z+rand(-.4,.4),how==='blast'?1.6:rand(.8,1.2));}
+  if(!r.fly){const gy=r.F===FDE?groundY(r.x,r.z):(r.st==='boat'||r.st==='wait'||r.st==='exit'||r.st==='crew')?r.y:groundY(r.x,r.z);if(gy>-.1)bloodDecal(r.x+rand(-.3,.3),gy,r.z+rand(-.3,.3),how==='blast'?1.9:rand(1.1,1.6),{grow:how==='blast'?3:rand(5,8),delay:rand(.6,1.4)});}
   if(how==='burn'){emitters.push({x:r.x,y:r.y+.7,z:r.z,rate:.07,t:0,c:0x2a2522,fire:true,life:6});return;}
   let hp=r.lastHit&&gameTime-r.lastHit.t<.3?r.lastHit.p:(()=>{const q=Math.random();return q<.27?0:q<.67?1:q<.9?2:3;})();
   const front=r.lastHit&&gameTime-r.lastHit.t<.3?r.lastHit.front:Math.random()<.72;r.lastHit=null;
   if(how==='blast'){if(r.hs&&r.hs[1])blood(r.hs[1].x,r.hs[1].y,r.hs[1].z,10,1.8);else blood(r.x,r.y+1.2,r.z,10,1.8);return;}
   const bp=r.hs&&r.hs[hp]?r.hs[hp]:v1.set(r.x,r.y+1.2,r.z);
-  blood(bp.x,bp.y,bp.z,hp===0?8:5,hp===0?1.5:1.1);
-  if(hp===0)blood(bp.x,bp.y+.05,bp.z,4,.8);
+  woundBlood(r,bp,front,hp===0);
   if(how!=='melee'){addHole(r,hp,front);const extra=Math.random()<.22?1:0;for(let k=0;k<extra;k++)addHole(r,Math.random()<.2?0:1,front);}
   r.hitP=hp;r.hitFront=front;
 }
@@ -2947,7 +2959,7 @@ function updateObjectives(dt){
   else{el.style.display='none';$('bAct').style.display='none';}
 }
 const mkEls=[];for(let i=0;i<8;i++){const d=document.createElement('div');d.className='mk';$('markers').appendChild(d);mkEls.push(d);}
-function updateHUD(dt){
+function updateHUD(dt){growDecals(dt||0);
   if(state==='play'&&P&&!P._kit){P._kit=1;if(BANK.owned.includes('nade2'))P.nades=(P.nades||0)+2;if(BANK.owned.includes('med1'))P.kits=(P.kits||0)+1;}
   try{updateObjStar();}catch(e){}
   sndBudget=Math.min(40,sndBudget+dt*40);
@@ -2982,11 +2994,29 @@ function updateHUD(dt){
 
 
 // ================= BLOOD POOLS =================
+// irregular pools painted on canvas (a main pool with lobes, satellite drops and a few runs), and small spatter marks
+const BLOODTEX=(()=>{const mk=(spat,seed)=>{let sd=seed;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+    const blob=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();const n=14;for(let i=0;i<=n;i++){const a=i/n*TAU,rr=r*(.75+rn()*.4);g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.fill();};
+    if(!spat){blob(64,64,34,'rgba(70,6,5,.95)');for(let k=0;k<7;k++){const a=rn()*TAU,d=18+rn()*16;blob(64+Math.cos(a)*d,64+Math.sin(a)*d,10+rn()*12,'rgba(74,7,5,.95)');}
+      for(let k=0;k<3;k++){const a=rn()*TAU;g.strokeStyle='rgba(70,6,5,.9)';g.lineWidth=4+rn()*4;g.lineCap='round';g.beginPath();g.moveTo(64+Math.cos(a)*28,64+Math.sin(a)*28);g.lineTo(64+Math.cos(a)*(46+rn()*12),64+Math.sin(a)*(46+rn()*12));g.stroke();}
+      const gr=g.createRadialGradient(64,64,4,64,64,40);gr.addColorStop(0,'rgba(30,0,0,.55)');gr.addColorStop(1,'rgba(30,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+      for(let k=0;k<14;k++){const a=rn()*TAU,d=44+rn()*16;blob(64+Math.cos(a)*d,64+Math.sin(a)*d,1.5+rn()*3,'rgba(80,8,6,.9)');}}
+    else{for(let k=0;k<26;k++){const a=rn()*TAU,d=rn()*50,r=1.5+rn()*(d<20?9:4);blob(64+Math.cos(a)*d,64+Math.sin(a)*d*.6,r,'rgba(90,8,6,.92)');}
+      for(let k=0;k<6;k++){const a=rn()*.8-.4,d=10+rn()*30;g.strokeStyle='rgba(90,8,6,.85)';g.lineWidth=2+rn()*2;g.lineCap='round';g.beginPath();g.moveTo(64+d,64+a*20);g.lineTo(64+d+8+rn()*12,64+a*24);g.stroke();}}
+    const t=new THREE.CanvasTexture(c);return new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});};
+  return{pool:[mk(0,11),mk(0,37),mk(0,73),mk(0,101)],spat:[mk(1,5),mk(1,59),mk(1,83)]};})();
 const decals=[];
-{const dg=new THREE.CircleGeometry(.5,12);dg.rotateX(-Math.PI/2);const dm=new THREE.MeshLambertMaterial({color:0x4a0907,transparent:true,opacity:.88,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
- for(let i=0;i<140;i++){const m=new THREE.Mesh(dg,dm);m.visible=false;scene.add(m);decals.push(m);noShadow.add(m);}}
-let decI=0;
-function bloodDecal(x,y,z,s=1){const m=decals[decI];decI=(decI+1)%decals.length;m.position.set(x,y+.03,z);m.scale.set(s*rand(.7,1.3),1,s*rand(.7,1.3));m.rotation.y=rand(0,TAU);m.visible=true;}
+{const dg=new THREE.PlaneGeometry(1.25,1.25);dg.rotateX(-Math.PI/2);
+ for(let i=0;i<160;i++){const m=new THREE.Mesh(dg,BLOODTEX.pool[0]);m.visible=false;m.renderOrder=1;scene.add(m);decals.push(m);noShadow.add(m);}}
+let decI=0;const growing=[];
+function bloodDecal(x,y,z,s=1,o={}){const m=decals[decI];decI=(decI+1)%decals.length;const L=o.spat?BLOODTEX.spat:BLOODTEX.pool;m.material=L[(Math.random()*L.length)|0];
+  m.position.set(x,y+.03+Math.random()*.01,z);m.rotation.y=o.yaw!=null?o.yaw:rand(0,TAU);m.visible=true;const sx=s*rand(.85,1.15),sz=s*rand(.85,1.15);
+  const dur=o.grow==null?0:o.grow;if(dur>0){m.scale.set(sx*.12,1,sz*.12);const g=growing.find(q=>q.m===m);if(g)growing.splice(growing.indexOf(g),1);growing.push({m,t:0,dur,sx,sz,delay:o.delay||0});}else m.scale.set(sx,1,sz);}
+function growDecals(dt){for(let i=growing.length-1;i>=0;i--){const g=growing[i];if(g.delay>0){g.delay-=dt;continue;}g.t+=dt;const k=Math.min(1,g.t/g.dur),e=1-Math.pow(1-k,2.2),f=.12+.88*e;g.m.scale.set(g.sx*f,1,g.sz*f);if(k>=1)growing.splice(i,1);}}
+// a body hit by a bullet: spurt from the wound, spatter on the ground behind, then a pool spreading out under him
+function woundBlood(r,bp,front,big){const bx=Math.sin(r.yaw||0),bz=Math.cos(r.yaw||0),dx=front?bx:-bx,dz=front?bz:-bz;
+  blood(bp.x,bp.y,bp.z,big?7:5,big?1.3:1.05,dx,dz);
+  const gy=groundY(r.x,r.z);if(gy>-.1&&!r.fly){const n=big?3:2;for(let k=0;k<n;k++){const d=rand(.6,2.2);bloodDecal(bp.x+dx*d+rand(-.3,.3),groundY(bp.x+dx*d,bp.z+dz*d),bp.z+dz*d+rand(-.3,.3),rand(.35,.7),{spat:true,yaw:Math.atan2(dx,dz)+Math.PI/2,grow:.25,delay:rand(.15,.4)});}}}
 
 // ================= M4 SHERMAN =================
 function buildSherman(){
@@ -3239,24 +3269,32 @@ const CANV=new THREE.Group();camera.add(CANV);CANV.visible=false;
 const CNR=new THREE.Group(),CNL=new THREE.Group();CANV.add(CNR,CNL);
 {const rh=new THREE.Mesh(RHG,vmMat);rh.scale.setScalar(.72);CNR.add(rh);const lh=new THREE.Mesh(RHG,vmMat);lh.scale.set(-.72,.72,.72);CNL.add(lh);}
 const CANTEEN=new THREE.Group();
-{const AL=0x7c786a,AL2=0x6a675b,ov=(g,sz)=>{g.scale(1,1,sz);return g;};
+{const AL=0x67645a,AL2=0x57554c,ov=(g,sz)=>{g.scale(1,1,sz);return g;};
  CANTEEN.add(new THREE.Mesh(merge([part(ov(new THREE.CylinderGeometry(.07,.067,.12,22),.47),AL,0,0,0),part(ov(new THREE.SphereGeometry(.07,22,10,0,TAU,0,Math.PI/2),.47),AL,0,.06,0,0,0,0,1,.62,1),
   part(ov(new THREE.CylinderGeometry(.0718,.0718,.007,22),.49),AL2,0,.061,0),part(ov(new THREE.CylinderGeometry(.067,.064,.006,22),.47),AL2,0,-.062,0),part(CY(.017,.019,.026,12),AL2,0,.112,0),part(CY(.022,.022,.004,14),AL2,0,.101,0),
   ...[0,1,2,3,4,5].map(i=>part(BX(.006,.004,.004),0x6a685e,.024+i*.004,.128-i*.009,.004,0,0,.9))]),vmMat));}
 const CCAP=new THREE.Mesh(merge([part(CY(.021,.021,.028,14),0x151515,0,0,0),...[0,1,2,3,4,5,6,7,8,9].map(i=>part(BX(.004,.026,.004),0x0c0c0c,Math.cos(i*TAU/10)*.021,0,Math.sin(i*TAU/10)*.021,0,-i*TAU/10,0)),part(CY(.016,.016,.004,12),0x222,0,.015,0),part(new THREE.TorusGeometry(.006,.0015,4,8),0x555,.024,.004,0,0,Math.PI/2,0)]),vmMat);CANTEEN.add(CCAP);CCAP.position.set(0,.135,0);
 CNR.add(CANTEEN);CANTEEN.position.set(0,.05,-.05);CANTEEN.rotation.set(0,0,-.15);
-// the OD canvas cover on the belt: two top flaps with brass snaps, US stencilled on the front, the black cap showing between the flaps
-const CCOVER=new THREE.Group();CANV.add(CCOVER);CCOVER.position.set(.15,-.62,-.2);CCOVER.rotation.set(.35,-.3,0);
-{const OD=0x5e6040,OD2=0x51533a,ov=(g,sz)=>{g.scale(1,1,sz);return g;},zf=.078*.54+.001;
- CCOVER.add(new THREE.Mesh(merge([part(ov(new THREE.CylinderGeometry(.078,.074,.15,22),.54),OD,0,0,0),part(ov(new THREE.CylinderGeometry(.075,.075,.012,22),.56),OD2,0,-.072,0),
-  ...[-.03,-.018,-.006,.006,.018,.03].map(x=>part(BX(.0015,.12,.002),0x4a4c32,x,-.01,zf)),
-  part(BX(.005,.024,.002),0x151515,-.024,-.01,zf+.001),part(BX(.005,.024,.002),0x151515,-.008,-.01,zf+.001),part(BX(.021,.005,.002),0x151515,-.016,-.0215,zf+.001),
-  part(BX(.018,.004,.002),0x151515,.014,.0005,zf+.001),part(BX(.018,.004,.002),0x151515,.014,-.01,zf+.001),part(BX(.018,.004,.002),0x151515,.014,-.0205,zf+.001),part(BX(.004,.011,.002),0x151515,.006,-.005,zf+.001),part(BX(.004,.011,.002),0x151515,.022,-.015,zf+.001),
-  part(BX(.16,.03,.02),0x4a4830,0,.06,-.045)]),vmMat));
- const flap=sx=>{const g=new THREE.Group();g.add(new THREE.Mesh(merge([part(BX(.075,.009,.085),OD2,sx*.0375,0,0),part(BX(.07,.032,.006),OD,sx*.037,-.016,.043),part(CY(.008,.008,.005,10),0xb08a3a,sx*.045,-.02,.047,Math.PI/2,0,0)]),vmMat));
-   g.position.set(-sx*.075,.08,0);CCOVER.add(g);return g;};
- var CFLAP=flap(1),CFLAP2=flap(-1);
- var CPEEK=new THREE.Mesh(merge([part(CY(.021,.021,.02,12),0x151515,0,.085,0)]),vmMat);CCOVER.add(CPEEK);}
+// the M1910 canteen cover on the belt, as in the photo: rounded OD canvas body with sewn seams, two closed flaps over the shoulders
+// meeting at the neck, brass lift-the-dot snaps on the flap fronts, US stencilled on the front, the black cap poking out on top
+const CCOVER=new THREE.Group();CANV.add(CCOVER);CCOVER.position.set(.15,-.6,-.2);CCOVER.rotation.set(-.95,-.35,.1);
+{const OD=0x5f6142,OD2=0x54563a,OD3=0x4a4c33,ov=(g,sz)=>{g.scale(1,1,sz);return g;},zf=.078*.55;
+ const L=[part(ov(new THREE.CylinderGeometry(.079,.075,.13,24),.55),OD,0,-.01,0),part(ov(new THREE.SphereGeometry(.075,24,8,0,TAU,Math.PI/2,Math.PI/2),.55),OD,0,-.075,0,0,0,0,1,.3,1),
+   part(ov(new THREE.SphereGeometry(.079,24,8,0,TAU,0,Math.PI/2),.56),OD2,0,.055,0,0,0,0,1,.5,1),
+   part(ov(new THREE.CylinderGeometry(.0795,.0795,.006,24),.56),OD3,0,.054,0),part(ov(new THREE.CylinderGeometry(.0765,.0765,.005,24),.56),OD3,0,-.07,0),
+   part(BX(.004,.1,.012),OD3,.0795,-.01,0),part(BX(.004,.1,.012),OD3,-.0795,-.01,0)];
+ for(const x of[-.034,-.024,-.014,.014,.024,.034])L.push(part(BX(.0012,.1,.002),0x45472f,x,-.012,zf+.0005));
+ // US stencil
+ const U=[[-.018,0,.005,.026],[-.004,0,.005,.026],[-.011,-.0125,.019,.005]],S=[[.014,.0105,.018,.004],[.014,0,.018,.004],[.014,-.0105,.018,.004],[.0065,.0055,.004,.011],[.0215,-.0055,.004,.011]];
+ for(const[x,y,w,h]of[...U,...S])L.push(part(BX(w,h,.002),0x1a1a16,x,y-.012,zf+.0012));
+ // the two flaps: domed canvas over each shoulder, a front tab with a brass snap, the seam between them
+ for(const sx of[-1,1]){L.push(part(ov(new THREE.SphereGeometry(.05,14,6,0,TAU,0,Math.PI/2),.95),OD2,sx*.037,.063,0,0,0,0,1,.45,1),part(BX(.05,.03,.006),OD2,sx*.036,.058,zf+.006,-.25,0,0),
+   part(CY(.0075,.0075,.005,12),0xb08c3c,sx*.036,.055,zf+.011,Math.PI/2-.25,0,0),part(CY(.0035,.0035,.006,8),0x3a2e18,sx*.036,.055,zf+.013,Math.PI/2-.25,0,0));}
+ L.push(part(BX(.004,.03,.05),OD3,0,.075,0));
+ // wire hanger and the belt behind
+ L.push(part(BX(.05,.03,.004),0x8a8a7a,0,.07,-zf-.004),part(BX(.18,.045,.012),0x5a5638,0,.07,-zf-.012));
+ CCOVER.add(new THREE.Mesh(merge(L),vmMat));
+ var CPEEK=new THREE.Mesh(merge([part(CY(.021,.021,.024,14),0x151515,0,.095,0),part(CY(.017,.019,.012,12),0x6a675b,0,.08,0)]),vmMat);CCOVER.add(CPEEK);}
 let canT=-1,canS=0;
 function drinkCanteen(){if(P.dead||state!=='play'||P.inBoat||P.mount||P.ride&&P.truck)return;if(handsBusy()||reloading>0||swapT>0)return;
   if(P.stam>=STAM_MAX-.05){prompt('You\'re not thirsty, stamina is full');return;}
@@ -3271,20 +3309,21 @@ function updateCanVM(dt){
   let look=0;if(t<.7)look=-.75*S(t/.6);else if(t<1.3)look=-.75;else if(t<1.8)look=-.75*(1-S((t-1.3)/.5));else if(t<2.6)look=0;else if(t<3.0)look=.4*S((t-2.6)/.4);else if(t<4.0)look=.4;else if(t<4.4)look=.4*(1-S((t-4.0)/.4));else if(t<5.1)look=0;else if(t<5.5)look=-.75*S((t-5.1)/.4);else if(t<6.0)look=-.75;else look=-.75*(1-S((t-6.0)/.4));
   P.lookOff=look;CANV.rotation.x=-look;// the pouch and hands stay where they are on the body while the head turns
   // flaps of the cover
-  const fo=t>.8&&t<1.3?S((t-.8)/.3):t>=1.3&&t<5.6?1:t>=5.6&&t<6.0?1-S((t-5.6)/.3):0;CFLAP.rotation.set(0,0,fo*2.3);CFLAP2.rotation.set(0,0,-fo*2.3);CCOVER.visible=t<6.3;CPEEK.visible=!(t>.95&&t<5.75);
+  CCOVER.visible=t<6.3;CPEEK.visible=!(t>.85&&t<5.75);
   // right hand: to the pouch, canteen out, up to the front, up to the mouth, back, back into the pouch
-  let rp,rr=[0,0,0];const inP=[POUCH[0],POUCH[1]+.05,POUCH[2]];
-  if(t<.8)rp=lv(LOW,[inP[0],inP[1]+.1,inP[2]],S(t/.8));
-  else if(t<1.3)rp=lv([inP[0],inP[1]+.1,inP[2]],inP,S((t-.8)/.3));
-  else if(t<1.9)rp=lv(inP,FRONT,S((t-1.3)/.6));
+  let rp,rr=[0,0,0];const inP=[.15,-.64,-.16];
+  if(t<.85)rp=lv(LOW,inP,S(t/.85));
+  else if(t<1.25)rp=lv(inP,[inP[0],inP[1]+.13,inP[2]],S((t-.85)/.4));
+  else if(t<1.9)rp=lv([inP[0],inP[1]+.13,inP[2]],FRONT,S((t-1.25)/.65));
   else if(t<2.6)rp=FRONT;
   else if(t<3.0){rp=lv(FRONT,MOUTH,S((t-2.6)/.4));rr=[1.15*S((t-2.6)/.4),0,0];}
   else if(t<4.0){rp=MOUTH;rr=[1.15+Math.sin(t*9)*.05,0,0];}
   else if(t<4.4){rp=lv(MOUTH,FRONT,S((t-4.0)/.4));rr=[1.15*(1-S((t-4.0)/.4)),0,0];}
   else if(t<5.1)rp=FRONT;
-  else if(t<5.6)rp=lv(FRONT,inP,S((t-5.1)/.5));
+  else if(t<5.45)rp=lv(FRONT,[inP[0],inP[1]+.13,inP[2]],S((t-5.1)/.35));
+  else if(t<5.75)rp=lv([inP[0],inP[1]+.13,inP[2]],inP,S((t-5.45)/.3));
   else if(t<6.0)rp=inP;else rp=lv(inP,LOW,S((t-6.0)/.4));
-  CNR.position.set(...rp);CNR.rotation.set(...rr);CANTEEN.visible=t>.95&&t<5.75;
+  CNR.position.set(...rp);CNR.rotation.set(...rr);CANTEEN.visible=t>.85&&t<5.75;
   // left hand: unscrew the cap, hold it, screw it back on
   const capAt=[FRONT[0]-.0,FRONT[1]+.2,FRONT[2]+.04];let lp=LLOW,lr=[0,0,0];
   if(t>=1.8&&t<2.0)lp=lv(LLOW,[capAt[0]-.03,capAt[1]-.06,capAt[2]],S((t-1.8)/.2));
@@ -5719,7 +5758,7 @@ const HP={r:null,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(26,1,.1
 HP.scene.add(HP.root);HP.scene.add(new THREE.HemisphereLight(0xf4f0e6,0x5a5a50,.78));
 {const dl=new THREE.DirectionalLight(0xffffff,.55);dl.position.set(-3,5,-4);HP.scene.add(dl);const bl=new THREE.DirectionalLight(0xc8d8ff,.35);bl.position.set(4,2,3);HP.scene.add(bl);}
 
-function bootShin(pants,b){const R=[part(BX(.29,.18,.29),pants,0,-.09,0)];
+function bootShin(pants,b,jp){const R=[part(BX(.29,.18,.29),pants,0,-.09,0)];if(jp)R.push(part(BX(.296,.15,.296),0x6e6c4c,0,-.06,0));
   if(b===1)R.push(part(BX(.3,.3,.3),0x6a3e1e,0,-.27,0),part(BX(.31,.03,.31),0x5a321a,0,-.13,0),part(BX(.3,.08,.35),0x4a2a14,0,-.43,-.02),...[0,1,2,3].map(i=>part(BX(.08,.01,.012),0xc8b088,0,-.16-i*.06,-.152)));
   else if(b===2)R.push(part(BX(.3,.22,.3),0x7a4a26,0,-.3,0),part(BX(.305,.14,.305),0x6a4220,0,-.2,0),part(BX(.06,.025,.01),0xb8b0a0,.12,-.17,-.155),part(BX(.06,.025,.01),0xb8b0a0,.12,-.23,-.155),part(BX(.3,.08,.35),0x4a2e16,0,-.43,-.02));
   else if(b===3)R.push(part(BX(.3,.18,.3),0x8a6a44,0,-.24,0),part(BX(.31,.12,.36),0x2a2218,0,-.4,-.02),part(BX(.31,.04,.37),0x1e1a14,0,-.45,-.02));
@@ -5729,7 +5768,7 @@ function bootShin(pants,b){const R=[part(BX(.29,.18,.29),pants,0,-.09,0)];
   else if(b===7)R.push(part(BX(.31,.18,.31),0x5a3a20,0,-.33,0),part(BX(.32,.08,.4),0x3a2614,0,-.43,-.04),part(BX(.31,.1,.31),0x7a7a70,0,-.2,0),part(BX(.3,.02,.06),0x2a1a0e,0,-.47,-.2));
   else R.push(part(BX(.305,.24,.305),0xb3a57a,0,-.29,0),part(BX(.3,.08,.34),0x5a3a22,0,-.43,-.02));
   return merge(R);}
-function uniGeos(u,b){b=b||0;if(u===0&&b===0)return null;const k='u'+u+'b'+b;if(!HP.cache[k]){const G=blockyGeos(true,UNIC[u]);if(b)G.shin=bootShin(UNIC[u].pants,b);HP.cache[k]=G;}return HP.cache[k];}
+function uniGeos(u,b){b=b||0;if(u===0&&b===0)return null;const k='u'+u+'b'+b;if(!HP.cache[k]){const G=blockyGeos(true,UNIC[u]);if(b)G.shin=bootShin(UNIC[u].pants,b,u===0);HP.cache[k]=G;}return HP.cache[k];}
 // a free-standing GI (normal meshes, not instanced), posed by the game's own rig code
 const HATG={};
 function hatGeo(h){if(h<5)return null;if(HATG[h])return HATG[h];const B=FCA_B,OD=0x5a5e3e,W=0xf0eee6,L=[];
