@@ -2034,7 +2034,6 @@ function initAudio(){iosAudioUnlock();
     AC=new(window.AudioContext||window.webkitAudioContext)();
     master=AC.createGain();master.gain.value=SET.vol;master.connect(AC.destination);loadShotSamples();
     const len=AC.sampleRate*2;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
-    const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=420;const g=AC.createGain();g.gain.value=0.07;n.connect(f);f.connect(g);g.connect(master);n.start();
   }catch(e){AC=null;}
 }
 function noise(vol,freq,dur,type='lowpass',q=0.7){
@@ -5832,12 +5831,18 @@ const RAIN={n:2600,box:[34,26,34]};
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
  RAIN.mesh=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xb9c3ca,transparent:true,opacity:.32,depthWrite:false}));RAIN.mesh.frustumCulled=false;scene.add(RAIN.mesh);noShadow.add(RAIN.mesh);RAIN.off=off;RAIN.pos=pos;}
 let rainSnd=null;
-function startRainSound(){if(!AC||rainSnd||!noiseBuf)return;try{const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+// background battle instead of the rain hiss: far-off machine-gun bursts, rifle fire and artillery rolling in from all sides
+const BAMB={mg:rand(1,4),r:rand(.5,2),art:rand(4,9)};
+function battleAmb(dt){if(state!=='play'||paused||intro)return;
+  if((BAMB.mg-=dt)<=0){BAMB.mg=rand(3,9);const d=rand(90,260),n=(rand(5,14))|0,gap=rand(55,75);for(let k=0;k<n;k++)setTimeout(()=>{if(state==='play'&&!paused)sfx.far(d,'mg');},k*gap);}
+  if((BAMB.r-=dt)<=0){BAMB.r=rand(.4,2.2);const d=rand(80,240),q=Math.random();sfx.far(d,q<.55?'kar':q<.85?'r':'smg');if(q>.85)for(let k=1;k<5;k++)setTimeout(()=>{if(state==='play'&&!paused)sfx.far(d,'smg');},k*95);}
+  if((BAMB.art-=dt)<=0){BAMB.art=rand(6,16);sfx.boom(rand(120,240));if(Math.random()<.4)setTimeout(()=>{if(state==="play"&&!paused)sfx.boom(rand(140,260));},rand(600,1600));}}
+function startRainSound(){return;try{const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
   const hp=AC.createBiquadFilter();hp.type='bandpass';hp.frequency.value=2600;hp.Q.value=.4;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;
   const g1=AC.createGain();g1.gain.value=.05;const g2=AC.createGain();g2.gain.value=.035;src.connect(hp);hp.connect(g1);g1.connect(master);src.connect(lp);lp.connect(g2);g2.connect(master);src.start();rainSnd={src,g1,g2};}catch(e){}}
 function updateRain(dt){
   const on=state==='play'||state==='end'||state==='menu'||state==='home';RAIN.mesh.visible=on;if(!on)return;
-  if(AC&&!rainSnd)startRainSound();
+  if(AC)battleAmb(dt);
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,[bx,by,bz]=RAIN.box,wx=-1.6,wz=2.2,sp=21,p=RAIN.pos;
   for(let i=0;i<RAIN.n;i++){const o=RAIN.off[i];o[1]-=sp*o[3]*dt;o[0]+=wx*dt;o[2]+=wz*dt;
     if(o[1]<-by/2){o[1]+=by;o[0]=rand(-bx/2,bx/2);o[2]=rand(-bz/2,bz/2);}
