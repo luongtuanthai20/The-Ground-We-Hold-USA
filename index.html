@@ -6318,8 +6318,16 @@ async function acConnect(){
   if(window.claude&&typeof window.claude.use==='function'){
     try{const [db,user]=await withTimeout(Promise.all([window.claude.use('db'),window.claude.use('user')]),15000);
       const uid=user?await user.id():null;if(db&&uid){ACC.mode='cloud';ACC.db=db;ACC.uid=uid;}}catch(e){}}
+  if(ACC.mode!=='cloud'&&!window.__localAcct&&typeof fetch==='function'){
+    try{const r=await WEB.req('board');if(r.status===200||r.status===404)ACC.mode='web';}catch(e){}}
   ACC.ready=true;}
 let acDone=null;
+// Online board for copies outside claude.ai (GitHub Pages etc.): a free, no-signup MantleDB namespace shared by every copy.
+const WEB={b:'https://mantledb.sh/v2/tgwh-usa-board-lt20/',
+  async req(path,method='GET',body){const r=await withTimeout(fetch(this.b+path,{method,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined}),12000);
+    let j=null;try{j=await r.json();}catch(e){}return{ok:r.ok,status:r.status,j};},
+  async boardPatch(k,row){let r=await this.req('board','PATCH',{[k]:row});if(r.status===404){const g=await this.req('board');if(g.status===404)r=await this.req('board','POST',{[k]:row});else r=await this.req('board','PATCH',{[k]:row});}return r;}};
+const webKey=n=>cleanName(n).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
 async function acctGate(){
   $('acct').classList.remove('hidden');acView('acWait');
   await acConnect();
@@ -6329,6 +6337,10 @@ async function acctGate(){
     if(a){const keep=LS.get('tgwh_keep',null);if(keep&&keep.uid===ACC.uid&&keep.h===a.hash){acLoggedIn(a.name,a);return;}
       $('acNameRow').classList.add('hidden');$('acLogSub').textContent='Welcome back, '+a.name+'.';acView('acLog');}
     else acView('acNew');
+  }else if(ACC.mode==='web'){
+    const keep=LS.get('tgwh_keep',null);
+    if(keep&&keep.web&&keep.k){try{const r=await WEB.req('acct/'+keep.k);if(r.ok&&r.j&&r.j.hash===keep.h){ACC.webK=keep.k;acLoggedIn(r.j.name,r.j);return;}}catch(e){}}
+    $('acNameRow').classList.remove('hidden');$('acLogSub').textContent='Welcome back, soldier.';acView(LS.get('tgwh_webseen',0)?'acLog':'acNew');
   }else{
     const keep=LS.get('tgwh_keep',null),accts=LS.get('tgwh_accts',{});
     if(keep&&accts[keep.k]&&accts[keep.k].hash===keep.h){acLoggedIn(accts[keep.k].name,accts[keep.k]);return;}
@@ -6347,11 +6359,19 @@ async function acCreate(){
       await ACC.db.doc('data/users/'+ACC.uid+'/account').set(a);ACC.cloudAcct=a;
       try{await ACC.db.doc('board/'+ACC.uid).set({name,kills:0,wins:0,games:0,t:Date.now()});}catch(e){ACC.boardRO=true;}
       if($('acKeep').checked)LS.set('tgwh_keep',{uid:ACC.uid,h:hash});acLoggedIn(name,a);
+    }else if(ACC.mode==='web'){
+      const k=webKey(name);if(!k){er.textContent='Use letters or numbers in your name.';return;}
+      const ex=await WEB.req('acct/'+k);if(ex.status===200){er.textContent='Someone already has that name. Add your last name or a number.';return;}
+      if(ex.status!==404)throw {code:'net'};
+      const a={name,salt,hash,kills:0,wins:0,games:0,created:Date.now()};
+      const w=await WEB.req('acct/'+k,'POST',a);if(!w.ok)throw {code:w.status===403?'full':'net'};
+      await WEB.boardPatch(k,{name,kills:0,wins:0,games:0,t:Date.now()});
+      ACC.webK=k;LS.set('tgwh_webseen',1);LS.set('tgwh_keep',{web:1,k,h:hash});acLoggedIn(name,a);
     }else{
       const accts=LS.get('tgwh_accts',{}),k=name.toLowerCase();
       if(accts[k]){er.textContent='That name already has an account on this device. Log in instead.';return;}
       accts[k]={name,salt,hash,kills:0,wins:0,games:0,created:Date.now()};LS.set('tgwh_accts',accts);LS.set('tgwh_keep',{k,h:hash});acLoggedIn(name,accts[k]);}
-  }catch(e){er.textContent=e&&e.code==='invalid_argument'?"This link only lets you watch, so the game can't save an account. Ask the owner for Contributor access.":"Couldn't save your account. Check your connection and try again.";}
+  }catch(e){er.textContent=e&&e.code==='full'?'The online leaderboard is full (100 soldiers).':e&&e.code==='invalid_argument'?"This link only lets you watch, so the game can't save an account. Ask the owner for Contributor access.":"Couldn't save your account. Check your connection and try again.";}
   finally{b.disabled=false;}}
 function confirm2(){if(ACC._ow)return true;ACC._ow=1;$('acErr1').textContent='This replaces your old account ('+ACC.cloudAcct.name+') and resets its scores. Press CREATE ACCOUNT again to confirm.';return false;}
 async function acLogin(){
@@ -6359,6 +6379,11 @@ async function acLogin(){
   try{if(ACC.mode==='cloud'){const a=ACC.cloudAcct;if(!a){acView('acNew');return;}
       if(await pwHash(pw,a.salt)!==a.hash){er.textContent='Wrong password. Try again.';return;}
       if($('acKeep').checked)LS.set('tgwh_keep',{uid:ACC.uid,h:a.hash});else LS.set('tgwh_keep',null);acLoggedIn(a.name,a);}
+    else if(ACC.mode==='web'){const k=webKey($('acLName').value);if(!k){er.textContent='Type your name.';return;}
+      let r;try{r=await WEB.req('acct/'+k);}catch(e){er.textContent="Can't reach the online accounts. Check your internet and try again.";return;}
+      if(r.status===404||!r.j||!r.j.hash){er.textContent='No account with that name. Create one first.';return;}
+      if(await pwHash(pw,r.j.salt)!==r.j.hash){er.textContent='Wrong password. Try again.';return;}
+      ACC.webK=k;LS.set('tgwh_webseen',1);LS.set('tgwh_keep',$('acKeep').checked?{web:1,k,h:r.j.hash}:null);acLoggedIn(r.j.name,r.j);}
     else{const name=cleanName($('acLName').value),k=name.toLowerCase(),accts=LS.get('tgwh_accts',{}),a=accts[k];
       if(!a){er.textContent='No account with that name on this device. Create one first.';return;}
       if(await pwHash(pw,a.salt)!==a.hash){er.textContent='Wrong password. Try again.';return;}
@@ -6368,7 +6393,7 @@ function acLoggedIn(name,a){ACC.me={name,kills:a.kills|0,wins:a.wins|0,games:a.g
   $('acct').classList.add('hidden');acUserLine();}
 function acUserLine(){const u=$('hUser');if(!u)return;u.textContent='';if(!ACC.me)return;
   u.append('Player: '+ACC.me.name);const b=document.createElement('button');b.textContent='Log out';b.onclick=acLogout;u.append(b);}
-function acLogout(){LS.set('tgwh_keep',null);ACC.me=null;acUserLine();$('acct').classList.remove('hidden');
+function acLogout(){LS.set('tgwh_keep',null);ACC.me=null;ACC.webK=null;acUserLine();$('acct').classList.remove('hidden');
   if(ACC.mode==='cloud'&&ACC.cloudAcct){$('acNameRow').classList.add('hidden');$('acLogSub').textContent='Welcome back, '+ACC.cloudAcct.name+'.';acView('acLog');}
   else{$('acNameRow').classList.remove('hidden');acView('acLog');}}
 // stats: every finished mission adds the kills made since the last report, plus a win
@@ -6378,11 +6403,12 @@ function acRecord(win){if(!ACC.me)return;const dk=Math.max(0,stats.kills-(stats.
   const m=ACC.me;m.kills+=dk;m.wins+=dw;m.games+=dg;const row={name:m.name,kills:m.kills,wins:m.wins,games:m.games,t:Date.now()};
   if(ACC.mode==='cloud'){acSaving=acSaving.then(async()=>{try{await ACC.db.doc('data/users/'+ACC.uid+'/account').update({kills:m.kills,wins:m.wins,games:m.games});}catch(e){}
       if(!ACC.boardRO)try{await ACC.db.doc('board/'+ACC.uid).set(row);}catch(e){if(e&&e.code==='invalid_argument')ACC.boardRO=true;}});}
+  else if(ACC.mode==='web'&&ACC.webK){const k=ACC.webK;acSaving=acSaving.then(async()=>{try{await WEB.req('acct/'+k,'PATCH',{kills:m.kills,wins:m.wins,games:m.games});await WEB.boardPatch(k,row);}catch(e){}});}
   else{const accts=LS.get('tgwh_accts',{}),k=m.name.toLowerCase();if(accts[k]){Object.assign(accts[k],{kills:m.kills,wins:m.wins,games:m.games});LS.set('tgwh_accts',accts);}}}
 function lbRender(){const L=$('lbList'),key=ACC.sort,other=key==='kills'?'wins':'kills';
   const rows=[...ACC.rows].sort((a,b)=>(b[key]|0)-(a[key]|0)||(b[other]|0)-(a[other]|0)).slice(0,100);
   let h='<div class="r hd"><span>#</span><span>NAME</span><span class="k">KILLS</span><span class="w">WINS</span></div>';
-  rows.forEach((r,i)=>{const me=ACC.mode==='cloud'?r.id===ACC.uid:ACC.me&&r.name===ACC.me.name;
+  rows.forEach((r,i)=>{const me=ACC.mode==='cloud'?r.id===ACC.uid:ACC.mode==='web'?r.id===ACC.webK:ACC.me&&r.name===ACC.me.name;
     h+=`<div class="r${me?' me':''}"><span class="p">${i+1}</span><span class="n">${esc(r.name||'Soldier')}</span><span class="k">${(r.kills|0).toLocaleString()}</span><span class="w">${(r.wins|0).toLocaleString()}</span></div>`;});
   L.innerHTML=h;if(!rows.length)$('lbMsg').textContent='No soldiers on the board yet. Finish a mission to get on it.';}
 function lbOpen(){$('lbd').classList.remove('hidden');$('lbMsg').textContent='';
@@ -6391,6 +6417,10 @@ function lbOpen(){$('lbd').classList.remove('hidden');$('lbMsg').textContent='';
     ACC.unsub=ACC.db.collection('board').orderBy('kills','desc').limit(200).onSnapshot(sn=>{clearTimeout(tm);
       ACC.rows=sn.docs.map(d=>Object.assign({id:d.id},d.data()));if(!sn.metadata.fromCache)$('lbMsg').textContent=ACC.boardRO?"Your scores can't be saved on this link (view-only access).":'';lbRender();},
       e=>{clearTimeout(tm);$('lbMsg').textContent="The leaderboard can't be loaded right now.";});}
+  else if(ACC.mode==='web'){$('lbMsg').textContent='Loading…';
+    const pull=async()=>{try{const r=await WEB.req('board');if(r.ok&&r.j){ACC.rows=Object.entries(r.j).filter(([k,v])=>v&&typeof v==='object').map(([k,v])=>Object.assign({id:k},v));$('lbMsg').textContent='';lbRender();}
+        else if(r.status===404){ACC.rows=[];$('lbMsg').textContent='';lbRender();}}catch(e){$('lbMsg').textContent="Can't reach the online leaderboard right now.";}};
+    pull();clearInterval(ACC.poll);ACC.poll=setInterval(()=>{if($('lbd').classList.contains('hidden'))clearInterval(ACC.poll);else pull();},15000);}
   else{const accts=LS.get('tgwh_accts',{});ACC.rows=Object.values(accts);lbRender();$('lbMsg').textContent+=' This copy of the game is offline, so the board only shows accounts on this device.';}}
 {
   $('acMake').onclick=acCreate;$('acLogin').onclick=acLogin;
