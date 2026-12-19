@@ -151,7 +151,7 @@ canvas{display:block}
 #hLogo{position:absolute;left:3vw;top:4.5vh;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.75))}
 #hLogo .t1{white-space:nowrap;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(30px,4.6vw,66px);line-height:.98;letter-spacing:1px;color:#f1ead8;-webkit-text-stroke:2px #15120c;paint-order:stroke;text-shadow:0 3px 0 #15120c}
 #hLogo .stl{display:flex;align-items:center;gap:10px;width:70%;margin-top:6px}#hLogo .stl i{flex:1;height:2px;background:#f1ead8;box-shadow:0 1px 0 #000}#hLogo .stl svg{width:clamp(18px,2vw,28px);height:clamp(18px,2vw,28px)}
-#hTop{position:absolute;right:1.8vw;top:2.2vh;display:flex;align-items:center;gap:12px}
+#hTop{position:absolute;right:1.8vw;top:2.2vh;display:flex;align-items:center;gap:12px}#hBadge{position:relative}
 #hBadge{display:flex;align-items:center;gap:8px;background:rgba(12,14,14,.66);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:6px 12px;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(11px,1vw,13px)}
 #bSet{background:rgba(12,14,14,.55);border:none;border-radius:50%;width:38px;height:38px;padding:6px;cursor:pointer}#bSet svg{width:100%;height:100%}#bSet:hover{transform:rotate(30deg)}
 #hBtns{position:absolute;left:3vw;top:calc(4.5vh + clamp(30px,4.6vw,66px)*2 + 7vh);width:clamp(220px,24vw,320px);display:flex;flex-direction:column;gap:1.1vh}
@@ -238,6 +238,36 @@ canvas{display:block}
 #shBack{position:absolute;left:1.2%;bottom:2.5%;top:auto;margin:0;z-index:2;font-size:13px;padding:7px 16px;background:rgba(21,26,33,.85)}
 #shToast{position:absolute;right:2%;top:12%;background:rgba(20,20,16,.92);border:1px solid #e8c45a;padding:8px 12px;font-family:'Special Elite',monospace;font-size:12px;max-width:260px;display:none;z-index:3}
 @media (max-aspect-ratio:1/1){#shSoldier,#shFlag,#shPole,#shTurn{display:none}#shWrap{left:2%;right:2%;top:8%;grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#shDet{grid-column:1;grid-row:4;max-height:38vh}#shTitle{margin-left:0;font-size:28px}#sGrid{grid-template-columns:repeat(2,1fr)}.sc{min-height:96px}}
+
+#acct{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(30,28,20,.82),rgba(0,0,0,.96));font-family:'Stardos Stencil',sans-serif;color:#f1ead8;padding:16px;box-sizing:border-box}
+#acct.hidden,#lbd.hidden{display:none}
+#acct .card,#lbd .card{width:min(420px,100%);background:#1b1a14;border:1px solid #6d5c34;border-top:4px solid #b8954e;box-shadow:0 18px 50px rgba(0,0,0,.7);padding:22px 24px 20px;box-sizing:border-box}
+#acct h3,#lbd h3{margin:0 0 4px;font-size:30px;font-weight:700;letter-spacing:3px;color:#e9dcae}
+#acct .sub{font-family:'Special Elite',monospace;font-size:13px;color:#b9b08d;margin-bottom:12px;line-height:1.4}
+#acct label{display:block;font-size:13px;font-weight:700;letter-spacing:2px;color:#cdbf92;margin:10px 0 4px}
+#acct input[type=text],#acct input[type=password]{width:100%;box-sizing:border-box;background:#0d0f0c;border:1px solid #6d5c34;color:#fff;font:16px 'Special Elite',monospace;padding:10px 12px;outline:none;border-radius:0}
+#acct input:focus{border-color:#e0b85a}
+#acct .chk{display:flex;align-items:center;gap:8px;font:13px 'Special Elite',monospace;color:#cfc6a8;margin-top:12px;letter-spacing:0;font-weight:400}
+#acct button.go,#lbd button.go{width:100%;margin-top:16px;height:46px;background:#b8954e;color:#15120c;border:0;font:700 18px 'Stardos Stencil',sans-serif;letter-spacing:3px;cursor:pointer}
+#acct button.go:disabled{opacity:.55;cursor:wait}
+#acct .lnk{background:none;border:0;color:#e0b85a;font:14px 'Special Elite',monospace;text-decoration:underline;cursor:pointer;margin-top:14px;padding:4px}
+#acct .err{color:#ff7a5c;font:13px 'Special Elite',monospace;min-height:18px;margin-top:10px}
+#acct .note{font:12px 'Special Elite',monospace;color:#8f876c;margin-top:12px;line-height:1.4}
+#lbd{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.8);padding:16px;box-sizing:border-box;font-family:'Stardos Stencil',sans-serif;color:#f1ead8}
+#lbd .card{width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column}
+#lbd .tabs{display:flex;gap:6px;margin:10px 0}
+#lbd .tabs button{flex:1;height:38px;background:#0d0f0c;border:1px solid #6d5c34;color:#cdbf92;font:700 15px 'Stardos Stencil',sans-serif;letter-spacing:2px;cursor:pointer}
+#lbd .tabs button.on{background:#b8954e;color:#15120c}
+#lbList{overflow:auto;flex:1;min-height:120px}
+#lbList .r{display:grid;grid-template-columns:44px minmax(0,1fr) 70px 60px;gap:6px;align-items:center;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.07);font-size:17px}
+#lbList .r.me{background:rgba(184,149,78,.2)}
+#lbList .r.hd{font-size:12px;letter-spacing:2px;color:#8f876c;border-bottom:1px solid #6d5c34}
+#lbList .r .n{font-family:'Special Elite',monospace;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lbList .r .k,#lbList .r .w{text-align:right}
+#lbList .r .p{color:#e0b85a}
+#lbMsg{font:13px 'Special Elite',monospace;color:#b9b08d;margin-top:8px;line-height:1.4;min-height:18px}
+#hUser{position:absolute;right:0;top:calc(100% + 8px);font:13px 'Special Elite',monospace;color:#e9e2cc;text-shadow:0 1px 3px #000;white-space:nowrap}
+#hUser button{background:none;border:0;color:#e0b85a;font:inherit;text-decoration:underline;cursor:pointer;padding:0 0 0 8px}
 </style>
 </head>
 <body>
@@ -340,10 +370,11 @@ canvas{display:block}
 <div id="home" class="hidden"><div id="hMain">
 <div class="shade"></div><div id="hFlagBg"></div>
 <div id="hLogo"><div class="t1">THE GROUND</div><div class="t1">WE HOLD</div><div class="stl"><i></i><svg viewBox="0 0 100 100"><path d="M50,4 L61.8,38 L97.6,38 L68.6,59 L79.6,93 L50,72 L20.4,93 L31.4,59 L2.4,38 L38.2,38 Z" fill="#f1ead8" stroke="#15120c" stroke-width="5"/></svg><i></i></div></div>
-<div id="hTop"><div id="hBadge"><svg width="16" height="16" viewBox="0 0 100 100"><path d="M50,4 L61.8,38 L97.6,38 L68.6,59 L79.6,93 L50,72 L20.4,93 L31.4,59 L2.4,38 L38.2,38 Z" fill="#fff"/></svg><span id="hWelcome">Welcome, Soldier!</span></div>
+<div id="hTop"><div id="hBadge"><svg width="16" height="16" viewBox="0 0 100 100"><path d="M50,4 L61.8,38 L97.6,38 L68.6,59 L79.6,93 L50,72 L20.4,93 L31.4,59 L2.4,38 L38.2,38 Z" fill="#fff"/></svg><span id="hWelcome">Welcome, Soldier!</span><div id="hUser"></div></div>
 <button id="bSet" title="Settings"><svg viewBox="0 0 100 100"><path fill="#fff" fill-rule="evenodd" d="M43,6h14l3,12 8,4 11,-6 10,10 -6,11 4,8 12,3v14l-12,3 -4,8 6,11 -10,10 -11,-6 -8,4 -3,12H43l-3,-12 -8,-4 -11,6 -10,-10 6,-11 -4,-8 -12,-3V43l12,-3 4,-8 -6,-11 10,-10 11,6 8,-4z M50,34a16,16 0 1 0 0.1,0z"/></svg></button></div>
 <div id="hBtns">
 <button class="hbtn" id="bPlay"><span class="ic"><svg viewBox="0 0 100 100"><path d="M22,10 L86,50 L22,90 Z" fill="#f1ead8"/></svg></span><span class="lb">Play Campaigns</span></button>
+<button class="hbtn" id="bBoard"><span class="ic"><svg viewBox="0 0 100 100"><rect x="8" y="52" width="24" height="40" fill="#f1ead8"/><rect x="38" y="22" width="24" height="70" fill="#f1ead8"/><rect x="68" y="40" width="24" height="52" fill="#f1ead8"/></svg></span><span class="lb">Leaderboard</span></button>
 <button class="hbtn" id="bLook"><span class="ic"><svg viewBox="0 0 100 100"><path d="M12,64 C12,30 30,14 50,14 C70,14 88,30 88,64 Z" fill="#f1ead8"/><rect x="4" y="62" width="92" height="12" rx="5" fill="#f1ead8"/></svg></span><span class="lb">Appearance</span></button>
 <button class="hbtn" id="bShop"><span class="ic"><svg viewBox="0 0 100 100" fill="none" stroke="#f1ead8" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M6,16 h14 l12,46 h48 l10,-34 H26"/><circle cx="38" cy="80" r="6" fill="#f1ead8"/><circle cx="74" cy="80" r="6" fill="#f1ead8"/></svg></span><span class="lb">Shop</span></button>
 <div id="hInfo"><span id="hPog"></span><div><div id="hRank"></div><div id="hProg"></div></div><b id="hRub">$ 0</b></div>
@@ -365,6 +396,35 @@ canvas{display:block}
 <div class="hmodal hidden" id="mSet"><div class="mh">SETTINGS</div><div class="bd"><label>MOUSE / TOUCH SENSITIVITY<input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></label><label>VOLUME<input type="range" id="sVol" min="0" max="1" step="0.05"></label><button id="sReset">RESET ALL PROGRESS</button></div><button class="hclose">DONE</button></div>
 <div class="hmodal hidden" id="mExit"><div class="mh">EXIT</div><div class="bd"><div id="exitMsg"></div><button id="exitYes">LEAVE</button></div><button class="hclose">STAY</button></div>
 </div>
+
+<div id="acct" class="hidden"><div class="card">
+ <div id="acNew">
+  <h3>ENLIST</h3><div class="sub">Create your account to fight. Your name goes on the leaderboard.</div>
+  <label for="acName">YOUR REAL NAME</label><input type="text" id="acName" maxlength="24" autocomplete="name" spellcheck="false" placeholder="First and last name">
+  <label for="acPw">CREATE PASSWORD</label><input type="password" id="acPw" maxlength="64" autocomplete="new-password" placeholder="At least 4 characters">
+  <label for="acPw2">TYPE PASSWORD AGAIN</label><input type="password" id="acPw2" maxlength="64" autocomplete="new-password">
+  <div class="err" id="acErr1"></div>
+  <button class="go" id="acMake">CREATE ACCOUNT</button>
+  <button class="lnk" id="acToLogin">I already have an account · Log in</button>
+  <div class="note">Make up a new password just for this game. Don't use a password from your email or other accounts.</div>
+ </div>
+ <div id="acLog" class="hidden">
+  <h3>LOG IN</h3><div class="sub" id="acLogSub">Welcome back, soldier.</div>
+  <div id="acNameRow"><label for="acLName">NAME</label><input type="text" id="acLName" maxlength="24" autocomplete="username" spellcheck="false"></div>
+  <label for="acLPw">PASSWORD</label><input type="password" id="acLPw" maxlength="64" autocomplete="current-password">
+  <label class="chk"><input type="checkbox" id="acKeep" checked> Keep me logged in on this device</label>
+  <div class="err" id="acErr2"></div>
+  <button class="go" id="acLogin">LOG IN</button>
+  <button class="lnk" id="acToNew">Create a new account</button>
+ </div>
+ <div id="acWait" class="hidden"><h3>REPORTING IN…</h3><div class="sub">Checking your account.</div></div>
+</div></div>
+<div id="lbd" class="hidden"><div class="card">
+ <h3>LEADERBOARD</h3>
+ <div class="tabs"><button id="lbK" class="on">MOST KILLS</button><button id="lbW">MOST WINS</button></div>
+ <div id="lbList"></div><div id="lbMsg"></div>
+ <button class="go" id="lbClose">BACK</button>
+</div></div>
 <div id="end" class="screen hidden">
   <img id="endPortrait" alt="" src="">
   <h1 id="endTitle"></h1>
@@ -2442,6 +2502,7 @@ function endGame(win,reason){
   $('endSub').style.color=(reason==='crime'||P.crime)?'#ff6a50':'';$('respBtn').classList.toggle('hidden',win||reason==='crime'||!P.dead);$('cpBtn').classList.toggle('hidden',win||!CP);if(CP)$('cpBtn').textContent='RETRY FROM CHECKPOINT: '+CP.name.toUpperCase();
   const medal=acc>=30&&stats.kills>=12?'Distinguished Service Cross':stats.kills>=6?'Silver Star':'Bronze Star';
   $('endStats').innerHTML=`Time: ${m}:${String(s).padStart(2,'0')}<br>Enemies killed by you: ${stats.kills}<br>${MISSION==='cobra'?'':'Bunkers destroyed: '+stats.bunkers+' / 3<br>'}Bayonet / rifle-butt kills: ${stats.bayonet}<br>Prisoners taken: ${stats.pows||0}<br>Accuracy: ${acc}%<br>Men who made it: ${alive} / ${total}<br>Your section alive: ${allies.filter(a=>a.squad&&a.alive).length} / 5${tanks.length?`<br>Shermans surviving: ${tanks.filter(t=>!t.dead).length} / ${tanks.length}`:''}${win?'<br><span style="color:#e9dcae">Award: '+medal+'</span>':''}`;
+  try{acRecord(win);}catch(e){}
   try{$('endStats').innerHTML+=payout(win);$('endPortrait').src=win?homeSnapshot():'';}catch(e){console.error(e);}
   clearTimeout(window._endTO);window._endTO=setTimeout(()=>{if(state==='end'){$('end').classList.remove('hidden');if(win)window._endTO=setTimeout(()=>{if(state==='end')showCamp();},9000);}},win?1500:reason==='crime'?300:1600);
 }
@@ -6172,7 +6233,7 @@ function showHome(){
 {
   for(const[k,id]of[['hat','Hat'],['uni','Uni'],['boot','Boot'],['face','Face']]){$('p'+id).onclick=()=>cycleLook(k,-1);$('n'+id).onclick=()=>cycleLook(k,1);}
   $('hName').readOnly=true;$('hName').title='Pvt. Harry Jensen';$('hName').onkeydown=e=>e.stopPropagation();
-  $('bPlay').onclick=()=>{initAudio();if(master)master.gain.value=SET.vol;applyLookVM();leaveBackdrop();$('home').classList.add('hidden');showCamp();};
+  $('bPlay').onclick=()=>{if(!ACC.me&&!window.__noGate){$('acct').classList.remove('hidden');return;}initAudio();if(master)master.gain.value=SET.vol;applyLookVM();leaveBackdrop();$('home').classList.add('hidden');showCamp();};
   $('bLook').onclick=()=>{initAudio();modal('mLook');ensureHP();buildPreview();};
   $('bShop').onclick=()=>{initAudio();modal('mShop');shopUI();};
   for(const b of document.querySelectorAll('#shTabs button'))b.onclick=()=>{shopTab=b.dataset.t;tone(520,.03,.04,'square');shopUI();};
@@ -6235,6 +6296,114 @@ addEventListener('keydown',e=>{if(state==='menu')goBrief();});
 introTimer=setTimeout(goBrief,8500);
 resetGame();state='menu';radioQ=[];
 clearTimeout(introTimer);$('menu').classList.add('hidden');showHome();
+
+// ================= ACCOUNTS & LEADERBOARD =================
+// On claude.ai the accounts and the leaderboard live in the artifact's shared database: the password hash sits in the player's own
+// private folder (nobody else, not even the owner, can read it), and the leaderboard row (name, kills, wins) is shared with everyone.
+// Opened anywhere else (GitHub, a downloaded file) the game keeps accounts and a leaderboard on this device only.
+const ACC={mode:'local',db:null,uid:null,me:null,ready:false,unsub:null,rows:[],sort:'kills'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pwHash(pw,salt){
+  try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+    return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:120000,hash:'SHA-256'},k,256));}
+  catch(e){let h=2166136261>>>0;const t=salt+'|'+pw;for(let r=0;r<4000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i)+r;h=Math.imul(h,16777619)>>>0;}return 'f'+h.toString(16);}}
+const newSalt=()=>{try{return hex(crypto.getRandomValues(new Uint8Array(16)));}catch(e){return String(Math.random()).slice(2)+Date.now();}};
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const cleanName=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,24);
+function acView(v){for(const id of['acNew','acLog','acWait'])$(id).classList.toggle('hidden',id!==v);$('acErr1').textContent='';$('acErr2').textContent='';
+  const f={acNew:'acName',acLog:ACC.mode==='cloud'?'acLPw':'acLName'}[v];if(f)setTimeout(()=>{try{$(f).focus();}catch(e){}},60);}
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj({code:'timeout'}),ms))]);}
+async function acConnect(){
+  if(window.claude&&typeof window.claude.use==='function'){
+    try{const [db,user]=await withTimeout(Promise.all([window.claude.use('db'),window.claude.use('user')]),15000);
+      const uid=user?await user.id():null;if(db&&uid){ACC.mode='cloud';ACC.db=db;ACC.uid=uid;}}catch(e){}}
+  ACC.ready=true;}
+let acDone=null;
+async function acctGate(){
+  $('acct').classList.remove('hidden');acView('acWait');
+  await acConnect();
+  if(ACC.mode==='cloud'){
+    let snap=null;try{snap=await withTimeout(ACC.db.doc('data/users/'+ACC.uid+'/account').get(),10000);}catch(e){}
+    const a=snap&&snap.exists?snap.data():null;ACC.cloudAcct=a;
+    if(a){const keep=LS.get('tgwh_keep',null);if(keep&&keep.uid===ACC.uid&&keep.h===a.hash){acLoggedIn(a.name,a);return;}
+      $('acNameRow').classList.add('hidden');$('acLogSub').textContent='Welcome back, '+a.name+'.';acView('acLog');}
+    else acView('acNew');
+  }else{
+    const keep=LS.get('tgwh_keep',null),accts=LS.get('tgwh_accts',{});
+    if(keep&&accts[keep.k]&&accts[keep.k].hash===keep.h){acLoggedIn(accts[keep.k].name,accts[keep.k]);return;}
+    $('acNameRow').classList.remove('hidden');$('acLogSub').textContent='Welcome back, soldier.';acView(Object.keys(accts).length?'acLog':'acNew');}
+}
+async function acCreate(){
+  const name=cleanName($('acName').value),pw=$('acPw').value,pw2=$('acPw2').value,er=$('acErr1');
+  if(name.length<2){er.textContent='Type your name (at least 2 letters).';return;}
+  if(pw.length<4){er.textContent='The password needs at least 4 characters.';return;}
+  if(pw!==pw2){er.textContent="The two passwords don't match.";return;}
+  const b=$('acMake');b.disabled=true;er.textContent='';
+  try{const salt=newSalt(),hash=await pwHash(pw,salt);
+    if(ACC.mode==='cloud'){
+      if(ACC.cloudAcct&&!confirm2())return;
+      const a={name,salt,hash,kills:0,wins:0,games:0,created:Date.now()};
+      await ACC.db.doc('data/users/'+ACC.uid+'/account').set(a);ACC.cloudAcct=a;
+      try{await ACC.db.doc('board/'+ACC.uid).set({name,kills:0,wins:0,games:0,t:Date.now()});}catch(e){ACC.boardRO=true;}
+      if($('acKeep').checked)LS.set('tgwh_keep',{uid:ACC.uid,h:hash});acLoggedIn(name,a);
+    }else{
+      const accts=LS.get('tgwh_accts',{}),k=name.toLowerCase();
+      if(accts[k]){er.textContent='That name already has an account on this device. Log in instead.';return;}
+      accts[k]={name,salt,hash,kills:0,wins:0,games:0,created:Date.now()};LS.set('tgwh_accts',accts);LS.set('tgwh_keep',{k,h:hash});acLoggedIn(name,accts[k]);}
+  }catch(e){er.textContent=e&&e.code==='invalid_argument'?"This link only lets you watch, so the game can't save an account. Ask the owner for Contributor access.":"Couldn't save your account. Check your connection and try again.";}
+  finally{b.disabled=false;}}
+function confirm2(){if(ACC._ow)return true;ACC._ow=1;$('acErr1').textContent='This replaces your old account ('+ACC.cloudAcct.name+') and resets its scores. Press CREATE ACCOUNT again to confirm.';return false;}
+async function acLogin(){
+  const pw=$('acLPw').value,er=$('acErr2'),b=$('acLogin');b.disabled=true;er.textContent='';
+  try{if(ACC.mode==='cloud'){const a=ACC.cloudAcct;if(!a){acView('acNew');return;}
+      if(await pwHash(pw,a.salt)!==a.hash){er.textContent='Wrong password. Try again.';return;}
+      if($('acKeep').checked)LS.set('tgwh_keep',{uid:ACC.uid,h:a.hash});else LS.set('tgwh_keep',null);acLoggedIn(a.name,a);}
+    else{const name=cleanName($('acLName').value),k=name.toLowerCase(),accts=LS.get('tgwh_accts',{}),a=accts[k];
+      if(!a){er.textContent='No account with that name on this device. Create one first.';return;}
+      if(await pwHash(pw,a.salt)!==a.hash){er.textContent='Wrong password. Try again.';return;}
+      LS.set('tgwh_keep',$('acKeep').checked?{k,h:a.hash}:null);acLoggedIn(a.name,a);}}
+  finally{b.disabled=false;}}
+function acLoggedIn(name,a){ACC.me={name,kills:a.kills|0,wins:a.wins|0,games:a.games|0};$('acLPw').value=$('acPw').value=$('acPw2').value='';
+  $('acct').classList.add('hidden');acUserLine();}
+function acUserLine(){const u=$('hUser');if(!u)return;u.textContent='';if(!ACC.me)return;
+  u.append('Player: '+ACC.me.name);const b=document.createElement('button');b.textContent='Log out';b.onclick=acLogout;u.append(b);}
+function acLogout(){LS.set('tgwh_keep',null);ACC.me=null;acUserLine();$('acct').classList.remove('hidden');
+  if(ACC.mode==='cloud'&&ACC.cloudAcct){$('acNameRow').classList.add('hidden');$('acLogSub').textContent='Welcome back, '+ACC.cloudAcct.name+'.';acView('acLog');}
+  else{$('acNameRow').classList.remove('hidden');acView('acLog');}}
+// stats: every finished mission adds the kills made since the last report, plus a win
+let acSaving=Promise.resolve();
+function acRecord(win){if(!ACC.me)return;const dk=Math.max(0,stats.kills-(stats._accK||0));stats._accK=stats.kills;
+  let dw=0;if(win&&!stats._accW){stats._accW=1;dw=1;}const dg=stats._accG?0:1;stats._accG=1;if(!dk&&!dw&&!dg)return;
+  const m=ACC.me;m.kills+=dk;m.wins+=dw;m.games+=dg;const row={name:m.name,kills:m.kills,wins:m.wins,games:m.games,t:Date.now()};
+  if(ACC.mode==='cloud'){acSaving=acSaving.then(async()=>{try{await ACC.db.doc('data/users/'+ACC.uid+'/account').update({kills:m.kills,wins:m.wins,games:m.games});}catch(e){}
+      if(!ACC.boardRO)try{await ACC.db.doc('board/'+ACC.uid).set(row);}catch(e){if(e&&e.code==='invalid_argument')ACC.boardRO=true;}});}
+  else{const accts=LS.get('tgwh_accts',{}),k=m.name.toLowerCase();if(accts[k]){Object.assign(accts[k],{kills:m.kills,wins:m.wins,games:m.games});LS.set('tgwh_accts',accts);}}}
+function lbRender(){const L=$('lbList'),key=ACC.sort,other=key==='kills'?'wins':'kills';
+  const rows=[...ACC.rows].sort((a,b)=>(b[key]|0)-(a[key]|0)||(b[other]|0)-(a[other]|0)).slice(0,100);
+  let h='<div class="r hd"><span>#</span><span>NAME</span><span class="k">KILLS</span><span class="w">WINS</span></div>';
+  rows.forEach((r,i)=>{const me=ACC.mode==='cloud'?r.id===ACC.uid:ACC.me&&r.name===ACC.me.name;
+    h+=`<div class="r${me?' me':''}"><span class="p">${i+1}</span><span class="n">${esc(r.name||'Soldier')}</span><span class="k">${(r.kills|0).toLocaleString()}</span><span class="w">${(r.wins|0).toLocaleString()}</span></div>`;});
+  L.innerHTML=h;if(!rows.length)$('lbMsg').textContent='No soldiers on the board yet. Finish a mission to get on it.';}
+function lbOpen(){$('lbd').classList.remove('hidden');$('lbMsg').textContent='';
+  if(ACC.mode==='cloud'){$('lbMsg').textContent='Loading…';if(ACC.unsub)return lbRender();
+    const tm=setTimeout(()=>{$('lbMsg').textContent="Can't reach the leaderboard yet. It will appear when the connection comes back.";},10000);
+    ACC.unsub=ACC.db.collection('board').orderBy('kills','desc').limit(200).onSnapshot(sn=>{clearTimeout(tm);
+      ACC.rows=sn.docs.map(d=>Object.assign({id:d.id},d.data()));if(!sn.metadata.fromCache)$('lbMsg').textContent=ACC.boardRO?"Your scores can't be saved on this link (view-only access).":'';lbRender();},
+      e=>{clearTimeout(tm);$('lbMsg').textContent="The leaderboard can't be loaded right now.";});}
+  else{const accts=LS.get('tgwh_accts',{});ACC.rows=Object.values(accts);lbRender();$('lbMsg').textContent+=' This copy of the game is offline, so the board only shows accounts on this device.';}}
+{
+  $('acMake').onclick=acCreate;$('acLogin').onclick=acLogin;
+  $('acToLogin').onclick=()=>{if(ACC.mode==='cloud'&&!ACC.cloudAcct){$('acErr1').textContent="You don't have an account yet. Create one first.";return;}if(ACC.mode==='cloud'){$('acNameRow').classList.add('hidden');}else $('acNameRow').classList.remove('hidden');acView('acLog');};
+  $('acToNew').onclick=()=>acView('acNew');
+  for(const id of['acName','acPw','acPw2'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')acCreate();});
+  for(const id of['acLName','acLPw'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')acLogin();});
+  $('acct').addEventListener('keydown',e=>e.stopPropagation());
+  $('bBoard').onclick=lbOpen;$('lbClose').onclick=()=>$('lbd').classList.add('hidden');
+  $('lbK').onclick=()=>{ACC.sort='kills';$('lbK').classList.add('on');$('lbW').classList.remove('on');lbRender();};
+  $('lbW').onclick=()=>{ACC.sort='wins';$('lbW').classList.add('on');$('lbK').classList.remove('on');lbRender();};
+}
+if(!window.__noGate)acctGate();
 requestAnimationFrame(loop);
 </script>
 </body>
