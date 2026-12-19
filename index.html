@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>The Ground We Hold</title>
 <meta name="claude:search" content="A first-person WWII shooter played in the browser on PC or phone, following a US soldier from Omaha Beach through Operation Cobra, Argentan and Chambois. Blocky, Roblox-style soldiers with M1 helmets fight alongside realistic period weapons like the Garand, Thompson, BAR and MG42. Similar to Call of Duty WWII or Enlisted in a voxel look.">
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Special+Elite&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@400;700&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{font-family:'Special Elite','Courier New',monospace;color:#eee}
@@ -25,25 +25,25 @@ canvas{display:block}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(120,0,0,.85) 100%);opacity:0}
 #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0}
 #obj{position:absolute;left:16px;top:14px;max-width:48vw}
-#obj .lbl{font-family:'Black Ops One',sans-serif;font-size:12px;letter-spacing:2px;color:#d8c27a}
+#obj .lbl{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;color:#d8c27a}
 #obj .txt{font-size:16px;margin-top:2px}
 #counts{position:absolute;right:16px;top:14px;text-align:right;font-size:14px;line-height:1.5}
 #counts b{font-weight:normal;color:#d8c27a}
 #radio{position:absolute;left:50%;top:13%;transform:translateX(-50%);font-size:19px;text-align:center;color:#f2e6c0;opacity:0;transition:opacity .3s;white-space:nowrap}
-#big{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-family:'Black Ops One',sans-serif;font-size:46px;color:#ffd27a;opacity:0}
+#big{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:46px;color:#ffd27a;opacity:0}
 #prompt{position:absolute;left:50%;top:64%;transform:translateX(-50%);font-size:16px;color:#cfe;opacity:0;transition:opacity .3s}
-#act{position:absolute;left:50%;top:57%;transform:translateX(-50%);font-family:'Black Ops One',sans-serif;font-size:18px;letter-spacing:1px;color:#fff;background:rgba(40,36,24,.6);border:1px solid #c9b77a;padding:6px 14px;display:none}
+#act{position:absolute;left:50%;top:57%;transform:translateX(-50%);font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:18px;letter-spacing:1px;color:#fff;background:rgba(40,36,24,.6);border:1px solid #c9b77a;padding:6px 14px;display:none}
 #act kbd{display:inline-block;background:#c9b77a;color:#222;padding:0 7px;margin-right:8px;border-radius:3px;font-family:inherit}
 #hpwrap{position:absolute;left:16px;bottom:18px;width:200px}
 #squad{position:absolute;left:16px;bottom:58px;font-size:13px;line-height:1.5}
-#squad .lbl{font-family:'Black Ops One',sans-serif;font-size:11px;letter-spacing:2px;color:#d8c27a}
+#squad .lbl{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;color:#d8c27a}
 #squad .m{display:flex;align-items:center;gap:8px}#squad .bar{width:60px;height:4px;background:rgba(0,0,0,.5)}#squad .bar i{display:block;height:100%;background:#cfd8b0}#squad .dn{color:#c55;text-decoration:line-through}
 @media (max-width:760px){#squad{bottom:auto;top:110px;font-size:11px}}
 #hpbar{height:8px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.4)}
 #hpfill{height:100%;width:100%;background:#cfd8b0}
 #hpwrap .lbl{font-size:12px;letter-spacing:1px;margin-bottom:4px}
 #ammo{position:absolute;right:18px;bottom:16px;text-align:right}
-#ammo .n{font-family:'Black Ops One',sans-serif;font-size:34px}
+#ammo .n{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:34px}
 #ammo .n small{font-size:18px;opacity:.75}
 #ammo .w{font-size:13px;opacity:.9}
 #ammo .w2{font-size:12px;opacity:.55}
@@ -51,17 +51,17 @@ canvas{display:block}
 #reloadTxt{position:absolute;left:50%;top:54%;transform:translateX(-50%);font-size:14px;color:#ffd;opacity:0}
 .mk{position:absolute;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid #ff5040;margin-left:-7px;margin-top:-22px;display:none;filter:drop-shadow(0 0 2px #000)}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,rgba(20,24,22,.55),rgba(0,0,0,.92));z-index:10;padding:20px;box-sizing:border-box;overflow:auto}
-.screen h1{font-family:'Black Ops One',sans-serif;font-size:clamp(34px,8vw,84px);margin:0;letter-spacing:3px;color:#e9dcae;text-shadow:0 4px 0 #3a2f18,0 0 30px rgba(0,0,0,.8);line-height:1.05}
-.screen h2{font-family:'Black Ops One',sans-serif;font-size:clamp(14px,2.6vw,22px);margin:10px 0 16px;letter-spacing:6px;color:#b9b08d;font-weight:normal}
+.screen h1{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(34px,8vw,84px);margin:0;letter-spacing:3px;color:#e9dcae;text-shadow:0 4px 0 #3a2f18,0 0 30px rgba(0,0,0,.8);line-height:1.05}
+.screen h2{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(14px,2.6vw,22px);margin:10px 0 16px;letter-spacing:6px;color:#b9b08d;font-weight:normal}
 .screen p{max-width:580px;line-height:1.5;color:#ccc;font-size:15px;margin:6px 0}
-.btn{pointer-events:auto;font-family:'Black Ops One',sans-serif;font-size:22px;letter-spacing:3px;padding:14px 46px;margin-top:20px;background:#6b6243;color:#f5ecd0;border:2px solid #c9b77a;cursor:pointer;box-shadow:0 4px 0 #2f2a1b}
+.btn{pointer-events:auto;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:22px;letter-spacing:3px;padding:14px 46px;margin-top:20px;background:#6b6243;color:#f5ecd0;border:2px solid #c9b77a;cursor:pointer;box-shadow:0 4px 0 #2f2a1b}
 .btn:hover{background:#7d7350}
-#styleSel{display:none!important;margin-top:14px;font-size:13px;color:#bbb;letter-spacing:1px}#styleSel button{pointer-events:auto;font-family:'Black Ops One',sans-serif;font-size:13px;letter-spacing:1px;margin-left:8px;padding:6px 14px;background:#3d3a2c;color:#ddd;border:1px solid #8a7d55;cursor:pointer}#styleSel button.on{background:#c9b77a;color:#222}
+#styleSel{display:none!important;margin-top:14px;font-size:13px;color:#bbb;letter-spacing:1px}#styleSel button{pointer-events:auto;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;margin-left:8px;padding:6px 14px;background:#3d3a2c;color:#ddd;border:1px solid #8a7d55;cursor:pointer}#styleSel button.on{background:#c9b77a;color:#222}
 .ctrls{display:grid;grid-template-columns:auto auto;gap:3px 18px;font-size:13px;color:#bbb;margin-top:14px;text-align:left}
 .ctrls b{color:#e9dcae;font-weight:normal}
 .stats{font-size:17px;line-height:1.8;margin-top:8px}
 #touch{position:fixed;inset:0;pointer-events:none;z-index:5}
-.tbtn{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(30,30,25,.38);border:2px solid rgba(230,220,180,.5);color:#f0e8cc;font-family:'Black Ops One',sans-serif;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:1px;text-align:center}
+.tbtn{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(30,30,25,.38);border:2px solid rgba(230,220,180,.5);color:#f0e8cc;font-family:'Stardos Stencil',sans-serif;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:1px;text-align:center}
 .tbtn.on{background:rgba(201,183,122,.55)}
 #bFire{width:92px;height:92px;right:26px;bottom:34px;font-size:16px}
 #bAim{width:64px;height:64px;right:132px;bottom:30px}
@@ -80,7 +80,7 @@ canvas{display:block}
 #scope:before{content:'';position:absolute;left:50%;top:15%;bottom:15%;width:2px;margin-left:-1px;background:linear-gradient(#000 0,#000 40%,transparent 40%,transparent 60%,#000 60%)}
 #scope:after{content:'';position:absolute;top:50%;left:15%;right:15%;height:2px;margin-top:-1px;background:#000}
 #qte{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;z-index:8;pointer-events:none;text-shadow:0 2px 4px #000}
-#qte .q1{font-family:'Black Ops One',sans-serif;font-size:clamp(26px,5vw,48px);color:#fff;animation:qp .5s infinite alternate}
+#qte .q1{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(26px,5vw,48px);color:#fff;animation:qp .5s infinite alternate}
 @keyframes qp{from{transform:scale(1)}to{transform:scale(1.06);color:#ffd0c0}}
 #qte .q2{font-size:18px;margin:6px 0 12px}#qte kbd{background:#eee;color:#111;padding:0 8px;border-radius:4px;font-family:inherit}
 #qte .qbar{width:min(420px,70vw);height:22px;border:2px solid #fff;background:rgba(0,0,0,.55);margin:0 auto}#qte .qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a0d08,#e01e12)}
@@ -106,10 +106,10 @@ canvas{display:block}
 #missionBtn{position:absolute;bottom:3.5vh;right:4vw;font-size:15px;padding:8px 22px;margin:0;letter-spacing:2px}
 #briefHint{position:absolute;bottom:3vh;left:3vw;max-width:56vw;font-size:12px;line-height:1.5;color:#d3dbd8;background:rgba(8,16,20,.72);border:1px solid rgba(201,183,122,.35);padding:8px 12px;text-shadow:0 1px 3px #000}
 #subs{position:fixed;left:0;right:0;bottom:12vh;text-align:center;font-size:clamp(15px,2.4vw,24px);color:#fff;text-shadow:0 2px 4px #000,0 0 8px #000;opacity:0;transition:opacity .25s;z-index:6;pointer-events:none;padding:0 6vw}
-#subs b{color:#ffd27a;margin-right:8px;font-family:'Black Ops One',sans-serif;font-weight:normal;letter-spacing:1px}
-#cap{position:fixed;left:5vw;top:13vh;font-family:'Black Ops One',sans-serif;font-size:clamp(13px,2vw,22px);letter-spacing:3px;color:#eadfb8;text-shadow:0 2px 4px #000;opacity:0;transition:opacity 1s;z-index:6;pointer-events:none;line-height:1.6}
+#subs b{color:#ffd27a;margin-right:8px;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-weight:normal;letter-spacing:1px}
+#cap{position:fixed;left:5vw;top:13vh;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(13px,2vw,22px);letter-spacing:3px;color:#eadfb8;text-shadow:0 2px 4px #000;opacity:0;transition:opacity 1s;z-index:6;pointer-events:none;line-height:1.6}
 #bars i{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:5;pointer-events:none}#bars i:first-child{top:0}#bars i:last-child{bottom:0}
-#skipBtn{position:fixed;right:3vw;top:10.5vh;z-index:30;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto;font-family:'Black Ops One',sans-serif;font-size:13px;letter-spacing:2px;padding:7px 16px;background:rgba(0,0,0,.55);color:#eadfb8;border:1px solid #c9b77a;cursor:pointer}
+#skipBtn{position:fixed;right:3vw;top:10.5vh;z-index:30;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;padding:7px 16px;background:rgba(0,0,0,.55);color:#eadfb8;border:1px solid #c9b77a;cursor:pointer}
 #camp{position:fixed;inset:0;z-index:12;background:#1f2628;overflow:hidden;animation:fadeIn 1.2s both;font-family:'Special Elite',monospace;color:#e9e2cc}
 #campMap{position:absolute;top:13vh;bottom:23vh;left:1vw;right:min(330px,33vw)}#campMap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #camp .clouds{position:absolute;inset:-10%;pointer-events:none;background:radial-gradient(ellipse 30% 18% at 20% 30%,rgba(255,255,255,.13),transparent 70%),radial-gradient(ellipse 28% 16% at 75% 20%,rgba(255,255,255,.1),transparent 70%),radial-gradient(ellipse 35% 20% at 60% 75%,rgba(255,255,255,.08),transparent 70%),radial-gradient(ellipse 25% 15% at 10% 80%,rgba(255,255,255,.09),transparent 70%);animation:cloudDrift 60s linear infinite alternate}
@@ -120,9 +120,9 @@ canvas{display:block}
 #camp .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.75))}
 #campTop{position:absolute;top:2.2vh;left:2.5vw;right:2.5vw;display:flex;gap:2.4vw;font-size:13px;letter-spacing:2px;color:#9c9786;align-items:center}
 #campTop b{color:#f2ecd6;border:1px solid #bdb59a;padding:3px 10px}
-#campTitle{position:absolute;top:6.5vh;left:2.5vw;font-family:'Black Ops One',sans-serif;font-size:clamp(18px,2.6vw,30px);letter-spacing:4px;color:#f1e9cf;text-shadow:0 2px 8px #000}
+#campTitle{position:absolute;top:6.5vh;left:2.5vw;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(18px,2.6vw,30px);letter-spacing:4px;color:#f1e9cf;text-shadow:0 2px 8px #000}
 #campInfo{position:absolute;right:2vw;top:13vh;width:min(300px,30vw);max-height:62vh;overflow:auto;background:rgba(10,12,12,.72);border:1px solid rgba(220,210,180,.25);padding:14px 16px;font-size:13px;line-height:1.5;color:#d9d2bb;backdrop-filter:blur(2px)}
-#campInfo h3{margin:0 0 2px;font-family:'Black Ops One',sans-serif;font-weight:normal;font-size:20px;letter-spacing:2px;color:#fff}
+#campInfo h3{margin:0 0 2px;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-weight:normal;font-size:20px;letter-spacing:2px;color:#fff}
 #campInfo .dt{color:#ffd27a;letter-spacing:2px;font-size:12px;margin-bottom:8px}
 #campInfo .btn{margin:12px 0 0;font-size:15px;padding:8px 20px}
 #campStrip{position:absolute;left:0;right:0;bottom:3vh;display:flex;justify-content:center;gap:1.2vw;padding:0 2vw}
@@ -132,7 +132,7 @@ canvas{display:block}
 .mcard .th svg{position:absolute;inset:0;width:100%;height:100%}
 .mcard.on .th{border-color:#f1e9cf;filter:none;box-shadow:0 0 18px rgba(255,230,170,.35)}
 .mcard.open:hover{transform:translateY(-4px)}
-.mcard .nm{font-family:'Black Ops One',sans-serif;font-size:clamp(10px,1.1vw,14px);letter-spacing:1px;margin-top:6px;color:#f1e9cf}
+.mcard .nm{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(10px,1.1vw,14px);letter-spacing:1px;margin-top:6px;color:#f1e9cf}
 .mcard .d{font-size:11px;color:#8d887a}
 .mcard .done{position:absolute;right:4px;top:3px;color:#9fe08a;font-size:16px;text-shadow:0 0 4px #000}
 .mcard.lock{cursor:not-allowed}.mcard.lock .nm{color:#77736a}
@@ -144,30 +144,30 @@ canvas{display:block}
 #camp .arr{stroke-dasharray:10 8;animation:arrMove 1.2s linear infinite}@keyframes arrMove{to{stroke-dashoffset:-36}}
 #camp .pulse{animation:pls 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pls{from{transform:scale(.4);opacity:1}to{transform:scale(2.4);opacity:0}}
 #campBtn2{position:absolute;left:4vw;bottom:3.5vh;font-size:14px;padding:8px 18px;margin:0;letter-spacing:2px}
-#home{position:fixed;inset:0;z-index:14;color:#fff;font-family:'Russo One',sans-serif;overflow:hidden;user-select:none}
+#home{position:fixed;inset:0;z-index:14;color:#fff;font-family:'Stardos Stencil',sans-serif;font-weight:700;overflow:hidden;user-select:none}
 #hMain{position:absolute;inset:0;transition:filter .2s}#hMain.dim{filter:brightness(.45) blur(1px)}
 #home .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,8,.62) 0%,rgba(6,8,8,.3) 30%,transparent 55%),linear-gradient(180deg,rgba(6,8,8,.35) 0%,transparent 25%,transparent 75%,rgba(6,8,8,.55) 100%)}
 #hFlagBg{position:absolute;left:0;top:0;width:min(46vw,620px);height:min(34vh,300px);background-size:cover;background-position:left top;opacity:.55;-webkit-mask-image:linear-gradient(115deg,#000 20%,rgba(0,0,0,.6) 45%,transparent 75%);mask-image:linear-gradient(115deg,#000 20%,rgba(0,0,0,.6) 45%,transparent 75%);filter:saturate(.8) brightness(.85)}
 #hLogo{position:absolute;left:3vw;top:4.5vh;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.75))}
-#hLogo .t1{white-space:nowrap;font-family:'Black Ops One',sans-serif;font-size:clamp(30px,4.6vw,66px);line-height:.98;letter-spacing:1px;color:#f1ead8;-webkit-text-stroke:2px #15120c;paint-order:stroke;text-shadow:0 3px 0 #15120c}
+#hLogo .t1{white-space:nowrap;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(30px,4.6vw,66px);line-height:.98;letter-spacing:1px;color:#f1ead8;-webkit-text-stroke:2px #15120c;paint-order:stroke;text-shadow:0 3px 0 #15120c}
 #hLogo .stl{display:flex;align-items:center;gap:10px;width:70%;margin-top:6px}#hLogo .stl i{flex:1;height:2px;background:#f1ead8;box-shadow:0 1px 0 #000}#hLogo .stl svg{width:clamp(18px,2vw,28px);height:clamp(18px,2vw,28px)}
 #hTop{position:absolute;right:1.8vw;top:2.2vh;display:flex;align-items:center;gap:12px}
-#hBadge{display:flex;align-items:center;gap:8px;background:rgba(12,14,14,.66);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:6px 12px;font-family:'Russo One',sans-serif;font-size:clamp(11px,1vw,13px)}
+#hBadge{display:flex;align-items:center;gap:8px;background:rgba(12,14,14,.66);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:6px 12px;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(11px,1vw,13px)}
 #bSet{background:rgba(12,14,14,.55);border:none;border-radius:50%;width:38px;height:38px;padding:6px;cursor:pointer}#bSet svg{width:100%;height:100%}#bSet:hover{transform:rotate(30deg)}
 #hBtns{position:absolute;left:3vw;top:calc(4.5vh + clamp(30px,4.6vw,66px)*2 + 7vh);width:clamp(220px,24vw,320px);display:flex;flex-direction:column;gap:1.1vh}
-.hbtn{display:flex;align-items:center;height:clamp(38px,6.4vh,50px);background:linear-gradient(90deg,rgba(14,16,14,.82),rgba(14,16,14,.5));border:1px solid rgba(255,255,255,.14);border-left:3px solid #b8954e;border-radius:2px;color:#f1ead8;font-family:'Russo One',sans-serif;font-size:clamp(12px,1.25vw,16px);letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 2px #000;cursor:pointer;padding:0;transition:background .15s,transform .15s}
+.hbtn{display:flex;align-items:center;height:clamp(38px,6.4vh,50px);background:linear-gradient(90deg,rgba(14,16,14,.82),rgba(14,16,14,.5));border:1px solid rgba(255,255,255,.14);border-left:3px solid #b8954e;border-radius:2px;color:#f1ead8;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(12px,1.25vw,16px);letter-spacing:2px;text-transform:uppercase;text-shadow:0 1px 2px #000;cursor:pointer;padding:0;transition:background .15s,transform .15s}
 .hbtn .ic{width:clamp(38px,3.6vw,50px);height:100%;display:flex;align-items:center;justify-content:center}.hbtn .ic svg{width:44%;height:50%}
 .hbtn .lb{flex:1;text-align:left}
 .hbtn:hover{background:linear-gradient(90deg,rgba(184,149,78,.55),rgba(14,16,14,.5));transform:translateX(4px)}.hbtn:active{transform:translateX(2px)}
 #hInfo{display:flex;align-items:center;gap:10px;margin-top:.8vh;background:rgba(12,14,14,.6);border:1px solid rgba(255,255,255,.12);border-radius:2px;padding:6px 10px;font-family:'Special Elite',monospace;font-size:10.5px;color:#e9e2cc}
-#hInfo>div{flex:1;min-width:0}#hRank b{font-family:'Russo One',sans-serif;font-weight:normal;color:#e0c27a;letter-spacing:1px}#hRank i{display:block;height:4px;margin:4px 0 2px;background:rgba(0,0,0,.55)}#hRank i u{display:block;height:100%;background:linear-gradient(90deg,#6e5220,#d8b66a)}#hRank span{font-size:9px;color:#c9c3ae}
-#hProg{font-size:9px;color:#c9c3ae;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hRub{font-family:'Russo One',sans-serif;font-weight:normal;color:#e0c27a;font-size:14px;white-space:nowrap}
+#hInfo>div{flex:1;min-width:0}#hRank b{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-weight:normal;color:#e0c27a;letter-spacing:1px}#hRank i{display:block;height:4px;margin:4px 0 2px;background:rgba(0,0,0,.55)}#hRank i u{display:block;height:100%;background:linear-gradient(90deg,#6e5220,#d8b66a)}#hRank span{font-size:9px;color:#c9c3ae}
+#hProg{font-size:9px;color:#c9c3ae;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hRub{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-weight:normal;color:#e0c27a;font-size:14px;white-space:nowrap}
 #hPog svg{display:block}
 @media (max-aspect-ratio:1/1){#hLogo{left:50%;transform:translateX(-50%);top:8vh}#hLogo .t1{font-size:9.5vw}#hFlagBg{width:100vw;height:30vh}#hTop{top:1.2vh}#hBtns{left:6vw;right:6vw;width:auto;top:auto;bottom:3vh;gap:1.2vh}.hbtn{height:6.4vh;font-size:15px}}
 .hmodal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(180deg,#1f2630,#151a21);border:2px solid #22407a;outline:1px solid rgba(240,210,140,.35);outline-offset:-6px;box-shadow:0 20px 60px rgba(0,0,0,.8);z-index:3;max-height:92vh;overflow:auto}
 .hmodal .mh{background:linear-gradient(180deg,#2c4a86,#16294f);padding:10px 18px;font-size:clamp(15px,1.6vw,20px);letter-spacing:2px;display:flex;justify-content:space-between;align-items:center}
 .hmodal .mh span{font-family:'Special Elite',monospace;font-size:12px;letter-spacing:1px;color:#ffd77a}
-.hclose{background:#151a21;color:#fff;border:1px solid #d9b26a;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:2px;padding:9px 26px;cursor:pointer;margin:14px auto 16px;display:block}.hclose:hover{background:#22407a}
+.hclose{background:#151a21;color:#fff;border:1px solid #d9b26a;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;padding:9px 26px;cursor:pointer;margin:14px auto 16px;display:block}.hclose:hover{background:#22407a}
 #mLook{width:min(900px,94vw)}#mLook .bd{display:flex;gap:10px;padding:0 14px}
 #hStage{position:relative;flex:1;height:min(62vh,520px);background:radial-gradient(ellipse at 50% 60%,#3a4656,#151a21 70%)}
 #homeCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
@@ -175,27 +175,27 @@ canvas{display:block}
 #hPlate span{display:block;font-family:'Special Elite',monospace;font-size:10px;letter-spacing:2px;color:#ffd77a;margin-top:2px}
 #mLook .opts{width:min(360px,42vw);padding-top:8px;font-family:'Special Elite',monospace}
 #mLook .row{margin:10px 0 0;border-bottom:1px dashed #3e4a5a;padding-bottom:9px}#mLook .lb{font-size:10px;letter-spacing:3px;color:#c9b070;margin-bottom:5px}
-#mLook .sel{display:flex;align-items:center;gap:8px}#mLook .sel b{flex:1;text-align:center;font-family:'Russo One',sans-serif;font-weight:normal;font-size:clamp(12px,1.2vw,15px)}
+#mLook .sel{display:flex;align-items:center;gap:8px}#mLook .sel b{flex:1;text-align:center;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-weight:normal;font-size:clamp(12px,1.2vw,15px)}
 #mLook .sel b small{display:block;font-family:'Special Elite',monospace;font-size:9px;letter-spacing:1px;color:#c9b070;margin-top:2px}
 #mLook .ar{width:34px;height:30px;border:1px solid #d9b26a;background:#16294f;color:#fff;font-size:15px;cursor:pointer;padding:0}#mLook .ar:hover{background:#2c4a86}
-#hName{width:100%;box-sizing:border-box;border:1px solid #d9b26a;background:#0d1117;color:#fff;font-family:'Russo One',sans-serif;font-size:16px;padding:6px 10px}
+#hName{width:100%;box-sizing:border-box;border:1px solid #d9b26a;background:#0d1117;color:#fff;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:16px;padding:6px 10px}
 #mLook .note{font-size:11px;color:#b9b6a6;margin-top:12px;line-height:1.5}
 
 .sc{background:#0f1319;border:1px solid #33404f;padding:10px;display:flex;flex-direction:column;font-family:'Special Elite',monospace}.sc.on{border-color:#d9b26a;box-shadow:0 0 0 1px #d9b26a inset}
 .sc img{width:100%;height:auto;aspect-ratio:320/150;background:radial-gradient(ellipse,#2c3644,#10141a 75%)}
-.sc .sn{font-family:'Russo One',sans-serif;font-size:15px;margin-top:6px}.sc .ss{font-size:10px;color:#ffd77a;letter-spacing:1px;margin-top:2px}.sc .sd{font-size:11px;color:#c8c4b4;margin:6px 0 8px;flex:1;line-height:1.4}
-.sb{font-family:'Russo One',sans-serif;font-size:13px;letter-spacing:1px;padding:8px;border:1px solid #d9b26a;background:#232b36;color:#fff;cursor:pointer}.sb.buy{background:linear-gradient(180deg,#3d5f9c,#16294f)}.sb:disabled{opacity:.45;cursor:default}.sb.eq{background:#2f4a2a;opacity:1;border-color:#8fcf7a}
+.sc .sn{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:15px;margin-top:6px}.sc .ss{font-size:10px;color:#ffd77a;letter-spacing:1px;margin-top:2px}.sc .sd{font-size:11px;color:#c8c4b4;margin:6px 0 8px;flex:1;line-height:1.4}
+.sb{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;padding:8px;border:1px solid #d9b26a;background:#232b36;color:#fff;cursor:pointer}.sb.buy{background:linear-gradient(180deg,#3d5f9c,#16294f)}.sb:disabled{opacity:.45;cursor:default}.sb.eq{background:#2f4a2a;opacity:1;border-color:#8fcf7a}
 #mShop .info{font-family:'Special Elite',monospace;font-size:11px;color:#c8c4b4;text-align:center;padding:0 16px;line-height:1.5}
-#mShop .tabs{display:flex;gap:6px;padding:12px 14px 0}#mShop .tabs button{flex:1;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:2px;padding:9px;background:#0f1319;color:#b9b6a6;border:1px solid #33404f;cursor:pointer}#mShop .tabs button.on{background:#22407a;color:#fff;border-color:#d9b26a}
+#mShop .tabs{display:flex;gap:6px;padding:12px 14px 0}#mShop .tabs button{flex:1;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;padding:9px;background:#0f1319;color:#b9b6a6;border:1px solid #33404f;cursor:pointer}#mShop .tabs button.on{background:#22407a;color:#fff;border-color:#d9b26a}
 #mSet,#mExit{width:min(420px,92vw)}#mSet .bd,#mExit .bd{padding:16px 20px 0;font-family:'Special Elite',monospace;font-size:13px}
 #mSet label{display:block;margin-bottom:14px;letter-spacing:1px}#mSet input[type=range]{width:100%;accent-color:#3d5f9c}
-#sReset{width:100%;background:#3a0906;color:#fff;border:1px solid #b8202a;font-family:'Russo One',sans-serif;padding:8px;cursor:pointer;letter-spacing:1px}
-#exitMsg{text-align:center;font-size:15px;line-height:1.5}#exitYes{display:block;margin:14px auto 0;background:linear-gradient(180deg,#3d5f9c,#16294f);color:#fff;border:1px solid #d9b26a;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:2px;padding:9px 30px;cursor:pointer}
+#sReset{width:100%;background:#3a0906;color:#fff;border:1px solid #b8202a;font-family:'Stardos Stencil',sans-serif;font-weight:700;padding:8px;cursor:pointer;letter-spacing:1px}
+#exitMsg{text-align:center;font-size:15px;line-height:1.5}#exitYes{display:block;margin:14px auto 0;background:linear-gradient(180deg,#3d5f9c,#16294f);color:#fff;border:1px solid #d9b26a;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:14px;letter-spacing:2px;padding:9px 30px;cursor:pointer}
 #hPog svg{display:block}
-#end .promo{color:#ffd77a;font-family:'Russo One',sans-serif;letter-spacing:2px}
+#end .promo{color:#ffd77a;font-family:'Stardos Stencil',sans-serif;font-weight:700;letter-spacing:2px}
 #end .pay{margin-top:10px;color:#ffd77a;font-size:1.05em}#end .pay span{color:#cfcab6;font-size:.85em}
 #endPortrait{display:block;margin:0 auto 4px;height:min(17vh,130px)}#endPortrait[src=""]{display:none}
-#campHome{position:absolute;right:2vw;top:2.4vh;z-index:3;font-family:'Black Ops One',sans-serif;font-size:13px;letter-spacing:2px;background:rgba(20,20,18,.7);color:#e9e2cc;border:1px solid #e9e2cc;padding:7px 14px;cursor:pointer}
+#campHome{position:absolute;right:2vw;top:2.4vh;z-index:3;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;background:rgba(20,20,18,.7);color:#e9e2cc;border:1px solid #e9e2cc;padding:7px 14px;cursor:pointer}
 @media (max-aspect-ratio:1/1){#mLook .bd{flex-direction:column}#hStage{height:34vh}#mLook .opts{width:auto}#sGrid{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px}.sc .sd{display:none}}
 
 #mShop{position:absolute;inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border:none;outline:none;box-shadow:none;overflow:hidden;z-index:5;
@@ -204,37 +204,37 @@ canvas{display:block}
 #shFlag{position:absolute;left:1.5%;top:12%;width:24%;max-width:300px;transform:perspective(500px) rotateY(18deg) skewY(-3deg);opacity:.95;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));pointer-events:none}
 #shPole{position:absolute;left:1.5%;top:10%;width:5px;height:62%;background:linear-gradient(90deg,#6a6a66,#c8c6bc,#6a6a66);pointer-events:none}
 #shSoldier{position:absolute;left:0;bottom:0;height:88%;width:27%;cursor:grab;touch-action:none;filter:drop-shadow(6px 6px 10px rgba(0,0,0,.45))}#shSoldier canvas{width:100%!important;height:100%!important;display:block}
-#shTurn{position:absolute;left:3%;bottom:9%;width:21%;display:flex;justify-content:space-between;align-items:center;z-index:2;font-family:'Russo One',sans-serif;font-size:10px;letter-spacing:2px;color:#fff;text-shadow:0 1px 3px #000}#shTurn button{width:34px;height:34px;border-radius:50%;border:1px solid #d8d4c6;background:rgba(20,20,16,.6);color:#fff;font-size:18px;cursor:pointer}
+#shTurn{position:absolute;left:3%;bottom:9%;width:21%;display:flex;justify-content:space-between;align-items:center;z-index:2;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:10px;letter-spacing:2px;color:#fff;text-shadow:0 1px 3px #000}#shTurn button{width:34px;height:34px;border-radius:50%;border:1px solid #d8d4c6;background:rgba(20,20,16,.6);color:#fff;font-size:18px;cursor:pointer}
 #shWrap{position:absolute;left:26%;right:1.6%;top:2.5%;bottom:2.5%;display:grid;grid-template-columns:1fr 34%;grid-template-rows:auto auto 1fr;gap:1.6vh 1.2vw}
 #shHead{grid-column:1/3;display:flex;justify-content:space-between;align-items:center}
-#shTitle{font-family:'Black Ops One','Russo One',sans-serif;font-size:clamp(26px,5.2vw,60px);letter-spacing:4px;color:#f2eee2;text-shadow:0 2px 0 #222,0 0 6px rgba(0,0,0,.5);padding:.12em .7em;background:linear-gradient(180deg,#4a4842,#2a2925);border:2px solid #77736a;box-shadow:inset 0 0 0 4px #33312c,0 6px 16px rgba(0,0,0,.5);position:relative;margin-left:-23vw}
+#shTitle{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(26px,5.2vw,60px);letter-spacing:4px;color:#f2eee2;text-shadow:0 2px 0 #222,0 0 6px rgba(0,0,0,.5);padding:.12em .7em;background:linear-gradient(180deg,#4a4842,#2a2925);border:2px solid #77736a;box-shadow:inset 0 0 0 4px #33312c,0 6px 16px rgba(0,0,0,.5);position:relative;margin-left:-23vw}
 #shTitle i{font-style:normal;font-size:.5em;vertical-align:middle;margin:0 .35em;color:#d8d4c6}
 #shTitle:before,#shTitle:after{content:'';position:absolute;top:7px;width:7px;height:7px;border-radius:50%;background:#8a867a;box-shadow:0 calc(clamp(26px,5.2vw,60px)*1.05) 0 #8a867a}#shTitle:before{left:7px}#shTitle:after{right:7px}
 #shCoins{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#2c2b26,#1b1a17);border:2px solid #6a6658;padding:6px 8px 6px 10px;font-size:clamp(16px,2vw,26px);box-shadow:0 4px 12px rgba(0,0,0,.5)}
 .coin{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e6b938 45%,#a77a14);color:#7a5200;font-size:.8em;box-shadow:inset 0 0 0 2px #c8961e,0 1px 2px rgba(0,0,0,.5);font-style:normal;line-height:1}
 #shPlus{width:1.4em;height:1.4em;font:inherit;font-size:.95em;line-height:1;background:linear-gradient(180deg,#5a5850,#35342e);color:#fff;border:1px solid #8a867a;cursor:pointer}
 #shTabs{grid-column:1/3;display:flex;gap:.8vw;flex-wrap:wrap}
-#shTabs button{display:flex;align-items:center;gap:8px;font-family:'Russo One',sans-serif;font-size:clamp(11px,1.15vw,15px);letter-spacing:1px;color:#d8d4c6;background:linear-gradient(180deg,#34332d,#1f1e1a);border:2px solid #4e4b42;padding:8px 14px;cursor:pointer}
+#shTabs button{display:flex;align-items:center;gap:8px;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(11px,1.15vw,15px);letter-spacing:1px;color:#d8d4c6;background:linear-gradient(180deg,#34332d,#1f1e1a);border:2px solid #4e4b42;padding:8px 14px;cursor:pointer}
 #shTabs button svg{width:24px;height:18px}#shTabs button.on{color:#fff;border-color:#e8c45a;box-shadow:0 0 0 1px #e8c45a,0 0 12px rgba(232,196,90,.5);background:linear-gradient(180deg,#3e3b31,#24221c)}
 #sGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2vh .9vw;overflow:auto;align-content:start;padding:2px 4px 4px 2px}
 .sc{position:relative;background:linear-gradient(180deg,rgba(46,44,37,.96),rgba(28,27,23,.96));border:2px solid #57533f;padding:8px 10px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:4px;cursor:pointer;min-height:118px}
 .sc:hover{border-color:#8a8264}.sc.sel{border-color:#e8c45a;box-shadow:0 0 0 1px #e8c45a,0 0 14px rgba(232,196,90,.35)}
-.sc .sn{grid-column:1/3;font-family:'Russo One',sans-serif;font-size:clamp(12px,1.2vw,16px);color:#fff}
+.sc .sn{grid-column:1/3;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(12px,1.2vw,16px);color:#fff}
 .sc img{grid-column:1/3;width:100%;height:clamp(46px,9vh,88px);object-fit:contain}
-.sc .sp{display:flex;align-items:center;gap:6px;font-family:'Russo One',sans-serif;font-size:13px;color:#f2eee2}.sc .sp.own{color:#9fd08a;font-size:11px;letter-spacing:1px}
-.sc .tag{position:absolute;top:6px;right:8px;font-size:10px;letter-spacing:1px;color:#e8c45a;font-family:'Russo One',sans-serif}
-.sb{font-family:'Russo One',sans-serif;font-size:12px;letter-spacing:1px;padding:5px 12px;border:1px solid #8a867a;background:linear-gradient(180deg,#6a675e,#45433c);color:#fff;cursor:pointer}.sb:disabled{opacity:.5;cursor:default}
+.sc .sp{display:flex;align-items:center;gap:6px;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:13px;color:#f2eee2}.sc .sp.own{color:#9fd08a;font-size:11px;letter-spacing:1px}
+.sc .tag{position:absolute;top:6px;right:8px;font-size:10px;letter-spacing:1px;color:#e8c45a;font-family:'Stardos Stencil',sans-serif;font-weight:700}
+.sb{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;padding:5px 12px;border:1px solid #8a867a;background:linear-gradient(180deg,#6a675e,#45433c);color:#fff;cursor:pointer}.sb:disabled{opacity:.5;cursor:default}
 .sb.eq{background:linear-gradient(180deg,#3a5a30,#26401f);border-color:#7aa060}.sb.go{background:linear-gradient(180deg,#5a5850,#3a3832)}
 #shDet{grid-row:3;grid-column:2;background:linear-gradient(180deg,rgba(46,44,37,.97),rgba(26,25,21,.97));border:2px solid #6a6450;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overflow:auto;font-family:'Special Elite',monospace}
-#shDet h3{margin:0;text-align:center;font-family:'Russo One',sans-serif;font-size:clamp(16px,1.8vw,24px);color:#fff}
+#shDet h3{margin:0;text-align:center;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(16px,1.8vw,24px);color:#fff}
 #shDet img{width:100%;height:clamp(60px,15vh,150px);object-fit:contain}
 #shDet p{margin:0;font-size:12px;line-height:1.45;color:#d8d4c6}
 #dStats{background:rgba(0,0,0,.28);border:1px solid #4e4b42;padding:8px 10px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:11px;color:#c8c4b4}
 #dStats .bar{height:7px;background:#3a3830;border:1px solid #57533f}#dStats .bar i{display:block;height:100%;background:linear-gradient(90deg,#d8d4c6,#fff)}
-#dBuy{margin-top:auto;font-family:'Black Ops One','Russo One',sans-serif;font-size:clamp(20px,2.4vw,32px);letter-spacing:3px;color:#2a1c00;padding:8px;background:linear-gradient(180deg,#f6dc84,#d8a832 55%,#b88a1a);border:2px solid #fff0b0;box-shadow:0 0 0 2px #8a6a10,0 0 18px rgba(240,200,80,.55);cursor:pointer}
+#dBuy{margin-top:auto;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(20px,2.4vw,32px);letter-spacing:3px;color:#2a1c00;padding:8px;background:linear-gradient(180deg,#f6dc84,#d8a832 55%,#b88a1a);border:2px solid #fff0b0;box-shadow:0 0 0 2px #8a6a10,0 0 18px rgba(240,200,80,.55);cursor:pointer}
 #dBuy:disabled{filter:grayscale(.7) brightness(.8);cursor:default;box-shadow:0 0 0 2px #555}
 #dBuy.eq{color:#eaf6e0;background:linear-gradient(180deg,#5a8a48,#2f5226);border-color:#a8d090;box-shadow:0 0 0 2px #24401c}
-#dPrice{display:flex;justify-content:center;align-items:center;gap:8px;font-family:'Russo One',sans-serif;font-size:clamp(15px,1.7vw,22px)}
+#dPrice{display:flex;justify-content:center;align-items:center;gap:8px;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(15px,1.7vw,22px)}
 #shBack{position:absolute;left:1.2%;bottom:2.5%;top:auto;margin:0;z-index:2;font-size:13px;padding:7px 16px;background:rgba(21,26,33,.85)}
 #shToast{position:absolute;right:2%;top:12%;background:rgba(20,20,16,.92);border:1px solid #e8c45a;padding:8px 12px;font-family:'Special Elite',monospace;font-size:12px;max-width:260px;display:none;z-index:3}
 @media (max-aspect-ratio:1/1){#shSoldier,#shFlag,#shPole,#shTurn{display:none}#shWrap{left:2%;right:2%;top:8%;grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}#shDet{grid-column:1;grid-row:4;max-height:38vh}#shTitle{margin-left:0;font-size:28px}#sGrid{grid-template-columns:repeat(2,1fr)}.sc{min-height:96px}}
@@ -293,7 +293,7 @@ canvas{display:block}
     <rect width="1000" height="640" fill="url(#waves)"/>
     <path d="M60,0 L650,0 L660,55 L615,100 L645,135 L600,168 L560,178 L520,170 L470,184 L400,180 L340,192 L290,207 L232,217 L150,243 L105,266 L150,226 L190,186 L150,150 L100,120 L60,60 Z" fill="#6c7852" stroke="#cfc49a" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M0,640 L0,472 L60,442 L140,432 L215,452 L262,492 L300,472 L320,422 L345,386 L385,394 L410,432 L440,456 L520,456 L600,442 L660,402 L720,382 L790,352 L860,337 L1000,322 L1000,640 Z" fill="url(#hatch)" stroke="#cfc49a" stroke-width="2.5" stroke-linejoin="round"/>
-    <g font-family="'Black Ops One','Special Elite',sans-serif" fill="#f1e6bd" style="paint-order:stroke;stroke:#000;stroke-width:3.5px;stroke-linejoin:round">
+    <g font-family="'Stardos Stencil','Special Elite',sans-serif" font-weight="700" fill="#f1e6bd" style="paint-order:stroke;stroke:#000;stroke-width:3.5px;stroke-linejoin:round">
       <text x="330" y="100" text-anchor="middle" font-size="27" letter-spacing="7">GREAT BRITAIN</text>
       <text x="960" y="44" text-anchor="end" font-size="17" letter-spacing="3">6 JUNE 1944 · D-DAY</text>
       <text x="480" y="508" text-anchor="middle" font-size="23" letter-spacing="6">NORMANDY</text>
@@ -309,15 +309,21 @@ canvas{display:block}
     <g filter="url(#sh)"><line x1="262" y1="262" x2="262" y2="340" stroke="#d8d2c0" stroke-width="3"/><image id="imgUS" class="flagw" x="264" y="264" width="96" height="50" preserveAspectRatio="none"/><ellipse cx="262" cy="341" rx="24" ry="6" fill="rgba(0,0,0,.4)"/></g>
     <g filter="url(#sh)"><line x1="482" y1="262" x2="482" y2="340" stroke="#d8d2c0" stroke-width="3"/><image id="imgUK" class="flagw" x="484" y="264" width="96" height="48" preserveAspectRatio="none"/><ellipse cx="482" cy="341" rx="24" ry="6" fill="rgba(0,0,0,.4)"/></g>
     <g filter="url(#sh)"><line x1="702" y1="262" x2="702" y2="340" stroke="#d8d2c0" stroke-width="3"/><image id="imgCA" class="flagw" x="704" y="264" width="96" height="48" preserveAspectRatio="none"/><ellipse cx="702" cy="341" rx="24" ry="6" fill="rgba(0,0,0,.4)"/></g>
-    <g font-family="'Black Ops One',sans-serif" font-size="15" letter-spacing="2" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:#000;stroke-width:3px"><text x="300" y="368">UNITED STATES</text><text x="526" y="368">BRITISH EMPIRE</text><text x="740" y="368">CANADA</text></g>
+    <g font-family="'Stardos Stencil',sans-serif" font-weight="700" font-size="15" letter-spacing="2" fill="#fff" text-anchor="middle" style="paint-order:stroke;stroke:#000;stroke-width:3px"><text x="300" y="368">UNITED STATES</text><text x="526" y="368">BRITISH EMPIRE</text><text x="740" y="368">CANADA</text></g>
     <g filter="url(#sh)"><line x1="800" y1="498" x2="800" y2="428" stroke="#d8d2c0" stroke-width="3.2"/><image id="imgDE" class="flagw" x="802" y="430" width="78" height="52" preserveAspectRatio="none"/></g>
-    <g transform="translate(940,110)"><path d="M0,-30 L8,8 L0,2 L-8,8 Z" fill="#e9dcae"/><text y="-36" text-anchor="middle" font-family="'Black Ops One',sans-serif" font-size="14" fill="#e9dcae">N</text></g>
+    <g transform="translate(940,110)"><path d="M0,-30 L8,8 L0,2 L-8,8 Z" fill="#e9dcae"/><text y="-36" text-anchor="middle" font-family="'Stardos Stencil',sans-serif" font-weight="700" font-size="14" fill="#e9dcae">N</text></g>
   </svg>
   <div id="briefHint">Cross the open sand, blow the wire at the seawall, clear both trenches and raise the flag.<br><span id="hintD">WASD move · mouse look · click fire · E use · G grenade · V bayonet · H first aid · Esc pause</span><span id="hintT" class="hidden">Left thumb move · right thumb look · FIRE shoot · ACTION when it appears</span></div>
   <button class="btn" id="missionBtn">START MISSION</button>
   <button class="btn hidden" id="campBtn2">MISSION SELECT</button>
 </div>
 <div id="lockTip" style="display:none;position:fixed;left:50%;top:58%;transform:translate(-50%,0);z-index:40;background:rgba(10,10,8,.78);color:#f1e6c8;font:600 15px/1.4 Georgia,serif;padding:12px 20px;border:1px solid #8a7a50;text-align:center;pointer-events:none;max-width:80vw"></div>
+<div id="killFeed"></div>
+<style>#killFeed{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#killFeed .kf{display:flex;align-items:center;gap:8px;padding:4px 12px;background:rgba(0,0,0,.45);color:#f4f1e8;font:700 16px 'Stardos Stencil',sans-serif;letter-spacing:.5px;text-shadow:0 1px 2px #000;animation:kfIn .18s ease-out;transition:opacity .5s}
+#killFeed .kf b{color:#ffd24a}#killFeed .kfh span{color:#ff4a3a}#killFeed .kfo{opacity:0}
+@keyframes kfIn{from{transform:scale(1.25);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:700px){#killFeed{bottom:190px}#killFeed .kf{font-size:13px}}</style>
 <div id="pause" class="screen hidden">
   <h1 style="font-size:56px">PAUSED</h1>
   <div class="ctrls" id="ctrlDesk">
@@ -506,11 +512,12 @@ function prof(pts,thick,color,bev){
       let nx=-(e1y+e2y)*sg,ny=(e1x+e2x)*sg;const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;const cs=Math.max(.35,(-e1y*sg)*nx+(e1x*sg)*ny);const d=Math.min(bs/cs,Math.min(l1,l2)*.45);q.push([c[0]+nx*d,c[1]+ny*d]);}pts=q;}
   const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);
   const dep=bev!=null?thick:Math.max(thick*.2,thick-2*bt);
-  const g=new THREE.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:4,steps:1});g.translate(0,0,(thick-dep)/2);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:dep,bevelEnabled:true,bevelThickness:bt,bevelSize:bs,bevelSegments:LOWW?1:4,steps:1});g.translate(0,0,(thick-dep)/2);
   g.translate(0,0,-thick/2);g.rotateY(Math.PI/2);return part(g,color);
 }
-const cylZ=(r1,r2,c,u0,u1,v,x=0,s=10)=>part(CY(r2,r1,u1-u0,Math.max(s,Math.max(r1,r2)>.008?16:s)),c,x,v,-(u0+u1)/2,-Math.PI/2,0,0);
-const boxUV=(u0,u1,v0,v1,t,c,x=0)=>part(RBX(t,v1-v0,u1-u0,Math.min(t,v1-v0,u1-u0)*.22),c,x,(v0+v1)/2,-(u0+u1)/2);
+let LOWW=false;// world copies of guns (in soldiers' hands) are built low-poly; the first-person gun keeps full detail
+const cylZ=(r1,r2,c,u0,u1,v,x=0,s=10)=>part(CY(r2,r1,u1-u0,LOWW?Math.min(s,7):Math.max(s,Math.max(r1,r2)>.008?16:s)),c,x,v,-(u0+u1)/2,-Math.PI/2,0,0);
+const boxUV=(u0,u1,v0,v1,t,c,x=0)=>part(LOWW?BX(t,v1-v0,u1-u0):RBX(t,v1-v0,u1-u0,Math.min(t,v1-v0,u1-u0)*.22),c,x,(v0+v1)/2,-(u0+u1)/2);
 
 // ================= WEAPON MODELS (meters, origin at trigger, forward -z) =================
 const C={wood:0x74482a,wood2:0x5c3a1f,met:0x2e2f31,blk:0x1a1b1c,bake:0x3e2b1d,bren:0x3f4136,grey:0x4a4d4f,brass:0x9a7a32};
@@ -1067,7 +1074,7 @@ function buildBAR(){const L=[],wd=0x6a3e22,wd2=0x56331b,bl=0x2b2d29,bl2=0x383a35
   L.push(boxUV(-0.11,-0.07,0.032,0.04,0.03,bl2),boxUV(-0.1,-0.08,0.04,0.068,0.004,bl2,0.0095),boxUV(-0.1,-0.08,0.04,0.068,0.004,bl2,-0.0095),part(new THREE.TorusGeometry(.0072,.0018,6,18),0x1d1e20,0,0.056,0.09),part(BX(.012,.008,.004),bl2,0,.046,.09));
   return merge(L);}
 
-const WG={ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),shotgun:buildShotgun(),m1911:buildM1911(),flamer:buildFlamer(),flamde:buildFlamde(),bazooka:buildBazooka(),garand:buildGarand(),carbine:buildCarbine(),bar:buildBAR(),pf:buildPF(),enfield:buildEnfield(),sniper:buildSpringfield(),thompson:buildThompson(),piat:buildPIAT(),kar:buildKar(),sten:buildSten(),bren:buildBren(),mp40:buildMP40(),mg42:buildMG42(),m1928:buildM1928(),spring:buildSpring1903(),m1c:buildM1C(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),m1919:buildM1919(),m1917:buildM1917(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),w12:buildW12(),auto5:buildAuto5(),m2carb:buildM2Carb(),m1917e:buildM1917E(),udm42:buildUDM42(),jlmg:buildJLMG(),victory:buildVictory(),hdm:buildHDM(),liberator:buildLiberator()};
+LOWW=true;const WG={ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),shotgun:buildShotgun(),m1911:buildM1911(),flamer:buildFlamer(),flamde:buildFlamde(),bazooka:buildBazooka(),garand:buildGarand(),carbine:buildCarbine(),bar:buildBAR(),pf:buildPF(),enfield:buildEnfield(),sniper:buildSpringfield(),thompson:buildThompson(),piat:buildPIAT(),kar:buildKar(),sten:buildSten(),bren:buildBren(),mp40:buildMP40(),mg42:buildMG42(),m1928:buildM1928(),spring:buildSpring1903(),m1c:buildM1C(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),m1919:buildM1919(),m1917:buildM1917(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),w12:buildW12(),auto5:buildAuto5(),m2carb:buildM2Carb(),m1917e:buildM1917E(),udm42:buildUDM42(),jlmg:buildJLMG(),victory:buildVictory(),hdm:buildHDM(),liberator:buildLiberator()};LOWW=false;
 const WT={
   ppsh:{name:'PPSh-41 (CAPTURED)',mag:71,res:142,rate:.065,dmg:40,head:105,spread:.034,ads:.012,auto:true,reload:3.2,fov:58,recoil:.011,snd:'smg',sight:[0,-.042,-.3],hip:[.14,-.13,-.34]},
   stg44:{name:'STURMGEWEHR 44',mag:30,res:120,rate:.11,dmg:62,head:150,spread:.02,ads:.005,auto:true,reload:2.6,fov:46,recoil:.016,snd:'lmg',sight:[0,-.052,-.3],hip:[.14,-.13,-.36]},
@@ -1235,10 +1242,10 @@ function m1Strip(R,ysh,ph0,ph1,yl0,yl1,front,nu,nv){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
 function helmM1(R,y0,col,strap,noStraps){
   const L=[],ysh=y0-.33*R+.07*R*HS;
-  const g=new THREE.LatheGeometry(M1P.map(([r,y])=>new THREE.Vector2(r*R,y*R*HS)).reverse(),22);
+  const g=new THREE.LatheGeometry(M1P.map(([r,y])=>new THREE.Vector2(r*R,y*R*HS)).reverse(),18);
   {const p=g.attributes.position;for(let i=0;i<p.count;i++){const[x,y,z]=m1Def(p.getX(i),p.getY(i),p.getZ(i),R);p.setXYZ(i,x,y,z);}g.computeVertexNormals();}
   L.push(part(g,col,0,ysh,0,0,0,0,1,1,1.08));
-  {const t=new THREE.TorusGeometry(R*1.1,R*.03,6,44);t.rotateX(Math.PI/2);t.translate(0,-.07*R*HS,0);const p=t.attributes.position;
+  {const t=new THREE.TorusGeometry(R*1.1,R*.03,4,32);t.rotateX(Math.PI/2);t.translate(0,-.07*R*HS,0);const p=t.attributes.position;
     for(let i=0;i<p.count;i++){const[x,y,z]=m1Def(p.getX(i),p.getY(i),p.getZ(i),R);p.setXYZ(i,x,y,z);}
     t.computeVertexNormals();const rc=new THREE.Color(col).multiplyScalar(.82).getHex();L.push(part(t,rc,0,ysh,0,0,0,0,1,1,1.08));
     for(const sd of[-1,1])L.push(part(CY(R*.05,R*.05,R*.035,10),rc,sd*1.1*R,ysh-R*.13,R*.03,0,0,Math.PI/2),part(new THREE.TorusGeometry(R*.06,R*.014,4,10),0x55583a,sd*1.13*R,ysh-R*.2,R*.03,0,Math.PI/2,0));}
@@ -1249,7 +1256,7 @@ function helmM1(R,y0,col,strap,noStraps){
   // liner visor edge peeking under the front rim
   L.push(part(m1Strip(R*.95,ysh,-1.0,1.0,-.12,-.04,true,14,1),0x4e5034,0,0,0));
   return L;}
-function helmM1Net(R,y0){return[part(new THREE.SphereGeometry(R*1.035,24,10,0,TAU,0,Math.PI/2),0xffffff,0,y0,0,0,0,0,1,.97,1.08),part(new THREE.CylinderGeometry(R*1.035,R*1.06,R*.3,24,1,true),0xffffff,0,y0-R*.15,0,0,0,0,1,1,1.08)];}
+function helmM1Net(R,y0){return[part(new THREE.SphereGeometry(R*1.035,16,6,0,TAU,0,Math.PI/2),0xffffff,0,y0,0,0,0,0,1,.97,1.08),part(new THREE.CylinderGeometry(R*1.035,R*1.06,R*.3,16,1,true),0xffffff,0,y0-R*.15,0,0,0,0,1,1,1.08)];}
 function stahlShell(R){
   const pr=[[0,1],[.45,.97],[.75,.86],[.93,.64],[1,.38],[1.01,.16],[1.03,.02],[1.1,-.1],[1.2,-.2],[1.24,-.24]].map(([a,b])=>new THREE.Vector2(a*R,b*R)).reverse();
   const g=new THREE.LatheGeometry(pr,22);const p=g.attributes.position;
@@ -1436,7 +1443,7 @@ function blockyHeadGeo(ca,v){
   g.translate(0,.17,0);g.computeVertexNormals();
   g.userData.mat=new THREE.MeshLambertMaterial({map:blockyFaceTex(ca,v)});return g;
 }
-function blockyGeos(ca,U){const BX=(w,h,d)=>RBX(w,h,d,Math.min(.03,Math.min(w,h,d)*.16),2);
+function blockyGeos(ca,U){const BX=(w,h,d)=>Math.min(w,h,d)<.07||w*h*d<.0016?new THREE.BoxGeometry(w,h,d):RBX(w,h,d,Math.min(.03,Math.min(w,h,d)*.16),2);
   const uni=U?U.uni:ca?0xa58f66:0x646b5e,uniD=U?U.uniD:ca?0x8a7550:0x51574b,web=ca?0x6e6a48:0x2a241e,skin=0xf0c79c,boot=ca?0x4a3220:0x161514,hel=ca?0x5a5e3e:0x3c403a,pants=U?U.pants:ca?0x76664a:0x646b5e;
   const half=r=>new THREE.SphereGeometry(r,20,8,0,TAU,0,Math.PI/2);
   const hips=[part(BX(.6,.22,.3),uni,0,0,0),part(BX(.62,.07,.32),web,0,.08,0),part(BX(.08,.06,.02),0x9a8a5a,0,.08,-.17)];
@@ -1515,7 +1522,7 @@ function ensureLeaf(F){if(F.leaf)return;const geo=F.net.geometry;geo.computeBoun
     const h=surfHit(geo,c.clone().addScaledVector(d,1),d.clone().negate());if(!h)continue;const n=h.face.normal.clone();const B=helmBasis(n);
     const big=Math.random()<.7;const g=big?part(BX(rand(.03,.05),.006,rand(.05,.085)),cols[(Math.random()*cols.length)|0],0,.004,0,0,rand(0,TAU),0):part(BX(.006,rand(.05,.09),.006),cols[(Math.random()*cols.length)|0],0,.03,0,rand(-.5,.5),0,rand(-.5,.5));
     g.applyMatrix4(new THREE.Matrix4().makeTranslation(...h.point.clone().addScaledVector(n,.003).toArray()).multiply(B));L.push(g);}
-  const im=new THREE.InstancedMesh(merge(L),VC,F.cap);im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<F.cap;i++)im.setMatrixAt(i,ZERO);scene.add(im);F.leaf=im;}
+  const im=new THREE.InstancedMesh(merge(L),VC,F.cap);im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<F.cap;i++)im.setMatrixAt(i,ZERO);scene.add(im);noShadow.add(im);im.castShadow=false;F.leaf=im;}
 function ensureMed(F){if(F.med)return;const geo=F.head.geometry;geo.computeBoundingBox();const bb=geo.boundingBox,c=bb.getCenter(new THREE.Vector3());c.y=bb.min.y+(bb.max.y-bb.min.y)*.25;const L=[];
   for(const[dx,dz]of[[0,-1],[0,1],[-1,0],[1,0]]){const d=new THREE.Vector3(dx,.55,dz).normalize();const h=surfHit(geo,c.clone().addScaledVector(d,1),d.clone().negate());if(!h)continue;const n=h.face.normal.clone();
     const M=new THREE.Matrix4().makeTranslation(...h.point.clone().addScaledVector(n,.004).toArray()).multiply(helmBasis(n));const R0=F.blocky?1:.62;
@@ -1652,8 +1659,10 @@ function wpnMat(){const m=new THREE.MeshPhongMaterial({vertexColors:true,map:WGR
   m.customProgramCacheKey=()=>'wpn';return m;}
 const WPNMAT=wpnMat();
 for(const k of WKEYS){const im=new THREE.InstancedMesh(WG[k],WPNMAT,({ppsh:34,stg44:44,g43:40,m3:60,shotgun:45,m1911:30,flamer:6,flamde:8,enfield:12,kar:220,pf:4,thompson:160,sniper:34,piat:4,garand:700,carbine:90,bar:72,bazooka:56,sten:4,bren:4,mp40:120,mg42:30}[k]||60));im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<im.count;i++)im.setMatrixAt(i,ZERO);im.userData.used=0;scene.add(im);WI[k]=im;}
-function clearInstances(){for(const F of[FCA_R,FDE_R,FCA_B,FDE_B])for(const k of['leaf','med'])if(F[k]){for(let i=0;i<F[k].count;i++)F[k].setMatrixAt(i,ZERO);F[k].userData.used=0;F[k].instanceMatrix.needsUpdate=true;}for(const k in HOLES){const m=HOLES[k];for(let i=0;i<m.count;i++)m.setMatrixAt(i,ZERO);m.userData.n=0;m.userData.own=[];m.instanceMatrix.needsUpdate=true;}BURNING.length=0;FTANK.userData.used=0;for(let i=0;i<14;i++)FTANK.setMatrixAt(i,ZERO);FTANK.instanceMatrix.needsUpdate=true;for(const F of[FCA_R,FDE_R,FCA_B,FDE_B]){F.used=0;for(let v=0;v<NFACE;v++){F['f'+v].userData.used=0;F['f'+v].count=0;}for(const k of['hips','torso','head','net','dec',...FKEYS,'uarm','farm','thigh','shin']){const im=F[k];for(let i=0;i<im.count;i++)im.setMatrixAt(i,ZERO);im.instanceMatrix.needsUpdate=true;}}
-  for(const k of WKEYS){const im=WI[k];im.userData.used=0;for(let i=0;i<im.count;i++)im.setMatrixAt(i,ZERO);im.instanceMatrix.needsUpdate=true;}}
+// small details (rifles, faces, badges, camo nets) skip the shadow pass: they barely show in the shadow but cost a lot
+for(const k of WKEYS){noShadow.add(WI[k]);WI[k].castShadow=false;}for(const F of[FCA_B,FDE_B])for(const k of['dec','net',...FKEYS])if(F[k]){noShadow.add(F[k]);F[k].castShadow=false;}for(const k in HOLES){noShadow.add(HOLES[k]);HOLES[k].castShadow=false;}
+function clearInstances(){for(const F of[FCA_R,FDE_R,FCA_B,FDE_B])for(const k of['leaf','med'])if(F[k]){for(let i=0;i<F[k].count;i++)F[k].setMatrixAt(i,ZERO);F[k].userData.used=0;F[k].instanceMatrix.needsUpdate=true;}for(const k in HOLES){const m=HOLES[k];for(let i=0;i<m.count;i++)m.setMatrixAt(i,ZERO);m.userData.n=0;m.userData.own=[];m.instanceMatrix.needsUpdate=true;}BURNING.length=0;FTANK.userData.used=0;for(let i=0;i<14;i++)FTANK.setMatrixAt(i,ZERO);FTANK.instanceMatrix.needsUpdate=true;for(const F of[FCA_R,FDE_R,FCA_B,FDE_B]){F.used=0;for(let v=0;v<NFACE;v++){F['f'+v].userData.used=0;F['f'+v].count=0;}for(const k of['hips','torso','head','net','dec',...FKEYS,'uarm','farm','thigh','shin']){const im=F[k];const c=im.userData.cap||im.count;if(!/^f\d/.test(k))im.count=c;for(let i=0;i<c;i++)im.setMatrixAt(i,ZERO);im.instanceMatrix.needsUpdate=true;}}
+  for(const k of WKEYS){const im=WI[k];im.userData.used=0;const c=im.userData.cap||im.count;im.count=c;for(let i=0;i<c;i++)im.setMatrixAt(i,ZERO);im.instanceMatrix.needsUpdate=true;}}
 const _tone=new THREE.Color();
 function newRig(F,w,force){let fv=force!=null?force:(Math.random()*NRAND)|0;if(force==null)for(let k=0;k<NRAND&&F['f'+fv].userData.used>=F['f'+fv].userData.cap;k++)fv=(fv+1)%NRAND;const FM=F['f'+fv];const fi=FM.userData.used++;FM.count=FM.userData.used;
   const tv=rand(.8,1.07);_tone.setRGB(tv*rand(.99,1.04),tv,tv*rand(.92,1));FM.setColorAt(fi,_tone);FM.instanceColor.needsUpdate=true;
@@ -1663,15 +1672,45 @@ function newRig(F,w,force){let fv=force!=null?force:(Math.random()*NRAND)|0;if(f
 }
 function gWeap(){const q=Math.random();return q<.42?'kar':q<.56?'g43':q<.72?'mp40':q<.88?'stg44':'ppsh';}
 const GAUTO={mp40:1,stg44:1,ppsh:1};
-function giveWeapon(r,w){const im=WI[w];if(im.userData.used>=im.count)return;r.w=w;r.wi=im.userData.used++;}
+function giveWeapon(r,w){const im=WI[w];if(im.userData.used>=(im.userData.cap||im.count))return;r.w=w;r.wi=im.userData.used++;}
 function dropWeapon(r){if(!r.w)return;WI[r.w].setMatrixAt(r.wi,ZERO);WI[r.w].instanceMatrix.needsUpdate=true;r.w=null;}
 const MR=new THREE.Matrix4(),MP=new THREE.Matrix4(),MT=new THREE.Matrix4(),MH=new THREE.Matrix4(),MA=new THREE.Matrix4(),MB=new THREE.Matrix4(),MW=new THREE.Matrix4(),_t=new THREE.Matrix4();
 const tr=(m,x,y,z)=>m.multiply(_t.makeTranslation(x,y,z));
 const rx=(m,a)=>a?m.multiply(_t.makeRotationX(a)):m;
 const ry=(m,a)=>a?m.multiply(_t.makeRotationY(a)):m;
 const rz=(m,a)=>a?m.multiply(_t.makeRotationZ(a)):m;
+// ---- explosion dismemberment: a blast can tear off arms and legs; the limb flies off as its own piece, the body keeps a bloody stump
+const STUMP=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0x5a0606}),160);STUMP.frustumCulled=false;STUMP.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+{const Z=new THREE.Matrix4().makeScale(0,0,0);for(let k=0;k<160;k++)STUMP.setMatrixAt(k,Z);}scene.add(STUMP);noShadow.add(STUMP);let stumpI=0;
+const GIBS=[],_gm=new THREE.Matrix4(),_gs=new THREE.Matrix4(),_gq=new THREE.Quaternion(),_gv=new THREE.Vector3(),_ge=new THREE.Euler();
+const GIBMAT=new THREE.MeshLambertMaterial({color:0x6e0808});
+function limbW(I){const g=I.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox;return[(b.max.x-b.min.x)*1.06,(b.max.z-b.min.z)*1.06];}
+function limbCut(r,key,IU,IF,idx,MU,ML){
+  IU.setMatrixAt(idx,ZERO);IF.setMatrixAt(idx,ZERO);
+  r.stI=r.stI||{};if(r.stI[key]==null){r.stI[key]=stumpI;stumpI=(stumpI+1)%160;}
+  const[w,d]=limbW(IU);_gs.makeScale(w,.07,d);_gm.copy(MU).multiply(_gs);STUMP.setMatrixAt(r.stI[key],_gm);
+  r.gibD=r.gibD||{};if(r.gibD[key])return;r.gibD[key]=1;
+  const g=new THREE.Group(),m1=new THREE.Mesh(IU.geometry,IU.material),m2=new THREE.Mesh(IF.geometry,IF.material);
+  m2.matrixAutoUpdate=false;m2.matrix.copy(_gm.copy(MU).invert().multiply(ML));
+  const cap=new THREE.Mesh(STUMP.geometry,GIBMAT);cap.scale.set(w,.07,d);
+  g.add(m1,m2,cap);for(const c of g.children)c.castShadow=true;
+  MU.decompose(g.position,g.quaternion,_gv);scene.add(g);
+  const f=r.fly||{vx:0,vy:5,vz:0},a=Math.random()*TAU,sp=rand(1.2,3.2);
+  GIBS.push({g,v:new THREE.Vector3(f.vx*.9+Math.cos(a)*sp,f.vy*.75+rand(1,3.5),f.vz*.9+Math.sin(a)*sp),w:new THREE.Vector3(rand(-14,14),rand(-14,14),rand(-14,14)),t:0,rest:false});
+  blood(g.position.x,g.position.y,g.position.z,8,1.4);
+  while(GIBS.length>36){const o=GIBS.shift();scene.remove(o.g);}
+}
+function updateGibs(dt){for(let k=GIBS.length-1;k>=0;k--){const o=GIBS[k],g=o.g;o.t+=dt;
+  if(o.t>70){scene.remove(g);GIBS.splice(k,1);continue;}if(o.rest)continue;
+  o.v.y-=9.8*dt;g.position.addScaledVector(o.v,dt);const wl=o.w.length();if(wl>1e-3){_gq.setFromAxisAngle(_gv.copy(o.w).divideScalar(wl),wl*dt);g.quaternion.premultiply(_gq);}
+  if(Math.random()<dt*18)blood(g.position.x,g.position.y,g.position.z,1,.5);
+  const gy=groundY(g.position.x,g.position.z);
+  if(g.position.y<gy+.1){g.position.y=gy+.1;if(o.v.y<-2.2&&o.t<3){o.v.y*=-.28;o.v.x*=.5;o.v.z*=.5;o.w.multiplyScalar(.45);}
+    else{o.rest=true;_ge.set(Math.PI/2*(Math.random()<.5?1:-1),Math.random()*TAU,0,'YXZ');g.quaternion.setFromEuler(_ge);g.position.y=gy+.09;
+      if(gy>-.1)bloodDecal(g.position.x,gy,g.position.z,rand(.55,.85),{grow:3,delay:.2});}}}}
 function writeRig(r){
   if(r.sleep)return;
+  if(r.alive&&r.stI){for(const k in r.stI)STUMP.setMatrixAt(r.stI[k],ZERO);r.stI=null;r.gibD=null;r.lost=null;}
   const F=r.F,i=r.i;
   if(r.alive&&r._helmOff){r.noHelm=false;r._helmOff=false;}
   if(r.alive&&r.dpose){r.dpose=null;r.landed=false;r.roll=0;r.look=0;r.lean=0;r.gunM=null;r.rg=null;}
@@ -1693,20 +1732,24 @@ function writeRig(r){
   let rZ=(r.pose==='surr')?.15:(F.blocky&&r.w&&!r.pose)?lerp(-.35,-.88,a):-.12;
   if(!r.alive&&r.dA){rU=r.dA[0];lU=r.dA[1];rF=r.dA[2];lF=r.dA[3];lZ=r.dA[4];rZ=r.dA[5];}
   MA.copy(MT);tr(MA,F.shx,F.shy,0);rx(MA,rU);rz(MA,rZ);F.uarm.setMatrixAt(i*2,MA);
-  MB.copy(MA);tr(MB,0,-F.fl,0);rx(MB,rF);F.farm.setMatrixAt(i*2,MB);
+  MB.copy(MA);tr(MB,0,-F.fl,0);rx(MB,rF);F.farm.setMatrixAt(i*2,MB);if(r.lost&&r.lost.ra)limbCut(r,'ra',F.uarm,F.farm,i*2,MA,MB);
   MA.copy(MT);tr(MA,-F.shx,F.shy,0);rx(MA,lU);rz(MA,lZ);F.uarm.setMatrixAt(i*2+1,MA);
-  MB.copy(MA);tr(MB,0,-F.fl,0);rx(MB,lF);F.farm.setMatrixAt(i*2+1,MB);
+  MB.copy(MA);tr(MB,0,-F.fl,0);rx(MB,lF);F.farm.setMatrixAt(i*2+1,MB);if(r.lost&&r.lost.la)limbCut(r,'la',F.uarm,F.farm,i*2+1,MA,MB);
   if(r.w){if(r.hideW)WI[r.w].setMatrixAt(r.wi,ZERO);else if(!r.alive&&r.gunM)WI[r.w].setMatrixAt(r.wi,r.gunM);else{MW.copy(MT);tr(MW,.11,lerp(.3,.43,a),lerp(-.2,-.3,a));rx(MW,lerp(-.55,0,a)+r.wpitch);rz(MW,lerp(.55,0,a));WI[r.w].setMatrixAt(r.wi,MW);}}
   for(let s=0;s<2;s++){
     const p=ph+s*Math.PI,sw=Math.sin(p)*.75*run,kn=cr*2.1+run*(.15+.9*Math.max(0,Math.sin(p+1.3)));
     MA.copy(MP);tr(MA,s?F.hipx:-F.hipx,-.02,0);rx(MA,sw+cr*1.25);F.thigh.setMatrixAt(i*2+s,MA);
-    MB.copy(MA);tr(MB,0,-.44,0);rx(MB,-kn);F.shin.setMatrixAt(i*2+s,MB);
+    MB.copy(MA);tr(MB,0,-.44,0);rx(MB,-kn);F.shin.setMatrixAt(i*2+s,MB);if(r.lost&&r.lost[s?'ll':'rl'])limbCut(r,s?'ll':'rl',F.thigh,F.shin,i*2+s,MA,MB);
   }
   if(r.holes)for(const h of r.holes){_hm.copy(h.head?MH:MT).multiply(h.L);HOLES[h.k].setMatrixAt(h.i,_hm);}
   if(r.hs){r.hs[0].set(0,F.hy,0).applyMatrix4(MH);r.hs[1].set(0,.38,0).applyMatrix4(MT);r.hs[2].set(0,.1,0).applyMatrix4(MT);r.hs[3].set(0,0,0).applyMatrix4(MP);}
   if(r.settled)r.sleep=true;
 }
-function flushRigs(){for(const F of[FCA,FDE]){if(F.leaf)F.leaf.instanceMatrix.needsUpdate=true;if(F.med)F.med.instanceMatrix.needsUpdate=true;}HOLES.H.instanceMatrix.needsUpdate=true;HOLES.B.instanceMatrix.needsUpdate=true;FTANK.instanceMatrix.needsUpdate=true;for(const F of[FCA,FDE])for(const k of['hips','torso','head','net','dec',...FKEYS,'uarm','farm','thigh','shin'])F[k].instanceMatrix.needsUpdate=true;for(const k of WKEYS)WI[k].instanceMatrix.needsUpdate=true;}
+// draw only the soldiers and rifles that exist: the pools hold hundreds of spare slots that cost the GPU even when empty
+function trimInstances(){for(const F of[FCA,FDE]){const n=F.used||0;for(const k of['hips','torso','head','net','dec','leaf'])if(F[k]){const c=F[k].userData.cap||(F[k].userData.cap=F[k].count);F[k].count=Math.min(c,n);}
+    for(const k of['uarm','farm','thigh','shin'])if(F[k]){const c=F[k].userData.cap||(F[k].userData.cap=F[k].count);F[k].count=Math.min(c,n*2);}}
+  for(const k of WKEYS){const im=WI[k];const c=im.userData.cap||(im.userData.cap=im.count);im.count=Math.min(c,im.userData.used);}}
+function flushRigs(){STUMP.instanceMatrix.needsUpdate=true;trimInstances();for(const F of[FCA,FDE]){if(F.leaf)F.leaf.instanceMatrix.needsUpdate=true;if(F.med)F.med.instanceMatrix.needsUpdate=true;}HOLES.H.instanceMatrix.needsUpdate=true;HOLES.B.instanceMatrix.needsUpdate=true;FTANK.instanceMatrix.needsUpdate=true;for(const F of[FCA,FDE])for(const k of['hips','torso','head','net','dec',...FKEYS,'uarm','farm','thigh','shin'])F[k].instanceMatrix.needsUpdate=true;for(const k of WKEYS)WI[k].instanceMatrix.needsUpdate=true;}
 
 // ================= SKY =================
 const CLOUDS=[];let HAZE=null;
@@ -2313,7 +2356,7 @@ let PZT=0;
 // cursor hidden while playing, shown on the pause menu and other screens
 function syncCursor(){const hide=!isTouch&&state==='play'&&!paused;document.body.style.cursor=hide?'none':'';cvs.style.cursor=hide?'none':'';}
 setInterval(()=>{syncCursor();const t=$('lockTip');if(!t)return;const show=!isTouch&&state==='play'&&!paused&&!locked&&typeof intro!=='undefined'&&!intro;
-  t.style.display=show?'block':'none';if(show)t.innerHTML=noLock?'This window won\u2019t let the game hold your mouse.<br>Open the game link in Chrome or Safari for full mouse control.':'Click to lock the mouse';},200);
+  t.style.display=show?'block':'none';if(show){const h=noLock?'This window won\u2019t let the game hold your mouse.<br>Open the game link in Chrome or Safari for full mouse control.':'Click to lock the mouse';if(t._h!==h){t._h=h;t.innerHTML=h;}}},200);
 cvs.addEventListener('click',()=>{if(!isTouch&&state==='play'&&!paused&&!locked)requestLock();});
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cvs;if(locked){noLock=false;}syncCursor();if(!locked&&state==='play'&&!paused&&!isTouch&&!noLock){setPause(true);PZT=performance.now();}});
 document.addEventListener('pointerlockerror',lockFail);
@@ -2418,6 +2461,7 @@ function hurtPlayer(d,why){
 function killRig(r,how,dir){
   r.alive=false;r.dT=0;r.cr=0;r.run=0;r.aim=0;
   r.fallDir=Math.random()<.5?1:-1;
+  if(how==='blast'&&Math.random()<.8){const L=['ra','la','rl','ll'].sort(()=>Math.random()-.5),n=Math.random()<.6?1:2;r.lost={};for(let k=0;k<n;k++)r.lost[L[k]]=1;}
   if(how==='blast'){const a=Math.random()*TAU;r.fly={vx:Math.cos(a)*rand(2,5),vy:rand(5,9),vz:Math.sin(a)*rand(2,5),spin:rand(6,10)*(Math.random()<.5?1:-1)};}
   if(!r.fly){const gy=r.F===FDE?groundY(r.x,r.z):(r.st==='boat'||r.st==='wait'||r.st==='exit'||r.st==='crew')?r.y:groundY(r.x,r.z);if(gy>-.1)bloodDecal(r.x+rand(-.3,.3),gy,r.z+rand(-.3,.3),how==='blast'?1.9:rand(1.1,1.6),{grow:how==='blast'?3:rand(5,8),delay:rand(.6,1.4)});}
   if(how==='burn'){emitters.push({x:r.x,y:r.y+.7,z:r.z,rate:.07,t:0,c:0x2a2522,fire:true,life:6});return;}
@@ -2430,7 +2474,12 @@ function killRig(r,how,dir){
   r.hitP=hp;r.hitFront=front;
 }
 function killAlly(a,how){if(!a.alive||a.squad)return;if(a.fti!=null&&!a.tankGone&&how==='shot'&&Math.random()<.3){tankBlow(a,false);return;}killRig(a,how);allyDeathShout(a);if(a.squad){radio(a.name+' is down!',3);return;}if(Math.random()<.15)radio(['Medic!','Man down!','They got Murphy!','Keep moving, don\'t stop!'][(Math.random()*4)|0],1.8);}
-function killGerman(g,byPlayer,how){if(!g.alive)return;if(g.surr){if(byPlayer){warCrime();}return;}if(g.fti!=null&&!g.tankGone&&how==='shot'&&!byPlayer&&Math.random()<.25){tankBlow(g,false);return;}killRig(g,how);g.resp=rand(12,20);if(byPlayer)stats.kills++;}
+// kill feed at the bottom of the screen: white skull for a kill, red skull for a headshot, and the $5 bounty
+const SKULL=c=>`<svg viewBox="0 0 24 24" width="22" height="22" style="flex:none"><path fill="${c}" stroke="#000" stroke-width="1.2" d="M12 2C6.9 2 3 5.7 3 10.5c0 2.7 1.2 4.7 3 5.9V19c0 .8.7 1.5 1.5 1.5H9v1.5h2V20.5h2V22h2v-1.5h1.5c.8 0 1.5-.7 1.5-1.5v-2.6c1.8-1.2 3-3.2 3-5.9C21 5.7 17.1 2 12 2z"/><circle cx="8.6" cy="11" r="2.3" fill="#111"/><circle cx="15.4" cy="11" r="2.3" fill="#111"/><path d="M12 13.6l-1.4 2.6h2.8z" fill="#111"/></svg>`;
+function killFeed(head,how){const box=$('killFeed');if(!box)return;const d=document.createElement('div');d.className='kf'+(head?' kfh':'');
+  d.innerHTML=SKULL(head?'#d8241c':'#f4f1e8')+`<span>${head?'Headshot! ':''}Killed German soldier</span><b>+$5</b>`;box.appendChild(d);
+  while(box.children.length>4)box.firstChild.remove();setTimeout(()=>d.classList.add('kfo'),2600);setTimeout(()=>d.remove(),3200);}
+function killGerman(g,byPlayer,how){if(!g.alive)return;const wasHead=how==='shot'&&g.lastHit&&gameTime-g.lastHit.t<.3&&g.lastHit.p===0;if(byPlayer&&!g.surr&&state==='play')killFeed(wasHead,how);if(g.surr){if(byPlayer){warCrime();}return;}if(g.fti!=null&&!g.tankGone&&how==='shot'&&!byPlayer&&Math.random()<.25){tankBlow(g,false);return;}killRig(g,how);g.resp=rand(12,20);if(byPlayer)stats.kills++;}
 function bunkerDown(b,destroy,byPlayer){
   if(destroy&&!b.destroyed){b.destroyed=true;b.body.material=M(0x3e3c37);b.top.material=M(0x34322e);b.top.rotation.z=rand(-.25,.25);b.top.position.y-=.3;b.gun.visible=false;emitters.push({x:b.x,y:PLAT+2.8,z:b.z,rate:.12,t:0,c:0x282624,fire:true});if(byPlayer)stats.bunkers++;}
   if(b.alive){b.alive=false;if(byPlayer)stats.kills++;const left=bunkers.filter(x=>x.alive).length;radio(left?`Bunker silenced! ${left} still firing!`:'All bunkers silenced!',2.6);}
@@ -3956,7 +4005,7 @@ function buildCampMap(){
     <ellipse cx="108" cy="300" rx="9" ry="6" fill="#6a6058"/><ellipse cx="96" cy="350" rx="11" ry="7" fill="#6a6058"/><ellipse cx="540" cy="117" rx="20" ry="7" fill="rgba(120,175,240,.42)" stroke="#a8d0ff"/>
     <path d="${st===2?CMAP.ally2:CMAP.ally1}" fill="rgba(55,115,235,.52)" stroke="#8fc0ff" stroke-width="2.4" stroke-linejoin="round" class="terr"/>
     ${st===2?`<path d="${CMAP.ally1}" fill="none" stroke="rgba(143,192,255,.45)" stroke-width="1.4" stroke-dasharray="4 4"/>`:''}
-    <g font-family="'Black Ops One',sans-serif" fill="#f1e6bd" style="paint-order:stroke;stroke:#000;stroke-width:3.5px">
+    <g font-family="'Stardos Stencil',sans-serif" font-weight="700" fill="#f1e6bd" style="paint-order:stroke;stroke:#000;stroke-width:3.5px">
       <text x="470" y="90" text-anchor="middle" font-size="22" letter-spacing="7">GREAT BRITAIN</text>
       <text x="520" y="215" text-anchor="middle" font-size="13" letter-spacing="9" fill="rgba(255,255,255,.5)" style="stroke:none">ENGLISH CHANNEL</text>
       <text x="300" y="${st===2?250:280}" text-anchor="middle" font-size="16" letter-spacing="4" fill="#cfe2ff">ALLIED-HELD NORMANDY</text>
@@ -3970,12 +4019,12 @@ function buildCampMap(){
     <g fill="none" stroke="rgba(143,192,255,.6)" stroke-width="3" marker-end="url(#ahB)"><path d="M650,368 Q690,392 702,424"/></g>
     <text x="690" y="440" font-family="'Special Elite'" font-size="10" fill="#cfe2ff" style="paint-order:stroke;stroke:#000;stroke-width:2.5px">GOODWOOD · 18 JUL</text>
     <circle cx="430" cy="432" r="10" fill="none" stroke="#ffd27a" stroke-width="2.5" class="pulse"/>
-    <g font-family="'Black Ops One',sans-serif" font-size="16" fill="#ffd27a" style="paint-order:stroke;stroke:#000;stroke-width:3.5px"><text x="300" y="512" letter-spacing="2">OPERATION COBRA</text><text x="300" y="528" font-size="11" fill="#f1e9cf" font-family="'Special Elite'">25 JULY 1944</text></g>`;}
+    <g font-family="'Stardos Stencil',sans-serif" font-weight="700" font-size="16" fill="#ffd27a" style="paint-order:stroke;stroke:#000;stroke-width:3.5px"><text x="300" y="512" letter-spacing="2">OPERATION COBRA</text><text x="300" y="528" font-size="11" fill="#f1e9cf" font-family="'Special Elite'">25 JULY 1944</text></g>`;}
   else{h+=`<g fill="none" stroke="#8fc0ff" stroke-width="4" stroke-linecap="round" marker-end="url(#ahB)"><path d="M420,432 Q330,478 246,462"/><path d="M426,438 Q340,530 240,556"/></g>
     <g fill="none" stroke="#ffd27a" stroke-width="4" stroke-linecap="round" marker-end="url(#ahC)"><path class="arr" d="M236,566 Q160,560 70,530"/><path class="arr" d="M470,488 Q560,510 640,492"/></g>
-    <g font-family="'Black Ops One',sans-serif" font-size="13" fill="#ffd27a" style="paint-order:stroke;stroke:#000;stroke-width:3px"><text x="70" y="520">INTO BRITTANY</text><text x="520" y="530">TOWARD FALAISE</text><text x="300" y="470" fill="#9fe08a">COBRA ✓ BREAKOUT</text></g>`;}
-  if(PROG.argentan)h+=`<circle cx="724" cy="548" r="10" fill="none" stroke="#ffd27a" stroke-width="2.5" class="pulse"/><g font-family="'Black Ops One',sans-serif" font-size="13" fill="#ffd27a" style="paint-order:stroke;stroke:#000;stroke-width:3px"><text x="744" y="530">CLOSE THE GAP · 19 AUG</text></g>`;
-  h+=`<g transform="translate(950,110)"><path d="M0,-26 L7,7 L0,2 L-7,7 Z" fill="#e9dcae"/><text y="-32" text-anchor="middle" font-family="'Black Ops One'" font-size="13" fill="#e9dcae">N</text></g></svg>`;
+    <g font-family="'Stardos Stencil',sans-serif" font-weight="700" font-size="13" fill="#ffd27a" style="paint-order:stroke;stroke:#000;stroke-width:3px"><text x="70" y="520">INTO BRITTANY</text><text x="520" y="530">TOWARD FALAISE</text><text x="300" y="470" fill="#9fe08a">COBRA ✓ BREAKOUT</text></g>`;}
+  if(PROG.argentan)h+=`<circle cx="724" cy="548" r="10" fill="none" stroke="#ffd27a" stroke-width="2.5" class="pulse"/><g font-family="'Stardos Stencil',sans-serif" font-weight="700" font-size="13" fill="#ffd27a" style="paint-order:stroke;stroke:#000;stroke-width:3px"><text x="744" y="530">CLOSE THE GAP · 19 AUG</text></g>`;
+  h+=`<g transform="translate(950,110)"><path d="M0,-26 L7,7 L0,2 L-7,7 Z" fill="#e9dcae"/><text y="-32" text-anchor="middle" font-family="'Stardos Stencil'" font-weight="700" font-size="13" fill="#e9dcae">N</text></g></svg>`;
   return h;
 }
 function campSelect(k){
@@ -4661,7 +4710,7 @@ function updateCobraAllies(dt){
   const[ox0,oz0]=objPoint();let DX=ox0-P.x,DZ=oz0-P.z;const DL=Math.hypot(DX,DZ)||1;DX/=DL;DZ/=DL;
   for(const a of allies){
     if(!a.alive){a.dT+=dt;
-      if(a.fly){const f=a.fly;f.vy-=18*dt;a.x+=f.vx*dt;a.y+=f.vy*dt;a.z+=f.vz*dt;a.fall+=f.spin*dt;const gy=cobraY(a.x,a.z);if(a.y<=gy&&f.vy<0){a.y=gy;a.fly=null;a.settled=true;bloodDecal(a.x,gy,a.z,1.4);}}
+      if(a.fly){const f=a.fly;f.vy-=18*dt;a.x+=f.vx*dt;a.y+=f.vy*dt;a.z+=f.vz*dt;a.fall+=f.spin*dt;const gy=cobraY(a.x,a.z);if(a.y<=gy&&f.vy<0){a.y=gy;a.fly=null;a.settled=true;bloodDecal(a.x,gy,a.z,1.4);const fm=((a.fall%TAU)+TAU)%TAU;a.fall=fm<Math.PI?1.5:-1.5;}}
       else if(!a.settled){deathAnim(a,dt);a.y=cobraY(a.x,a.z);}
       writeRig(a);continue;}
     if(a.pose==='cheer'){a.cr=0;a.run=0;a.aim=0;a.y=cobraY(a.x,a.z);writeRig(a);continue;}
@@ -4806,7 +4855,7 @@ function cobraFrame(dt){
   if(!P.truck&&window._mgOn){window._mgOn=false;aiming=false;$('cross').style.opacity='';camera.fov=75;camera.updateProjectionMatrix();}
   if(TRUCKS){for(const t of TRUCKS)if(!t.hidden)placeTruck(t,dt);if(CST>=9&&CST<=11)truckAI(TRUCKS[0],dt);}
   driveColumn(dt);
-  updateBurning(dt);updateHelm(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRetreat(dt);if(CST>=2)tankCombat(dt);updateRockets(dt);updatePBombs(dt);updateBattery(dt);updateArtillery(dt);updateWorld(dt);updateCobraObj(dt);updateOutro(dt);updateSupport(dt);updateHUD(dt);updateSays(dt);
+  updateBurning(dt);updateHelm(dt);updateGibs(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRetreat(dt);if(CST>=2)tankCombat(dt);updateRockets(dt);updatePBombs(dt);updateBattery(dt);updateArtillery(dt);updateWorld(dt);updateCobraObj(dt);updateOutro(dt);updateSupport(dt);updateHUD(dt);updateSays(dt);
   if(CAMP.flag)waveFlag(CAMP.flag,gameTime);
   flushRigs();
 }
@@ -5080,7 +5129,7 @@ function falFrame(dt){
   if(cintro)updateFalIntro(dt);else if(P.dead)playerDeathAnim(dt);else{updatePlayer(dt);updateWeapon(dt);}
   if(!P.truck&&window._mgOn){window._mgOn=false;aiming=false;$('cross').style.opacity='';camera.fov=75;camera.updateProjectionMatrix();}
   falMovers(dt);falPlanes(dt);
-  updateBurning(dt);updateHelm(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRockets(dt);updatePBombs(dt);updateArtillery(dt);updateWorld(dt);
+  updateBurning(dt);updateHelm(dt);updateGibs(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRockets(dt);updatePBombs(dt);updateArtillery(dt);updateWorld(dt);
   if(!cintro)updateFalObj(dt);updateSupport(dt);updateHUD(dt);updateSays(dt);
   $('objTxt').textContent=falObjText();action=cintro?null:findAction();{const el=$('act');
   if(action){$('actTxt').textContent=action.label;if(isTouch){$('bAct').style.display='flex';$('bAct').textContent=action.label.toUpperCase();el.style.display='none';}else el.style.display='block';}
@@ -5396,7 +5445,7 @@ function argFrame(dt){gameTime+=dt;
   if(!P.truck&&window._mgOn){window._mgOn=false;aiming=false;$('cross').style.opacity='';camera.fov=75;camera.updateProjectionMatrix();}
   for(let i=emitters.length-1;i>=0;i--){const e=emitters[i];if(e.life&&gameTime-e.born>e.life)emitters.splice(i,1);}
   falPlanes(dt);if(!cintro)argTank(dt);ffiUpdate(dt);
-  updateBurning(dt);updateHelm(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRockets(dt);updatePBombs(dt);updateArtillery(dt);updateWorld(dt);
+  updateBurning(dt);updateHelm(dt);updateGibs(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRockets(dt);updatePBombs(dt);updateArtillery(dt);updateWorld(dt);
   if(!cintro)updateArgObj(dt);updateSupport(dt);updateHUD(dt);updateSays(dt);
   $('objTxt').textContent=argObjText();action=cintro?null:findAction();{const el=$('act');
   if(action){$('actTxt').textContent=action.label;if(isTouch){$('bAct').style.display='flex';$('bAct').textContent=action.label.toUpperCase();el.style.display='none';}else el.style.display='block';}
@@ -5766,7 +5815,7 @@ function chFrame(dt){gameTime+=dt;
   if(cintro)updateChIntro(dt);else if(P.dead)playerDeathAnim(dt);else{updatePlayer(dt);updateWeapon(dt);}
   if(!P.truck&&window._mgOn){window._mgOn=false;aiming=false;$('cross').style.opacity='';camera.fov=75;camera.updateProjectionMatrix();}
   chMovers(dt);falPlanes(dt);chPolesUpdate(dt);
-  updateBurning(dt);updateHelm(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRockets(dt);updatePBombs(dt);updateArtillery(dt);updateWorld(dt);
+  updateBurning(dt);updateHelm(dt);updateGibs(dt);updateGrenades(dt);updateCobraAllies(dt);updateGermans(dt);updateRockets(dt);updatePBombs(dt);updateArtillery(dt);updateWorld(dt);
   if(!cintro)updateChObj(dt);updateSupport(dt);updateHUD(dt);updateSays(dt);
   $('objTxt').textContent=chObjText();action=cintro?null:findAction();{const el=$('act');
   if(action){$('actTxt').textContent=action.label;if(isTouch){$('bAct').style.display='flex';$('bAct').textContent=action.label.toUpperCase();el.style.display='none';}else el.style.display='block';}
@@ -5810,12 +5859,18 @@ function frame(dt){
   updateBoats(dt);
   if(intro)updateIntro(dt);else if(!P.dead){updatePlayer(dt);updateWeapon(dt);}else playerDeathAnim(dt);
   updateBurning(dt);
-  updateHelm(dt);
+  updateHelm(dt);updateGibs(dt);
   updateGrenades(dt);updateAllies(dt);updateGermans(dt);updateTanks(dt);updateRockets(dt);updatePBombs(dt);updateArtillery(dt);updateBangalore(dt);updateWorld(dt);updateObjectives(dt);updateFlag(dt);updateSupport(dt);updateHUD(dt);updateChatter(dt);updateSays(dt);
   flushRigs();
 }
+// automatic resolution: if the game can't hold ~50 fps, render fewer pixels (down to 1x); raise it again when there's headroom
+const DYN={acc:0,n:0,pr:renderer.getPixelRatio(),max:renderer.getPixelRatio(),min:Math.min(1,renderer.getPixelRatio())};
+function dynRes(dtr){if(state!=='play'||paused)return;DYN.acc+=dtr;DYN.n++;if(DYN.acc<2)return;const fps=DYN.n/DYN.acc;DYN.acc=0;DYN.n=0;
+  let p=DYN.pr;if(fps<48)p=Math.max(DYN.min,p-.15);else if(fps>58)p=Math.min(DYN.max,p+.1);
+  if(Math.abs(p-DYN.pr)>.01){DYN.pr=p;renderer.setPixelRatio(p);renderer.setSize(innerWidth,innerHeight,false);}}
 function loop(now){
   requestAnimationFrame(loop);
+  const dtr=(now-last)/1000;if(dtr>0&&dtr<.5)dynRes(dtr);
   const dt=Math.min(.05,(now-last)/1000);last=now;wt+=dt;
   if(state==='brief'||state==='camp')return;
   titleGroup.visible=(state==='menu');titleLight.intensity=state==='menu'?2.4:0;
@@ -5905,7 +5960,7 @@ function startInv2(cobra){const k=BANK.eq2;if(!k||!WT[k]||!BANK.owned.includes(k
 // US rank insignia: chevrons, rockers, officer bars, oak leaf
 function insignia(i,sz){sz=sz||22;let inner='';const ch=n=>{let o='';for(let k=0;k<n;k++)o+=`<path d="M3,${16+k*6} L13,${8+k*6} L23,${16+k*6}" fill="none" stroke="#e8c45a" stroke-width="3.2" stroke-linejoin="round"/>`;return o;};
   const rk=n=>{let o='';for(let k=0;k<n;k++)o+=`<path d="M3,${30+k*5} Q13,${36+k*5} 23,${30+k*5}" fill="none" stroke="#e8c45a" stroke-width="3"/>`;return o;};
-  if(i===0)inner=`<circle cx="13" cy="20" r="9" fill="none" stroke="#e8c45a" stroke-width="2"/><text x="13" y="24" text-anchor="middle" font-size="10" font-family="Russo One,sans-serif" fill="#e8c45a">US</text>`;
+  if(i===0)inner=`<circle cx="13" cy="20" r="9" fill="none" stroke="#e8c45a" stroke-width="2"/><text x="13" y="24" text-anchor="middle" font-size="10" font-family="Stardos Stencil,sans-serif" font-weight="700" fill="#e8c45a">US</text>`;
   else if(i<=3)inner=ch(i);else if(i<=6)inner=ch(3)+rk(i-3);
   else if(i===7||i===8)inner=`<rect x="9" y="6" width="8" height="30" rx="1.5" fill="${i===7?'#e0b24a':'#d8dde2'}" stroke="#333" stroke-width=".8"/>`;
   else if(i===9)inner=`<rect x="5" y="6" width="6" height="30" rx="1" fill="#d8dde2" stroke="#333" stroke-width=".8"/><rect x="15" y="6" width="6" height="30" rx="1" fill="#d8dde2" stroke="#333" stroke-width=".8"/>`;
