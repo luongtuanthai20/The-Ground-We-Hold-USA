@@ -732,11 +732,13 @@ function buildFlamde(){return merge([cylZ(.022,.022,0x2e2f2a,-0.25,0.5,0),cylZ(.
 const PK=0x34362f,PK2=0x40423a,PKd=0x1c1d1a,BRS=0xb8923e;
 const swivel=()=>{};
 // ---- M1 Garand: walnut stock with the pistol-grip wrist, parkerized open-top receiver, op-rod on the right, gas cylinder under the muzzle
-function buildGarand(){const L=[],wd=0x7b4a28,wd2=0x6a3e20,wd3=0x5a341c;
-  L.push(prof([[-0.425,-0.028],[-0.2,-0.016],[-0.085,-0.028],[-0.06,-0.024],[0.15,-0.024],[0.15,-0.064],[0.03,-0.066],[-0.025,-0.07],[-0.055,-0.104],[-0.105,-0.1],[-0.16,-0.074],[-0.425,-0.172]],0.044,wd));
-  L.push(prof([[-0.38,-0.03],[-0.22,-0.02],[-0.22,-0.03],[-0.38,-0.045]],0.046,wd2));
-  L.push(boxUV(0.14,0.53,-0.054,-0.008,0.036,wd));L.push(boxUV(0.14,0.32,0.002,0.03,0.031,wd2),boxUV(0.36,0.52,0.002,0.028,0.03,wd2));
-  L.push(boxUV(0.315,0.365,-0.058,0.033,0.04,PK2),boxUV(0.52,0.535,-0.058,0.033,0.04,PK2));
+function buildGarand(){const L=[],wd=0x7c3b1c,wd2=0x6c3218,wd3=0x55270f;
+  // stock as in the Undead Frontline Garand: straight comb sloping gently to a slim butt, soft semi-pistol grip, long wood forend
+  L.push(prof([[-0.432,-0.042],[-0.25,-0.032],[-0.085,-0.027],[-0.06,-0.024],[0.15,-0.024],[0.15,-0.062],[0.03,-0.064],[-0.02,-0.068],[-0.048,-0.088],[-0.082,-0.097],[-0.118,-0.093],[-0.2,-0.104],[-0.33,-0.134],[-0.432,-0.16]],0.044,wd));
+  L.push(prof([[-0.4,-0.04],[-0.24,-0.031],[-0.24,-0.037],[-0.4,-0.05]],0.046,wd2));
+  L.push(prof([[0.14,-0.008],[0.655,-0.008],[0.655,-0.04],[0.62,-0.048],[0.3,-0.056],[0.14,-0.056]],0.036,wd));
+  L.push(boxUV(0.14,0.325,0.002,0.03,0.031,wd2),boxUV(0.36,0.645,0.002,0.026,0.029,wd2));
+  L.push(boxUV(0.328,0.352,-0.06,0.033,0.04,PK2),boxUV(0.645,0.668,-0.05,0.03,0.036,PK2));
   // receiver: open top with the follower slot showing, bolt, clip latch
   L.push(boxUV(-0.07,0.145,-0.03,0.017,0.037,PK),boxUV(-0.07,0.0,0.017,0.026,0.037,PK),boxUV(0.08,0.145,0.017,0.027,0.036,PK));
   L.push(boxUV(0.0,0.08,0.012,0.02,0.026,0x0c0c0c),boxUV(0.0,0.08,0.017,0.026,0.006,PK,0.0155),boxUV(0.0,0.08,0.017,0.026,0.006,PK,-0.0155));
@@ -747,21 +749,33 @@ function buildGarand(){const L=[],wd=0x7b4a28,wd2=0x6a3e20,wd3=0x5a341c;
   for(const sx of[-1,1])L.push(part(CY(.011,.011,.008,12),PK,sx*.024,.034,0.067,0,0,Math.PI/2),part(CY(.006,.006,.006,8),0x22231f,sx*.03,.034,0.067,0,0,Math.PI/2));
   // barrel, op-rod and its spring tube, gas cylinder with the front sight and bayonet lug, gas plug
   L.push(cylZ(.0098,.0092,PKd,0.145,0.8,0.006,0,10));L.push(cylZ(.0042,.0042,PK,0.14,0.62,-0.009,0.02,6));
-  L.push(cylZ(.016,.016,PK,0.6,0.79,-0.007,0,12),cylZ(.012,.012,PK2,0.79,0.805,-0.007,0,10),boxUV(0.735,0.775,-0.036,-0.018,0.016,PK),boxUV(0.6,0.63,-0.03,-0.012,0.04,PK));
+  L.push(cylZ(.016,.016,PK,0.668,0.79,-0.007,0,12),cylZ(.012,.012,PK2,0.79,0.805,-0.007,0,10),boxUV(0.735,0.775,-0.036,-0.018,0.016,PK),boxUV(0.672,0.69,-0.03,-0.012,0.04,PK));
   L.push(boxUV(0.735,0.775,0.009,0.03,0.026,PK),boxUV(0.742,0.77,0.03,0.054,0.0035,PK,0.0105),boxUV(0.742,0.77,0.03,0.054,0.0035,PK,-0.0105),boxUV(0.752,0.758,0.03,0.0485,0.004,PK));
   swivel(L,0,-0.045,0.62);
   // trigger guard housing with the safety, butt plate with trapdoor, rear swivel
   L.push(boxUV(-0.065,0.0,-0.086,-0.08,0.008,PK),boxUV(-0.004,0.004,-0.086,-0.055,0.008,PK),boxUV(-0.07,-0.062,-0.086,-0.058,0.008,PK),boxUV(-0.038,-0.028,-0.078,-0.05,0.005,0x2a2a2a),boxUV(0.004,0.012,-0.06,-0.045,0.014,PK));
-  L.push(boxUV(-0.437,-0.423,-0.178,-0.022,0.046,PK2),boxUV(-0.436,-0.432,-0.11,-0.07,0.03,0x4a4c48));swivel(L,0,-0.135,0.32);
+  L.push(boxUV(-0.444,-0.43,-0.164,-0.039,0.046,PK2),boxUV(-0.443,-0.439,-0.12,-0.08,0.03,0x4a4c48));swivel(L,0,-0.135,0.32);
   for(let i=0;i<3;i++)L.push(boxUV(0.18+i*0.04,0.19+i*0.04,0.029,0.031,0.03,wd3));
   return merge(L);}
 // the op-rod handle (animated separately in the first-person view)
 const OPRODG=merge([part(BX(.012,.014,.03),PK2,0,0,0),part(BX(.016,.01,.012),PK2,.008,.005,-.006),cylZ(.0042,.0042,PK,0.0,0.12,0,-.006,6)]);
-// en-bloc clip with 8 rounds (rows of 4, staggered)
-const ENBLOC=merge([part(BX(.024,.04,.064),0x6a6c64,0,0,0),part(BX(.026,.004,.066),0x5a5c56,0,-.02,0),
-  ...[0,1,2,3,4,5,6,7].map(i=>part(CY(.0058,.0058,.06,7),BRS,(i%2?.0055:-.0055),.006+((i/2)|0)*.0105,-.0,Math.PI/2,0,0)),...[0,1,2,3,4,5,6,7].map(i=>part(CY(.0018,.0052,.022,7),0x9a6a3a,(i%2?.0055:-.0055),.006+((i/2)|0)*.0105,-.041,Math.PI/2,0,0))]);
+// en-bloc clip with 8 rounds: a thin parkerized steel sleeve (ribbed side walls, folded lips top and bottom, joined at the rear)
+// holding two staggered stacks of .30-06: rimless brass cases with a shoulder and neck, copper-jacketed pointed bullets
+function enblocClip(L){const st=0x3b3d38,st2=0x4a4c46;
+  for(const sx of[-1,1]){const x=sx*.0124;
+    L.push(part(BX(.0011,.035,.054),st,x,.0185,.0045));
+    for(const rz of[.021,-.008])L.push(part(BX(.0016,.027,.0035),st2,x+sx*.0005,.0185,rz));
+    L.push(part(BX(.0038,.0011,.052),st,sx*.0104,.0361,.0045),part(BX(.0038,.0011,.052),st,sx*.0104,.0009,.0045));}
+  L.push(part(BX(.026,.0011,.004),st,0,.0361,.0305),part(BX(.026,.0011,.004),st,0,.0009,.0305),part(BX(.0011,.035,.004),st,0,.0185,.0318));}
+function garandRound(L,x,y){const cu=0x9a5634;
+  L.push(part(CY(.0057,.0057,.0022,10),0xb88f3c,x,y,.0312,Math.PI/2,0,0));
+  L.push(part(CY(.0054,.0058,.044,10),BRS,x,y,.008,Math.PI/2,0,0));
+  L.push(part(CY(.0036,.0054,.005,10),BRS,x,y,-.0165,Math.PI/2,0,0));
+  L.push(part(CY(.0036,.0036,.008,10),BRS,x,y,-.023,Math.PI/2,0,0));
+  L.push(part(CY(.0031,.0031,.004,10),cu,x,y,-.029,Math.PI/2,0,0),part(CY(.0004,.0031,.017,10),cu,x,y,-.0395,Math.PI/2,0,0));}
+const ENBLOC=(()=>{const L=[];enblocClip(L);for(let i=0;i<8;i++)garandRound(L,(i%2?.0055:-.0055),.006+((i/2)|0)*.0099);return merge(L);})();
 const GBOLT=merge([part(BX(.022,.011,.05),0x45473f,0,0,0),part(BX(.006,.008,.03),0x55574f,.0,.006,.005),part(BX(.01,.008,.012),0x45473f,.014,-.002,.012)]);
-const ENBLOC_E=merge([part(BX(.024,.04,.064),0x6a6c64,0,0,0),part(BX(.026,.004,.066),0x5a5c56,0,-.02,0),part(BX(.02,.036,.06),0x111111,0,.003,0)]);
+const ENBLOC_E=(()=>{const L=[];enblocClip(L);return merge(L);})();
 // ---- M1 Carbine: slim stock, round receiver with the slide on the right, 15-round box, flip aperture, bayonet-band
 // ---- BAR M1918A2: long receiver, gas cylinder under the barrel, flash hider, bipod, carry handle-less, 20-rd box
 // ---- Thompson M1A1: flat-top receiver, side charging handle, finned-less barrel, horizontal foregrip, 30-rd stick
@@ -1154,7 +1168,7 @@ const WT={
   flamde:{name:'FLAMMENWERFER 41',mag:100,res:0,rate:.06,dmg:0,head:0,spread:.02,ads:.02,auto:true,reload:1,fov:68,recoil:0,snd:'flame',flame:true,slow:.8,sight:[0,-.08,-.36],hip:[.15,-.15,-.42]},
   sniper:{name:'M1903A4 SPRINGFIELD',mag:10,res:40,rate:1.2,dmg:150,head:300,spread:.012,ads:0,auto:false,reload:2.8,fov:9,recoil:.05,bolt:true,scope:true,snd:'rifle',sight:[0,-.08,-.25],hip:[.15,-.17,-.4]},
   thompson:{name:'THOMPSON M1A1',mag:30,res:120,rate:.085,dmg:44,head:110,spread:.03,ads:.01,auto:true,reload:2.8,fov:58,recoil:.013,snd:'smg',sight:[0,-.05,-.135],hip:[.14,-.13,-.34]},
-  garand:{name:'M1 GARAND',mag:8,res:48,rate:.2,dmg:95,head:220,spread:.012,ads:.002,auto:false,reload:2.9,fov:34,recoil:.035,snd:'rifle',sight:[0,-.0485,-.207],hip:[.15,-.17,-.4]},
+  garand:{name:'M1 GARAND',mag:8,res:48,rate:.2,dmg:95,head:220,spread:.012,ads:.002,auto:false,reload:2.9,fov:50,recoil:.035,snd:'rifle',sight:[0,-.0485,-.31],hip:[.15,-.17,-.4]},
   carbine:{name:'M1 CARBINE',mag:15,res:75,rate:.15,dmg:60,head:150,spread:.018,ads:.004,auto:false,reload:2.4,fov:40,recoil:.02,snd:'carb',sight:[0,-.0415,-.185],hip:[.14,-.15,-.36]},
   bar:{name:'M1918 BAR',mag:20,res:120,rate:.1,dmg:75,head:180,spread:.022,ads:.006,auto:true,reload:3.0,fov:46,recoil:.022,snd:'lmg',slow:.85,sight:[0,-.056,-.2],hip:[.14,-.13,-.36]},
   bazooka:{name:'M1 BAZOOKA',mag:1,res:5,rate:1,dmg:0,head:0,spread:.01,ads:.004,auto:false,reload:3.5,fov:50,recoil:.06,snd:'piat',proj:true,slow:.85,sight:[-.06,-.1,-.4],hip:[.16,-.12,-.45]},
@@ -1186,6 +1200,9 @@ const WT={
   liberator:{name:'FP-45 LIBERATOR',mag:1,res:10,rate:.5,dmg:70,head:150,spread:.04,ads:.02,auto:false,reload:2.6,fov:62,recoil:.06,snd:'carb',sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]},
   hipower:{name:'BROWNING HI-POWER',mag:13,res:52,rate:.14,dmg:42,head:108,spread:.02,ads:.006,auto:false,reload:2.1,fov:60,recoil:.025,snd:'carb',sight:[0,-.0415,-.36],hip:[.13,-.15,-.36]}
 };
+// Undead-Frontline style aiming: the gun sits further out in front of the eye with a lighter zoom, so the sights are small and the target area stays visible
+const PISTOLS=new Set(['m1911','m1917','luger','p38','victory','hdm','liberator']);
+for(const k in WT){const w=WT[k];if(!w.sight||w.fov<15||k==='garand'||w.sight[0]!==0)continue;w.sight=[0,w.sight[1],w.sight[2]-(PISTOLS.has(k)?0:.09)];if(w.fov<50)w.fov=Math.min(52,w.fov+16);}
 const WKEYS=Object.keys(WG);
 
 // ================= SOLDIER PART GEOMETRIES =================
@@ -2675,7 +2692,7 @@ function playerShoot(){if(handsBusy())return;
   else if(wh.length){if(end.z>SH-7&&end.y<.5)splash(end.x,end.z,false);else puff(end.x,end.y,end.z,end.y>3?0x9a978c:0x9b8a6c,3,.6);}
   const g=VMS[w.t];const mw=v3.copy(g.userData.muzzle).applyMatrix4(g.matrixWorld);
   tracer(mw,end,0xffe8b0);
-  const GRD=w.t==='garand';mflash.position.copy(g.userData.muzzle).applyMatrix4(g.matrix);mflash.scale.setScalar(GRD?.5:d.bolt?.32:.22);mflash.material.rotation=Math.random()*TAU;mflash.visible=true;mflashT=GRD?.07:.045;
+  const GRD=w.t==='garand';mflash.position.copy(g.userData.muzzle).applyMatrix4(g.matrix);mflash.scale.setScalar(GRD?.5:d.bolt?.42:d.auto?.3:.34);mflash.material.rotation=Math.random()*TAU;mflash.visible=true;mflashT=GRD?.07:.045;
   if(GRD&&adsT<.5)puff(mw.x,mw.y,mw.z,0xb8b2a4,2,.3);
   mlight.intensity=GRD?2.5:2.2;kick=1;P.pitch=clamp(P.pitch+d.recoil*(aiming?.6:1),-1.45,1.45);P.yaw+=rand(-.004,.004);
   if(d.bolt){boltT=.95;sfx.bolt();}else ejectCase(w.t);if((w.t==='garand'||w.t==='m1c')&&w.cur>0)VMS[w.t].userData.cyc=.09;
@@ -2935,26 +2952,26 @@ function updateWeapon(dt){
   if(w.cur===0&&w.res>0&&reloading<=0&&fireCD<=0&&!triggerHeld)startReload();
   adsT=lerp(adsT,(aiming&&reloading<=0&&swapT<=0&&!P.sprint&&P.busy<=0)?1:0,Math.min(1,dt*12));
   const fov=lerp(75,d.fov,adsT);if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}
-  const GRD=w.t==='garand';kick=Math.max(0,kick-dt*(d.bolt?5:GRD?5.5:14));
+  const GRD=w.t==='garand',RKP=PISTOLS.has(w.t)?[.045,.3,.02,.04,9]:d.bolt?[.08,.2,.02,.04,5]:d.auto?[.035,.07,.008,.015,14]:[.07,.22,.022,.045,5.5];kick=Math.max(0,kick-dt*RKP[4]);
   const g=VMS[w.t];
   let x=lerp(d.hip[0],d.sight[0],adsT),y=lerp(d.hip[1],d.sight[1],adsT)-.45*Math.max(nadeDip(),kitDip(),canDip(),catchDip()),z=lerp(d.hip[2],d.sight[2],adsT);
   const bobA=P.moving?(P.sprint?1.6:1)*(1-adsT*.85):0;
   x+=Math.cos(P.bob*.5)*.012*bobA;y+=Math.abs(Math.sin(P.bob*.5))*.014*bobA;
-  const gk=GRD?(kick>.8?(1-kick)/.2:kick/.8)*(1-adsT*.45):0;// garand: the kick rises over a few frames, then settles
-  z+=GRD?gk*.075:kick*(d.bolt?.06:.025);y+=GRD?gk*.025:kick*.008;
-  let rxx=GRD?gk*.24:kick*(d.bolt?.1:.035),ryy=lerp(.06,0,adsT),rzz=GRD?gk*.05:0;
+  const gk=(kick>.8?(1-kick)/.2:kick/.8)*(1-adsT*.45);// the kick rises over a few frames, then settles
+  z+=gk*RKP[0];y+=gk*RKP[2];
+  let rxx=gk*RKP[1],ryy=lerp(.06,0,adsT),rzz=gk*RKP[3];
   const VU=VMS[w.t].userData;
   updateEJ(dt);
   if(VU.mag){VU.mag.visible=true;VU.mag.position.set(0,0,0);}if(VU.clip){VU.clip.visible=(w.t==='garand'||w.t==='m1c')&&w.cur>0;if(VU.clip.visible)VU.clip.position.copy(VU.cb);}VU.rh.visible=false;if(VU.bomb)VU.bomb.visible=false;VU.rh.rotation.set(0,0,0);
   if(VU.oprod){let o=w.cur===0?-.03:-.1;if(VU.cyc>0){VU.cyc-=dt;o=-.1+Math.sin(Math.max(0,VU.cyc)/.09*Math.PI)*.07;}VU.oprod.position.z=o;VU.gbolt.position.z=-.025+(o+.1)/.07*.05;}
   const RE=(t,a,b)=>clamp((t-a)/(b-a),0,1),EZ=u=>u*u*u*(u*(u*6-15)+10);const RP=(pose,px,py,pz,ax,ay,az)=>{x=lerp(x,px,pose);y=lerp(y,py,pose);z=lerp(z,pz,pose);rxx+=ax*pose;ryy+=ay*pose;rzz+=az*pose;};
   if(reloading>0){const t=clamp(1-reloading/d.reload,0,1),bump=Math.sin(t*Math.PI),rt=VU.rt;
-    if(rt==='mag'){const pose=EZ(RE(t,0,.12))*(1-EZ(RE(t,.9,1)));RP(pose,.05,.02,-.46,.0,.8,.15);
+    if(rt==='mag'){const pose=EZ(RE(t,0,.12))*(1-EZ(RE(t,.9,1)));RP(pose,.02,-.01,-.44,.32,.75,.7);
       const md=VU.mdir,ho=VU.hoff,sp=VU.mag.position;let dist=0;
       if(t<.12){VU.rh.visible=true;const u=EZ(RE(t,0,.12));VU.rh.position.copy(md).multiplyScalar(.35*(1-u)).add(ho);}
       else if(t<.3){dist=EZ(RE(t,.12,.3))*.2;sp.copy(md).multiplyScalar(dist);VU.rh.visible=true;VU.rh.position.copy(sp).add(ho);
         if(!VU.s1){VU.s1=1;sfx.click();}}
-      else if(t<.44){VU.mag.visible=false;if(!VU.dropped){VU.dropped=1;ejSpawn(MAGG[w.t].g,w.t,[md.x*.2,md.y*.2,md.z*.2],[md.x*.6+.2,-1.2,md.z*.6],{spin:.25,life:.9,grav:4});}
+      else if(t<.44){VU.mag.visible=false;if(!VU.dropped){VU.dropped=1;ejSpawn(MAGG[w.t].g,w.t,[md.x*.2,md.y*.2,md.z*.2],[-1.5,.7,md.z*.6-.2],{spin:.45,life:1.1,grav:4});}
         const u=RE(t,.3,.44);VU.rh.visible=u>.5;VU.rh.position.copy(md).multiplyScalar(.5-(u-.5)*.3).add(ho);}
       else if(t<.64){const u=EZ(RE(t,.44,.64));dist=.42*(1-u)+.07*u;sp.copy(md).multiplyScalar(dist);VU.rh.visible=true;VU.rh.position.copy(sp).add(ho);}
       else if(t<.72){const u=RE(t,.64,.72);dist=.07*(1-u*u);sp.copy(md).multiplyScalar(dist);VU.rh.visible=true;VU.rh.position.copy(sp).add(ho);if(u>.9&&!VU.s2){VU.s2=1;tone(500,.09,.06,'square');tone(300,.06,.05,'square');shake+=.02;}}
