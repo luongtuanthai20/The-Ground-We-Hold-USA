@@ -1156,7 +1156,14 @@ function buildBAR(){const L=[],wd=0x6a3e22,wd2=0x56331b,bl=0x2b2d29,bl2=0x383a35
   L.push(boxUV(-0.11,-0.07,0.032,0.04,0.03,bl2),boxUV(-0.1,-0.08,0.04,0.068,0.004,bl2,0.0095),boxUV(-0.1,-0.08,0.04,0.068,0.004,bl2,-0.0095),part(new THREE.TorusGeometry(.0072,.0018,6,18),0x1d1e20,0,0.056,0.09),part(BX(.012,.008,.004),bl2,0,.046,.09));
   return merge(L);}
 
-LOWW=true;const WG={ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),shotgun:buildShotgun(),m1911:buildM1911(),flamer:buildFlamer(),flamde:buildFlamde(),bazooka:buildBazooka(),garand:buildGarand(),carbine:buildCarbine(),bar:buildBAR(),pf:buildPF(),enfield:buildEnfield(),sniper:buildSpringfield(),thompson:buildThompson(),piat:buildPIAT(),kar:buildKar(),sten:buildSten(),bren:buildBren(),mp40:buildMP40(),mg42:buildMG42(),m1928:buildM1928(),spring:buildSpring1903(),m1c:buildM1C(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),m1919:buildM1919(),m1917:buildM1917(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),w12:buildW12(),auto5:buildAuto5(),m2carb:buildM2Carb(),m1917e:buildM1917E(),udm42:buildUDM42(),jlmg:buildJLMG(),victory:buildVictory(),hdm:buildHDM(),liberator:buildLiberator()};LOWW=false;
+
+// gun finish like The Undead Frontline: oiled reddish walnut wood and dark blued steel
+function tufFinish(g){const c=g.attributes.color;if(!c||g.userData.tuf)return g;g.userData.tuf=1;const col=new THREE.Color(),hsl={};
+  for(let i=0;i<c.count;i++){col.setRGB(c.getX(i),c.getY(i),c.getZ(i));col.getHSL(hsl);
+    if(hsl.h>.03&&hsl.h<.13&&hsl.s>.28&&hsl.l>.08&&hsl.l<.45){col.setHSL(.042+(hsl.h-.08)*.25,Math.min(.72,hsl.s*1.18),hsl.l*.98);}
+    else if(hsl.s<.14&&hsl.l<.3){col.setHSL(.6,.1,hsl.l*.95);}
+    c.setXYZ(i,col.r,col.g,col.b);}c.needsUpdate=true;return g;}
+LOWW=true;const WG={ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),shotgun:buildShotgun(),m1911:buildM1911(),flamer:buildFlamer(),flamde:buildFlamde(),bazooka:buildBazooka(),garand:buildGarand(),carbine:buildCarbine(),bar:buildBAR(),pf:buildPF(),enfield:buildEnfield(),sniper:buildSpringfield(),thompson:buildThompson(),piat:buildPIAT(),kar:buildKar(),sten:buildSten(),bren:buildBren(),mp40:buildMP40(),mg42:buildMG42(),m1928:buildM1928(),spring:buildSpring1903(),m1c:buildM1C(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),m1919:buildM1919(),m1917:buildM1917(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),w12:buildW12(),auto5:buildAuto5(),m2carb:buildM2Carb(),m1917e:buildM1917E(),udm42:buildUDM42(),jlmg:buildJLMG(),victory:buildVictory(),hdm:buildHDM(),liberator:buildLiberator()};LOWW=false;for(const k in WG)tufFinish(WG[k]);
 const WT={
   ppsh:{name:'PPSh-41 (CAPTURED)',mag:71,res:142,rate:.065,dmg:40,head:105,spread:.034,ads:.012,auto:true,reload:3.2,fov:58,recoil:.011,snd:'smg',sight:[0,-.042,-.3],hip:[.14,-.13,-.34]},
   stg44:{name:'STURMGEWEHR 44',mag:30,res:120,rate:.11,dmg:62,head:150,spread:.02,ads:.005,auto:true,reload:2.6,fov:46,recoil:.016,snd:'lmg',sight:[0,-.052,-.3],hip:[.14,-.13,-.36]},
@@ -1202,7 +1209,7 @@ const WT={
 };
 // Undead-Frontline style aiming: the gun sits further out in front of the eye with a lighter zoom, so the sights are small and the target area stays visible
 const PISTOLS=new Set(['m1911','m1917','luger','p38','victory','hdm','liberator']);
-for(const k in WT){const w=WT[k];if(!w.sight||w.fov<15||k==='garand'||w.sight[0]!==0)continue;w.sight=[0,w.sight[1],w.sight[2]-(PISTOLS.has(k)?0:.09)];if(w.fov<50)w.fov=Math.min(52,w.fov+16);}
+for(const k in WT){const w=WT[k];if(!w.sight||w.fov<15||k==='garand'||w.sight[0]!==0)continue;w.sight=[0,w.sight[1],w.sight[2]-(PISTOLS.has(k)?0:w.bolt?.03:.09)];if(w.fov<50)w.fov=Math.min(52,w.fov+16);}
 const WKEYS=Object.keys(WG);
 
 // ================= SOLDIER PART GEOMETRIES =================
@@ -2319,7 +2326,7 @@ function resetGame(){clearFlyHelms();nadeT=-1;kitT=-1;gnCD=8;
 const vm=new THREE.Group();camera.add(vm);
 const vmMat=wpnMat();vmMat.fog=false;
 const VMS={};
-NOMAG=true;NOBOLT=true;const VMG={mg42:buildMG42({vm:true,noBelt:true}),m2carb:buildM2Carb(),m1917e:buildM1917E(),udm42:buildUDM42(),hdm:buildHDM(),m1928:buildM1928(),spring:buildSpring1903(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),m1911:buildM1911(),kar:buildKar(),enfield:buildEnfield(),sniper:buildSpringfield(),sten:buildSten(),mp40:buildMP40(),thompson:buildThompson(),bren:buildBren(),carbine:buildCarbine(),bar:buildBAR()};NOMAG=false;NOBOLT=false;VMG.mg42=buildMG42();
+NOMAG=true;NOBOLT=true;const VMG={mg42:buildMG42({vm:true,noBelt:true}),m2carb:buildM2Carb(),m1917e:buildM1917E(),udm42:buildUDM42(),hdm:buildHDM(),m1928:buildM1928(),spring:buildSpring1903(),carbpara:buildCarbinePara(),johnson:buildJohnson(),reising:buildReising(),luger:buildLuger(),p38:buildP38(),hipower:buildHiPower(),ppsh:buildPPSh(),stg44:buildSTG(),g43:buildG43(),m3:buildM3(),m1911:buildM1911(),kar:buildKar(),enfield:buildEnfield(),sniper:buildSpringfield(),sten:buildSten(),mp40:buildMP40(),thompson:buildThompson(),bren:buildBren(),carbine:buildCarbine(),bar:buildBAR()};for(const k in VMG)if(VMG[k]&&VMG[k].attributes)tufFinish(VMG[k]);NOMAG=false;NOBOLT=false;VMG.mg42=buildMG42();
 const BOLTG=merge([part(CY(.008,.008,.075,6),0x4a4c50,0.038,0,0,0,0,Math.PI/2),part(SP(.016,8,6),0x55575b,0.075,0,0),cylZ(.009,.009,C.met,-0.06,0.06,0,-0.03)]);
 const MGCOVER=merge([boxUV(-0.2,0.0,0.0,0.018,0.054,0x252629),boxUV(-0.05,0.0,0.018,0.022,0.04,0x252629),boxUV(-0.2,-0.17,0.0,0.012,0.058,0x252629)]);
 const MGBELT=(()=>{const L=[];ammoBelt(L,-0.055,0.012,0.035,9,-1,.1,.08,.057);return merge(L);})();
