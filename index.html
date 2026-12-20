@@ -2540,8 +2540,11 @@ const v1=new THREE.Vector3(),v2=new THREE.Vector3(),v3=new THREE.Vector3(),v4=ne
 const PT={p:true};
 function playerHead(o){return o.set(P.x,P.y+P.eye,P.z);}
 function allyHead(a,o){return o.set(a.x,a.y+lerp(1.62,1.15,a.cr),a.z);}
+// D-Day: tucked in at the wire under the sand bank you are out of the Germans' sight. Only artillery can reach you there
+function atSeawall(){return MISSION!=='cobra'&&state==='play'&&P.z<-33.2&&P.z>-38.6;}
 function hurtPlayer(d,why){
   if(P.dead||intro||P.inv2>gameTime)return;
+  if(atSeawall()&&why!=='KILLED BY ARTILLERY'&&!P.crime)return;
   P.hp-=d;P.lastHurt=gameTime;dmgFlash=Math.min(1,dmgFlash+d/40);shake+=0.25;sfx.hurt();
   if(P.hp<=0){P.hp=0;P.dead=true;P.dT=0;P.dk=null;P.death=why||'THE BEACH STILL NEEDS YOU';triggerHeld=false;aiming=false;}
 }
@@ -2770,7 +2773,7 @@ function releaseNade(dropped){
 const STICKG=merge([part(CY(.013,.013,.27,8),0x7a5a36,0,-.13,0),part(CY(.035,.035,.1,10),0x55594c,0,.04,0),part(CY(.015,.015,.02,8),0x777777,0,-.27,0)]);
 let gnCD=8;
 function germanNades(dt){
-  gnCD-=dt;if(gnCD>0||P.dead||intro||state!=='play')return;gnCD=MISSION==='cobra'?rand(34,52):rand(9,15);
+  gnCD-=dt;if(gnCD>0||P.dead||intro||state!=='play'||atSeawall())return;gnCD=MISSION==='cobra'?rand(34,52):rand(9,15);
   let best=null,bd=1e9;
   for(const g of germans){if(!g.alive||g.surr||g.dormant||g.fti!=null||g.kind==='crew'||g.kind==='nest'||g.kind==='at'||(g.nCD||0)>gameTime)continue;const d=Math.hypot(P.x-g.x,P.z-g.z);if(d>7&&d<27&&d<bd){bd=d;best=g;}}
   if(!best)return;best.nCD=gameTime+(MISSION==='cobra'?rand(70,100):rand(28,40));
@@ -3420,6 +3423,7 @@ function updateRockets(dt){
   }
 }
 function updateArtillery(dt){
+  beachArtillery(dt);
   for(let i=shells.length-1;i>=0;i--){const s=shells[i];s.t-=dt;
     if(!s.wh&&s.t<1.1){s.wh=true;if(Math.hypot(s.x-P.x,s.z-P.z)<50)sfx.whistle();}
     if(s.t<=0){shells.splice(i,1);const gy=groundY(s.x,s.z);if(MISSION==='cobra'){addCrater(s.x,s.z);if(Math.hypot(P.x-s.x,P.z-s.z)<9&&!P.dead&&!P.ride){hurtPlayer(Math.max(0,45-Math.hypot(P.x-s.x,P.z-s.z)*5)*(holeDepth(P.x,P.z)>.6?.3:1),'KILLED BY ARTILLERY');}explode(s.x,gy,s.z,{big:true,r:6,dmg:110,allies:true});for(const t of tanks)if(!t.dead&&Math.hypot(t.x-s.x,t.z-s.z)<2.6)damageTank(t,70);continue;}explode(s.x,gy,s.z,{big:true,r:6,dmg:110,player:true,allies:true,why:'KILLED BY ARTILLERY'});for(const t of tanks)if(!t.dead&&Math.hypot(t.x-s.x,t.z-s.z)<2.6)damageTank(t,70);}}
@@ -3436,6 +3440,13 @@ function updateArtillery(dt){
   sfx.boom(Math.hypot(P.x-hb.x,P.z-hb.z)*.7);
   shells.push({x,z,t:2.2,wh:false});}
 }
+// D-Day: German guns inland keep shelling the beach and the wire, the one thing that can still hit you at the sand bank
+function beachArtillery(dt){
+  if(MISSION==='cobra'||state!=='play'||intro||gameTime<openFire+8||phase>=5)return;
+  artT-=dt;if(artT>0)return;artT=rand(8,15);let x,z;
+  if(!P.dead&&P.z>-39&&Math.random()<(atSeawall()?.45:.3)){x=P.x+rand(-7,7);z=P.z+rand(-5,5);}
+  else{const a=beachList[(Math.random()*beachList.length)|0];if(a){x=a.x+rand(-4,4);z=a.z+rand(-4,4);}else{x=rand(-40,40);z=rand(-36,SH-8);}}
+  z=Math.max(z,-38.2);shells.push({x,z,t:2.4,wh:false});if(!hint.dArt){hint.dArt=1;radio('Artillery! Keep your heads down at the wire!',3);}}
 function _unusedArt(){let x=0,z=0;
   shells.push({x,z,t:2.2,wh:false});
 }
