@@ -1722,15 +1722,15 @@ function blockyHeadGeo(ca,v){
   g.userData.mat=new THREE.MeshLambertMaterial({map:blockyFaceTex(ca,v)});return g;
 }
 function blockyGeos(ca,U){const BX=(w,h,d)=>Math.min(w,h,d)<.07||w*h*d<.0016?new THREE.BoxGeometry(w,h,d):RBX(w,h,d,Math.min(.03,Math.min(w,h,d)*.16),2);
-  const uni=U?U.uni:ca?0xa58f66:0x646b5e,uniD=U?U.uniD:ca?0x8a7550:0x51574b,web=ca?0x6e6a48:0x2a241e,skin=0xf0c79c,boot=ca?0x4a3220:0x161514,hel=ca?0x5a5e3e:0x3c403a,pants=U?U.pants:ca?0x76664a:0x646b5e;
+  const uni=U?U.uni:ca?0xbcb090:0x5f6552,uniD=U?U.uniD:ca?0xa09474:0x4c5243,web=ca?0x8c8262:0x5a3b22,skin=0xf0c79c,boot=ca?0x3a2818:0x141312,hel=ca?0x464a3a:0x3e4238,pants=U?U.pants:ca?0xb6aa8a:0x5f6552;
   const half=r=>new THREE.SphereGeometry(r,20,8,0,TAU,0,Math.PI/2);
-  const hips=[part(BX(.6,.22,.3),uni,0,0,0),part(BX(.62,.07,.32),web,0,.08,0),part(BX(.08,.06,.02),0x9a8a5a,0,.08,-.17)];
+  const hips=[part(BX(.6,.22,.3),uni,0,0,0),part(BX(.62,.07,.32),ca?web:0x1c1a18,0,.08,0),part(BX(.08,.06,.02),ca?0x9a8a5a:0x8a8a80,0,.08,-.17)];
   if(ca){// cartridge belt with its ammunition pockets, snaps, the first-aid pouch and canteen
     for(const x of[-.24,-.12,.12,.24])hips.push(part(BX(.1,.11,.07),web,x,.04,-.18),part(BX(.104,.035,.075),0x5e5a3c,x,.09,-.182),part(CY(.008,.008,.008,6),0x8a7a4a,x,.08,-.22,Math.PI/2,0,0));
     hips.push(part(BX(.08,.08,.06),web,0,.05,-.18),part(CY(.06,.06,.17,10),0x5a5e40,.34,.0,.06),part(BX(.12,.12,.07),0x5e6040,-.32,.02,.08));}
-  else hips.push(part(BX(.15,.1,.07),0x2d2620,.18,.05,-.18),part(BX(.15,.1,.07),0x2d2620,-.18,.05,-.18),part(BX(.2,.17,.09),0x6e6a55,.3,-.02,.12),part(BX(.03,.25,.05),0x111111,-.32,-.08,.08,.2));
+  else hips.push(part(BX(.15,.1,.07),0x2a1d14,.18,.05,-.18),part(BX(.15,.1,.07),0x2a1d14,-.18,.05,-.18),part(BX(.2,.17,.09),0x6e6a55,.3,-.02,.12),part(BX(.03,.25,.05),0x111111,-.32,-.08,.08,.2));
   const torso=[part(BX(.6,.6,.3),uni,0,.3,0),part(BX(.6,.04,.3),uniD,0,.025,0)];
-  if(ca){const JP=!U||U===UNIC[0],pk=JP?uniD:uni;
+  if(ca){const JP=false,pk=uni;
     // slanted bellows chest pockets and big lower pockets, each with a flap and a snap; zip down the front; collar
     for(const sx of[-1,1]){torso.push(part(BX(.17,.15,.035),pk,sx*.15,.4,-.165,0,0,sx*.22),part(BX(.18,.05,.04),uniD,sx*.155,.48,-.17,0,0,sx*.22),part(CY(.012,.012,.01,8),0x2a2a22,sx*.15,.465,-.19,Math.PI/2,0,0),
       part(BX(.19,.17,.035),pk,sx*.16,.13,-.165),part(BX(.2,.05,.04),uniD,sx*.16,.22,-.17),part(CY(.012,.012,.01,8),0x2a2a22,sx*.16,.205,-.19,Math.PI/2,0,0));}
@@ -1739,12 +1739,12 @@ function blockyGeos(ca,U){const BX=(w,h,d)=>Math.min(w,h,d)<.07||w*h*d<.0016?new
     torso.push(part(BX(.06,.62,.02),web,.15,.3,-.19),part(BX(.06,.62,.02),web,-.15,.3,-.19),part(BX(.06,.3,.02),web,.1,.45,.19,0,0,-.35),part(BX(.06,.3,.02),web,-.1,.45,.19,0,0,.35),part(BX(.06,.32,.02),web,0,.18,.19),
       part(BX(.07,.035,.07),web,.15,.62,0),part(BX(.07,.035,.07),web,-.15,.62,0),part(BX(.03,.03,.012),0x8a8a7a,.15,.06,-.2),part(BX(.03,.03,.012),0x8a8a7a,-.15,.06,-.2),
       part(BX(.34,.26,.12),web,0,.38,.24),part(BX(.36,.06,.13),0x5e5a3c,0,.5,.24),part(BX(.07,.012,.04),0x6a6a60,-.17,.52,-.18,.3,0,.15),part(BX(.04,.14,.03),0x4a3020,-.17,.45,-.19,0,0,.15));}
-  else{torso.push(part(BX(.36,.08,.32),0x2f3a2c,0,.575,0),part(BX(.06,.035,.01),0x9a9a8a,.1,.565,-.165),part(BX(.06,.035,.01),0x9a9a8a,-.1,.565,-.165),part(BX(.06,.6,.02),0x2a241e,.13,.3,-.165,0,0,.12),part(BX(.06,.6,.02),0x2a241e,-.13,.3,-.165,0,0,-.12),...[0,1,2,3].map(k=>part(BX(.03,.03,.012),0x9a9a8a,0,.12+k*.12,-.158)),part(BX(.14,.12,.015),uniD,.17,.43,-.158),part(BX(.14,.12,.015),uniD,-.17,.43,-.158),part(CY(.07,.07,.3,10),0x5f6655,.1,.25,.2,0,0,.25),part(BX(.14,.16,.06),0x444a44,-.12,.42,.18));}
-  const JP=ca&&(!U||U===UNIC[0]),RE=0x6e6c4c;// reinforced elbows and knees on the jump suit
+  else{torso.push(part(BX(.36,.08,.32),0x3b4234,0,.575,0),part(BX(.06,.035,.01),0x9a9a8a,.1,.565,-.165),part(BX(.06,.035,.01),0x9a9a8a,-.1,.565,-.165),part(BX(.055,.26,.02),web,.1,.5,-.166,0,0,.42),part(BX(.055,.26,.02),web,-.1,.5,-.166,0,0,-.42),part(BX(.055,.36,.02),web,0,.2,-.166),part(CY(.035,.035,.016,14),0x9a7a40,0,.4,-.172,Math.PI/2,0,0),part(CY(.022,.022,.02,12),0x3b4234,0,.4,-.174,Math.PI/2,0,0),part(BX(.06,.62,.02),web,.13,.3,.165,0,0,-.12),part(BX(.06,.62,.02),web,-.13,.3,.165,0,0,.12),...[0,1,2,3].map(k=>part(BX(.03,.03,.012),0x9a9a8a,0,.12+k*.12,-.158)),part(BX(.14,.12,.015),uniD,.17,.43,-.158),part(BX(.14,.12,.015),uniD,-.17,.43,-.158),part(CY(.07,.07,.3,10),0x5f6655,.1,.25,.2,0,0,.25),part(BX(.14,.16,.06),0x444a44,-.12,.42,.18));}
+  const JP=false,RE=0x6e6c4c;// reinforced elbows and knees on the jump suit
   const uarm=[part(BX(.26,.33,.26),uni,0,-.15,0),part(BX(.265,.03,.265),uniD,0,-.27,0),...(JP?[part(BX(.266,.09,.266),RE,0,-.27,0)]:[])];
   const farm=[part(BX(.25,.22,.25),uni,0,-.11,0),part(BX(.255,.04,.255),uniD,0,-.21,0),part(BX(.235,.13,.235),skin,0,-.3,0),...(JP?[part(BX(.256,.08,.256),RE,0,-.03,0)]:[])];
   const thigh=[part(BX(.29,.46,.29),pants,0,-.22,0),...(ca?[part(BX(.2,.2,.035),JP?uniD:0x66583e,0,-.2,-.16),part(BX(.21,.05,.04),uniD,0,-.09,-.165),part(CY(.011,.011,.01,8),0x2a2a22,0,-.1,-.19,Math.PI/2,0,0),...(JP?[part(BX(.04,.18,.03),0x4a3020,.13,-.12,-.13)]:[])]:[])];
-  const shin=ca?[part(BX(.29,.18,.29),pants,0,-.09,0),...(JP?[part(BX(.296,.15,.296),RE,0,-.06,0)]:[]),part(BX(.305,.24,.305),0xb3a57a,0,-.29,0),part(BX(.3,.08,.34),boot,0,-.43,-.02)]:[part(BX(.29,.14,.29),uni,0,-.07,0),part(BX(.3,.28,.3),boot,0,-.28,0),part(BX(.3,.08,.34),boot,0,-.43,-.02)];
+  const shin=ca?[part(BX(.29,.18,.29),pants,0,-.09,0),...(JP?[part(BX(.296,.15,.296),RE,0,-.06,0)]:[]),part(BX(.305,.24,.305),U?0xb3a57a:0xb2a684,0,-.29,0),part(BX(.31,.1,.35),boot,0,-.42,-.02)]:[part(BX(.29,.14,.29),uni,0,-.07,0),part(BX(.3,.28,.3),boot,0,-.28,0),part(BX(.3,.08,.34),boot,0,-.43,-.02)];
   const head=ca?helmM1(.208,.298,hel,0x7a5432)
                :helmStahl(.235,.19,hel,0x1a1714);
   const out={};if(!U)for(let v=0;v<NFACE;v++)out['f'+v]=blockyHeadGeo(ca,v);
@@ -6239,7 +6239,7 @@ function loop(now){
 
 // ================= HOME PAGE: beach backdrop, Play Campaigns, Appearance, Shop =================
 const BOOTS=['M1938 Leggings','Corcoran Jump Boots','M1943 Buckle Boots','Shoepacs','M1944 Arctic Overshoes','German Jackboots','Puttees','10th Mountain Ski Boots'];
-const UNIC=[{n:'M1941 Field Jacket',uni:0xa58f66,uniD:0x8a7550,pants:0x76664a,sl:0xa48c62},{n:'M1943 Field Jacket',uni:0x6c6a48,uniD:0x57553a,pants:0x625f44,sl:0x6c6a48},{n:'HBT Fatigues',uni:0x5c6a4a,uniD:0x4a573b,pants:0x5c6a4a,sl:0x5c6a4a},
+const UNIC=[{n:"M1941 Field Jacket",uni:0xbcb090,uniD:0xa09474,pants:0xb6aa8a,sl:0xbcb090},{n:'M1943 Field Jacket',uni:0x6c6a48,uniD:0x57553a,pants:0x625f44,sl:0x6c6a48},{n:'HBT Fatigues',uni:0x5c6a4a,uniD:0x4a573b,pants:0x5c6a4a,sl:0x5c6a4a},
   {n:'M1942 Jump Suit',uni:0xb3a27a,uniD:0x9a8a62,pants:0xa8966c,sl:0xb3a27a},{n:'Tanker Jacket',uni:0x6e5e3e,uniD:0x5a4c30,pants:0x5a5038,sl:0x6e5e3e},{n:'Mackinaw Coat',uni:0x8e7d58,uniD:0x766848,pants:0x625f44,sl:0x8e7d58},
   {n:'Officer\'s Ike Jacket',uni:0x56482e,uniD:0x463a24,pants:0x9a8a78,sl:0x56482e},{n:'Snow Smock',uni:0xe6e4dc,uniD:0xcac8c0,pants:0xdcdad2,sl:0xe6e4dc}];
 const HATS=['M1 Helmet','M1 with Netting','Netting &amp; Leaves','Medic Helmet','Bareheaded','M2 Paratrooper Helmet','Ranger Helmet','Officer\'s Helmet','Knit Wool Cap','Garrison Cap','Tanker Helmet','Officer\'s Service Cap','MP Helmet','M1917A1 Kelly Helmet','HBT Field Cap','Jeep Cap','M1 with Burlap Cover','M1 Helmet Liner'];
@@ -6412,7 +6412,7 @@ function lookUI(){
   const PL=MISS.filter(m=>m.k in PROG),done=PL.filter(m=>PROG[m.k]).length,nxt=PL.find(m=>!PROG[m.k]);$('hProg').textContent=`BATTLES WON ${done} / ${PL.length}`+(nxt?` · NEXT: ${nxt.t.toUpperCase()}`:'');}
 function cycleLook(k,d){const n={hat:HATS.length,uni:UNIC.length,boot:BOOTS.length,face:NFACE}[k];let v=LOOK[k];for(let t=0;t<n;t++){v=(v+d+n)%n;if(k==='hat'&&!HAT_OK.includes(v))continue;if(k==='uni'&&!UNI_OK.includes(v))continue;if(k==='face'||ownsLook(k,v))break;}LOOK[k]=v;saveLook();lookUI();buildPreview();tone(520+d*60,.04,.05,'square');}
 function applyLookVM(){const sl=new THREE.Color(UNIC[LOOK.uni].sl),s0=new THREE.Color(0xa48c62);
-  for(const k in VMS){const U=VMS[k]&&VMS[k].userData;if(!U||!U.armsB)continue;for(const [mesh,key] of [[U.armsB,'c0'],[U.armsLB,'c1']]){if(!mesh)continue;const c=mesh.geometry.attributes.color;if(!c)continue;if(!U[key])U[key]=c.array.slice();const C0=U[key];
+  for(const k in VMS){const U=VMS[k]&&VMS[k].userData;if(!U||!U.armsB)continue;for(const [mesh,key] of [[U.armsB,'c0'],[U.armsLB,'c1'],[U.rh,'c2']]){if(!mesh)continue;const c=mesh.geometry.attributes.color;if(!c)continue;if(!U[key])U[key]=c.array.slice();const C0=U[key];
     for(let i=0;i<c.count;i++){const r=C0[i*3],g=C0[i*3+1],b=C0[i*3+2];if(Math.abs(r-s0.r)<.02&&Math.abs(g-s0.g)<.02&&Math.abs(b-s0.b)<.02)c.setXYZ(i,sl.r,sl.g,sl.b);else c.setXYZ(i,r,g,b);}c.needsUpdate=true;}}}
 function weaponThumb(k){if(HP.thumbs[k])return HP.thumbs[k];if(!ensureHP())return'';
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x554433,1.1));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(2,3,2);sc.add(dl);
