@@ -7084,12 +7084,12 @@ function angLerp(a,b,t){let d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU
 function mpSign(t){return t==='us'?1:-1;}
 function mpDeLineZ(x){const L=MPM.deLine;if(!L)return 36;for(let i=0;i<L.length-1;i++){const[ax,az]=L[i],[bx,bz]=L[i+1];if(az===bz&&x>=Math.min(ax,bx)&&x<=Math.max(ax,bx))return az;}return 36;}
 function mpSpawnPt(team){const M=MPM,s=M.spawns[team==='us'?0:1],sg=mpSign(team);const own=M.pts.filter(p=>p.own===sg&&!p.cont);
-  if(M.dday&&team==='de'&&!(own.length&&Math.random()<.35)){const x=rand(-226,226);return[x,mpDeLineZ(x)+rand(-.6,.6)];}
-  if(own.length&&Math.random()<.55){const p=own[(Math.random()*own.length)|0];return[p.x+rand(-12,12),p.z+sg*rand(18,28)];}
+  if(M.dday&&team==='de'&&!(own.length&&Math.random()<.35)){for(let k=0;k<12;k++){const x=rand(-226,226),z=mpDeLineZ(x);if(mpSafe(x,z,team,55))return[x,z+rand(-.6,.6)];}return[rand(-60,60),-390];}
+  const safe=own.filter(p=>mpSafe(p.x,p.z,team,95));if(safe.length&&Math.random()<.55){const p=safe[(Math.random()*safe.length)|0];return[p.x+rand(-12,12),p.z+sg*rand(18,28)];}
   return[s[0]+rand(-38,38),s[1]+rand(-10,10)];}
 function mpNewSoldier(id,team,w){const[x,z]=mpSpawnPt(team);const r=newRig(mpFac(team),w);r.hs=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
   return Object.assign(r,{mpId:id,mpW:w,team,alive:true,hp:100,x,z,nx:x,nz:z,y:mpY(x,z),yaw:team==='us'?0:Math.PI,nyaw:0,tx:x,tz:z,gx:x,gz:z,cr:0,aim:0,run:0,thinkT:Math.random()*.6,fireT:rand(1,3),tgt:null,respT:0,kind:'rifle',dT:0,surr:false,dormant:false,grp:9,st:'mp',off:false,bq:0,hold:0,spd:rand(3.3,4.3),shotN:0});}
-function mpRevive(s,x,z){if(!s.w&&s.mpW)giveWeapon(s,s.mpW);Object.assign(s,{alive:true,hp:100,fall:0,roll:0,dT:0,landed:false,fly:null,settled:false,lost:null,dA:null,pose:null,dpose:null,x,z,nx:x,nz:z,tx:x,tz:z,y:mpY(x,z),tgt:null,hold:0,run:0,cr:0,aim:0,lastHit:null,wnd:null,guard:null,obj:null,sleep:false,fallDir:1,hitP:null});writeRig(s);}
+function mpRevive(s,x,z){if(!s.w&&s.mpW)giveWeapon(s,s.mpW);Object.assign(s,{alive:true,hp:100,fall:0,roll:0,dT:0,landed:false,fly:null,settled:false,lost:null,dA:null,pose:null,dpose:null,x,z,nx:x,nz:z,tx:x,tz:z,y:mpY(x,z),tgt:null,hold:0,run:0,cr:0,aim:0,lastHit:null,wnd:null,guard:null,obj:null,charge:0,sleep:false,fallDir:1,hitP:null});writeRig(s);}
 // everything a soldier can shoot at, rebuilt a few times a second: AI soldiers, me, the other players
 function mpEntities(){const G=MPG;const E={us:[],de:[]};
   for(const s of G.S)if(s.alive&&!s.off)E[s.team].push({ref:s,x:s.x,z:s.z,y:s.y+1.25,cr:s.cr,mv:s.run>.3});
@@ -7137,15 +7137,28 @@ function mpOnDeath(s,byPlayer){const G=MPG;if(!G||s.mpId==null)return;s.respT=ra
   if(G.host){G.tk[s.team]=Math.max(0,G.tk[s.team]-1);if(byPlayer)mpScore(G.me.peer,1,0);}}
 function mpScore(peer,k,d){const h=MPG.H.get(peer);if(h){h.k=(h.k||0)+k;h.d=(h.d||0)+d;}}
 // the host runs the whole battle
+function mpSafe(x,z,team,r){const G=MPG;if(!G||!G.E)return true;const E=G.E[team==="us"?"de":"us"];if(!E)return true;for(const e of E)if(Math.abs(e.x-x)<r&&Math.abs(e.z-z)<r&&Math.hypot(e.x-x,e.z-z)<r)return false;return true;}
+// reinforcements come in waves: everyone who is ready spawns together, well away from the enemy, and charges the same objective as one horde
+function mpWave(team){const G=MPG,M=MPM,sg=mpSign(team),ready=G.S.filter(s=>!s.off&&!s.alive&&s.team===team&&s.respT<=0);if(!ready.length||G.tk[team]<=0)return;
+  const base=M.spawns[team==='us'?0:1],ebase=M.spawns[team==='us'?1:0];
+  const att=M.pts.filter(p=>p.own!==sg||p.cont);const tgtP=att.length?att.sort((a,b)=>Math.hypot(a.x-base[0],a.z-base[1])-Math.hypot(b.x-base[0],b.z-base[1]))[0]:M.pts[(Math.random()*3)|0];
+  let ax=base[0],az=base[1],line=null;
+  if(M.dday&&team==='de'){const xs=[];for(let x=-220;x<=220;x+=20){const z=mpDeLineZ(x);if(mpSafe(x,z,team,55))xs.push(x);}if(xs.length)line=xs;else{ax=0;az=-390;}}
+  else{const fw=M.pts.filter(p=>p.own===sg&&!p.cont&&mpSafe(p.x,p.z,team,95));if(fw.length){fw.sort((a,b)=>Math.hypot(a.x-tgtP.x,a.z-tgtP.z)-Math.hypot(b.x-tgtP.x,b.z-tgtP.z));const p=fw[0];ax=p.x;az=p.z+(base[1]>ebase[1]?1:-1)*rand(16,24);}}
+  const back=base[1]>ebase[1]?1:-1,n=ready.length,wide=Math.min(80,6+n*1.4);
+  ready.forEach((s,i)=>{let x,z;if(line){x=line[(Math.random()*line.length)|0]+rand(-9,9);z=mpDeLineZ(x)+rand(-.6,.6);}else{x=ax+(i/(n-1||1)-.5)*wide+rand(-1.5,1.5);z=az+back*rand(0,9);}
+    mpRevive(s,x,z);if(!(M.dday&&team==='de'&&line)){s.obj=M.pts.indexOf(tgtP);s.tx=tgtP.x+rand(-14,14);s.tz=tgtP.z+rand(-14,14);s.charge=rand(20,30);s.thinkT=rand(.2,.6);}});}
 function mpAI(dt){const G=MPG;G.entT-=dt;if(G.entT<=0){G.entT=.25;mpEntities();}
+  G.wv=G.wv||{us:14,de:16};for(const t of['us','de']){G.wv[t]-=dt;if(G.wv[t]<=0){G.wv[t]=rand(16,22);mpWave(t);}}
   for(const s of G.S){if(s.off)continue;
     if(!s.alive){s.dT+=dt;deathAnim(s,dt);s.y=lerp(s.y,Math.min(s.y,mpY(s.x,s.z)),dt*2);writeRig(s);
-      s.respT-=dt;if(s.respT<=0&&G.tk[s.team]>0){const[x,z]=mpSpawnPt(s.team);mpRevive(s,x,z);}continue;}
+      s.respT-=dt;continue;}
     s.thinkT-=dt;if(s.thinkT<=0){s.thinkT=rand(.45,.8);mpThink(s);}
     const tg=s.tgt;let eng=false;
     if(tg&&s.los){const d=Math.hypot(tg.x-s.x,tg.z-s.z);eng=d<(s.w==='mg42'||s.w==='bar'||s.w==='kar'||s.w==='garand'?150:110);
       if(eng){s.yaw=angLerp(s.yaw,Math.atan2(-(tg.x-s.x),-(tg.z-s.z)),Math.min(1,dt*5));s.fireT-=dt;if(s.fireT<=0&&s.aim>.6)mpAIFire(s,tg,d);}}
-    if(eng&&s.hold>0){s.hold-=dt;s.run=lerp(s.run,0,dt*8);s.cr=lerp(s.cr,s.crW||0,dt*5);s.aim=lerp(s.aim,1,dt*6);}
+    if(s.charge>0)s.charge-=dt;
+    if(eng&&s.hold>0&&!(s.charge>0)){s.hold-=dt;s.run=lerp(s.run,0,dt*8);s.cr=lerp(s.cr,s.crW||0,dt*5);s.aim=lerp(s.aim,1,dt*6);}
     else{const ox=s.x,oz=s.z,yw=s.yaw;moveTo(s,dt,s.spd);[s.x,s.z]=cobraCollide(ox,oz,s.x,s.z,.3);if(eng){s.yaw=yw;s.aim=lerp(s.aim,1,dt*6);}else s.aim=lerp(s.aim,0,dt*4);
       if(Math.hypot(s.x-ox,s.z-oz)<s.spd*dt*.2&&Math.hypot(s.tx-s.x,s.tz-s.z)>2){s.stuck=(s.stuck||0)+dt;if(s.stuck>1){s.stuck=0;s.tx=s.x+rand(-10,10);s.tz=s.z+rand(-10,10);}}}
     s.y=mpY(s.x,s.z);writeRig(s);}
