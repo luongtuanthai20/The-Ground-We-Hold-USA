@@ -7200,11 +7200,15 @@ function mpSeats(){const G=MPG;if(!G||!G.host)return;const need={us:0,de:0};for(
 // German players see field-grey sleeves
 function mpArms(team){try{if(team==='de'){const save=UNIC[LOOK.uni].sl;UNIC[LOOK.uni].sl=0x5f6552;applyLookVM();UNIC[LOOK.uni].sl=save;}else applyLookVM();}catch(e){}}
 function mpRespawnMe(){const G=MPG;let sp=mpSpawnPt(G.me.team);P.mount=null;if(P.tool)mpSetTool(null);P.smokes=Math.max(P.smokes||0,2);
-  for(const b of MPBLD.values())if(b.o.k==='rally'&&b.o.by===G.me.peer){sp=[b.o.x+rand(-1.5,1.5),b.o.z+rand(-1.5,1.5)];break;}P.x=sp[0];P.z=sp[1];P.y=mpY(P.x,P.z);P.hp=100;P.dead=false;P.dk=null;P.dT=0;P.yaw=G.me.team==='us'?0:Math.PI;P.pitch=-.03;P.eye=1.65;P.crouch=false;P.inv2=gameTime+2.5;
+  for(const b of MPBLD.values())if(b.o.k==='rally'&&b.o.by===G.me.peer){sp=[b.o.x+rand(-1.5,1.5),b.o.z+rand(-1.5,1.5)];break;}
+  {let rally=false;for(const b of MPBLD.values())if(b.o.k==='rally'&&b.o.by===G.me.peer)rally=true;
+   const sg=mpSign(G.me.team),own=MPM.pts.filter(p=>p.own===sg&&!p.cont);
+   if(!rally&&own.length){const dx=P.dX!=null?P.dX:P.x,dz=P.dZ!=null?P.dZ:P.z;own.sort((a,b)=>Math.hypot(a.x-dx,a.z-dz)-Math.hypot(b.x-dx,b.z-dz));const p=own[0];
+     const a=rand(0,TAU),d=rand(5.5,7.2);sp=[p.x+Math.sin(a)*d,p.z+Math.cos(a)*d];radio('Reinforcing at point '+p.n+'.',2);}}P.x=sp[0];P.z=sp[1];P.y=mpY(P.x,P.z);P.hp=100;P.dead=false;P.dk=null;P.dT=0;P.yaw=G.me.team==='us'?0:Math.PI;P.pitch=-.03;P.eye=1.65;P.crouch=false;P.inv2=gameTime+2.5;
   for(const sl of P.inv)if(sl)sl.res=Math.max(sl.res,WT[sl.t].res*2);P.nades=Math.max(P.nades,3);reloading=0;
   try{$('vig').style.opacity=0;$('cross').style.visibility='';if(isTouch)$('touch').classList.remove('hidden');}catch(e){}dmgFlash=0;}
 function mpFrame(dt){const G=MPG;gameTime+=dt;
-  if(P.dead){P.dT=(P.dT||0)+dt;if(P.dT<3.3)playerDeathAnim(dt);if(!G.dsent){G.dsent=1;if(!G.host)NET.toHost({t:'died',by:P.death});else mpScore(G.me.peer,0,1);}
+  if(P.dead){if(P.dT==null||P.dT===0){P.dX=P.x;P.dZ=P.z;}P.dT=(P.dT||0)+dt;if(P.dT<3.3)playerDeathAnim(dt);if(!G.dsent){G.dsent=1;if(!G.host)NET.toHost({t:'died',by:P.death});else mpScore(G.me.peer,0,1);}
     const left=Math.max(0,3.5-P.dT);$('objTxt').textContent=`You were killed. Back in the fight in ${Math.ceil(left)}...`;if(P.dT>3.5){mpRespawnMe();G.dsent=0;}}
   else{updatePlayer(dt);updateWeapon(dt);}
   if(G.host)mpAI(dt);else{for(const s of G.S)if(!s.off){if(s.alive)mpClientSoldier(s,dt);else{s.dT+=dt;deathAnim(s,dt);writeRig(s);}}}
