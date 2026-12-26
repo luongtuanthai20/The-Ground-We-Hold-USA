@@ -4402,8 +4402,6 @@ function updateIntro(dt){
   const gl=.85*smooth((T-27.2)/.7)*(1-smooth((T-30)/.9));
   let yaw=gl,pitch=-.04-.06*rise,px=P.x,py=P.y+1.62,pz=P.z+.45;
   if(w)w.yawOv=-Math.PI/2*smooth((T-27)/.5)*(1-smooth((T-33)/.6));
-  once('wade',27.6,()=>{if(w)say(w,'I wish I was coming home to her.',false,false);sub('Pvt. Wade','I wish I was coming home to her.',3.2);});
-  once('me',30.6,()=>{voice(P.x,P.z,7,false,false);sub('You','Just wait till we hit Paris.',2.8);});
   once('rossi',34,()=>{if(ro)say(ro,'20 seconds!',true,false);sub('Cpl. Rossi','20 seconds!',2.4);});
   once('brennan',48.5,()=>{if(br)say(br,'Let\'s show them hell, boys!',true,false);sub('Sgt. Brennan','Let\'s show them hell, boys!',3);});
   // the diary
