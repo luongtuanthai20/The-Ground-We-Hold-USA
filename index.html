@@ -114,6 +114,8 @@ canvas{display:block}
 #cap{position:fixed;left:5vw;top:13vh;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:clamp(13px,2vw,22px);letter-spacing:3px;color:#eadfb8;text-shadow:0 2px 4px #000;opacity:0;transition:opacity 1s;z-index:6;pointer-events:none;line-height:1.6}
 #bars i{position:fixed;left:0;right:0;height:9vh;background:#000;z-index:5;pointer-events:none}#bars i:first-child{top:0}#bars i:last-child{bottom:0}
 #skipBtn{position:fixed;right:3vw;top:10.5vh;z-index:30;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto;font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:13px;letter-spacing:2px;padding:7px 16px;background:rgba(0,0,0,.55);color:#eadfb8;border:1px solid #c9b77a;cursor:pointer}
+#historyFilm{position:fixed;inset:0;z-index:20;background:#090b0b}
+#historyFilm canvas{width:100%;height:100%;display:block}
 #camp{position:fixed;inset:0;z-index:12;background:#1f2628;overflow:hidden;animation:fadeIn 1.2s both;font-family:'Special Elite',monospace;color:#e9e2cc}
 #campMap{position:absolute;top:13vh;bottom:23vh;left:1vw;right:min(330px,33vw)}#campMap svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #camp .clouds{position:absolute;inset:-10%;pointer-events:none;background:radial-gradient(ellipse 30% 18% at 20% 30%,rgba(255,255,255,.13),transparent 70%),radial-gradient(ellipse 28% 16% at 75% 20%,rgba(255,255,255,.1),transparent 70%),radial-gradient(ellipse 35% 20% at 60% 75%,rgba(255,255,255,.08),transparent 70%),radial-gradient(ellipse 25% 15% at 10% 80%,rgba(255,255,255,.09),transparent 70%);animation:cloudDrift 60s linear infinite alternate}
@@ -304,6 +306,7 @@ canvas{display:block}
 </div>
 <div id="scope"></div>
 <div id="subs"></div><div id="cap"></div><div id="bars" class="hidden"><i></i><i></i></div><button id="skipBtn" class="hidden">SKIP INTRO (Z) ▸</button>
+<div id="historyFilm" class="hidden" aria-hidden="true"><canvas id="historyCanvas"></canvas></div>
 <div id="qte" class="hidden"><div class="q1">CLICK TO DODGE BAYONET</div><div class="q2">Press <kbd>L</kbd> 20 times in 15 seconds!</div><div class="qbar"><i id="qfill"></i></div><div class="q3" id="qtime"></div><div class="tbtn" id="bL">L</div></div>
 <div id="says"></div>
 <div id="vig"></div>
@@ -466,7 +469,7 @@ canvas{display:block}
   <button class="btn" id="againBtn">PLAY AGAIN</button>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="./vendor/three.min.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -6890,7 +6893,12 @@ function goBrief(){
   setTimeout(()=>{$('menu').classList.add('hidden');if(state!=='brief')return;initBrief();$('brief').classList.remove('hidden');},900);
 }
 $('menu').addEventListener('pointerdown',()=>{initAudio();goBrief();});
-addEventListener('keydown',e=>{if(state==='menu')goBrief();});
+addEventListener('keydown',e=>{
+  if(state==='menu'){goBrief();return;}
+  if(state!=='home'||!$('acct').classList.contains('hidden')||document.querySelector('#home .hmodal:not(.hidden)'))return;
+  if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select,button')))return;
+  $('bPlay').click();
+});
 introTimer=setTimeout(goBrief,8500);
 resetGame();state='menu';radioQ=[];
 clearTimeout(introTimer);$('menu').classList.add('hidden');showHome();
