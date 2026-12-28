@@ -221,6 +221,10 @@ canvas{display:block}
 #sqTypes button.on{border-color:#ffd27a;background:rgba(80,70,30,.9)}#sqTypes button.lk{opacity:.45;cursor:not-allowed}
 #sqDeploy{display:block;margin:12px auto 4px;font-family:'Stardos Stencil',sans-serif;letter-spacing:3px;font-size:18px;background:#2f6a32;color:#fff;border:0;padding:10px 34px;cursor:pointer}#sqAuto{text-align:center;color:#9a947f;font-size:12px}
 #squad .m small{color:#b8b09a;font-size:10px}
+img.face{image-rendering:pixelated;border:1px solid rgba(255,255,255,.25);flex:none;vertical-align:middle}#squad .m img.face{margin-right:2px}#squad .m.me span{color:#ffd27a}
+#sqMem button{flex-direction:row;flex-wrap:wrap;align-items:center}#sqMem button span{flex:1}#sqMem button small{width:100%}
+#sqChars{display:flex;gap:6px;flex-wrap:wrap}#sqChars button{display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(30,36,46,.85);border:1px solid #5a6a8a;color:#eee;padding:6px;cursor:pointer;font-family:inherit;font-size:11px;width:96px}
+#sqChars button.on{border-color:#ffd27a;background:rgba(80,70,30,.9)}#sqDeath .sqSt{display:none}#sqDeath.start .sqSt{display:inline}#sqDeath.start .sqTake{display:none}
 #mpBoard{position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:min(560px,92vw);background:rgba(12,14,18,.88);border:1px solid #5a6a8a;z-index:40;font-family:'Special Elite',monospace;color:#eee;padding:8px 12px;pointer-events:none}
 #mpBoard .h{font-family:'Stardos Stencil',sans-serif;letter-spacing:2px;color:#ffd27a;margin-bottom:6px}#mpBoard .r{display:flex;justify-content:space-between;padding:3px 6px;border-left:4px solid #3f6fd8;margin-bottom:2px}#mpBoard .r.de{border-color:#c8302a}#mpBoard .r span{flex:1}#mpBoard .r span:last-child{text-align:right}
 #hUser button+button{margin-left:6px;background:#5a2a24}
@@ -481,9 +485,10 @@ canvas{display:block}
  <button class="go" id="lbClose">BACK</button>
 </div></div>
 <div id="mpBoard" class="hidden"></div>
-<div id="sqDeath" class="hidden"><div class="sqIn"><h2>YOU WERE KILLED</h2>
- <div class="sqH">TAKE OVER A SOLDIER FROM YOUR SQUAD</div><div id="sqMem"></div>
- <div class="sqH">OR DEPLOY A NEW SQUAD</div><div id="sqTypes"></div>
+<div id="sqDeath" class="hidden"><div class="sqIn"><h2 id="sqTitle">YOU WERE KILLED</h2>
+ <div class="sqH sqTake">TAKE OVER A SOLDIER FROM YOUR SQUAD</div><div id="sqMem" class="sqTake"></div>
+ <div class="sqH"><span class="sqTake">OR DEPLOY A NEW SQUAD</span><span class="sqSt">PICK YOUR SQUAD</span></div><div id="sqTypes"></div>
+ <div class="sqH">PLAY AS</div><div id="sqChars"></div>
  <button id="sqDeploy">DEPLOY ▸</button><div id="sqAuto"></div></div></div>
 <div id="end" class="screen hidden">
   <img id="endPortrait" alt="" src="">
@@ -2703,7 +2708,7 @@ addEventListener('keydown',e=>{
   if(MISSION==='cobra'&&e.code==='KeyX'&&state==='play'&&!P.dead){if(canMount())mountTank();else if(canTruck())boardTruck();else if(canTankMG())toggleTankMG();return;}
   if(e.code==='KeyC'||e.code==='ControlLeft')P.crouch=!P.crouch;
   if(e.code==='KeyR')startReload();
-  if(MPG&&SQUI){const n=e.code.startsWith('Digit')?+e.code.slice(5):0;if(n>=1&&n<=4){const al=sqAlive();if(al[n-1])sqTakeMember(al[n-1].mpId);return;}if(e.code==='Enter'||e.code==='Space'){sqDeployNew(SQUI.sel);return;}}
+  if(MPG&&SQUI){const n=e.code.startsWith('Digit')?+e.code.slice(5):0;if(n>=1&&n<=4&&!SQUI.start){const al=sqAlive();if(al[n-1])sqTakeMember(al[n-1].mpId);return;}if(e.code==='Enter'||e.code==='Space'){sqDeployNew(SQUI.sel);return;}}
   if(MPG){if(e.code==='KeyT'){throwSmoke();return;}if(e.code==='KeyZ'){mpSetTool(P.tool==='hammer'?null:'hammer');return;}if(e.code==='KeyY'){mpSetTool(P.tool==='shovel'?null:'shovel');return;}
     if(P.tool){if(e.code==='KeyR'&&P.tool==='hammer'){P.bi=((P.bi||0)+1)%BLD_ORDER.length;return;}if(e.code==='KeyQ'||e.code==='Digit1'||e.code==='Digit2'){mpSetTool(null);if(e.code!=='KeyQ')swapWeapon(e.code==='Digit1'?0:1);return;}if(e.code==='KeyG'||e.code==='KeyF')mpSetTool(null);}}
   if(e.code==='KeyG'||e.code==='KeyF')throwGrenade();
@@ -2748,7 +2753,7 @@ function syncCursor(){const hide=!isTouch&&state==='play'&&!paused;document.body
 setInterval(()=>{syncCursor();const t=$('lockTip');if(!t)return;const show=!isTouch&&state==='play'&&!paused&&!locked&&typeof intro!=='undefined'&&!intro;
   t.style.display=show?'block':'none';if(show){const h=noLock?'This window won\u2019t let the game hold your mouse.<br>Open the game link in Chrome or Safari for full mouse control.':'Click to lock the mouse';if(t._h!==h){t._h=h;t.innerHTML=h;}}},200);
 cvs.addEventListener('click',()=>{if(!isTouch&&state==='play'&&!paused&&!locked)requestLock();});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cvs;if(locked){noLock=false;}syncCursor();if(!locked&&state==='play'&&!paused&&!isTouch&&!noLock){setPause(true);PZT=performance.now();}});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cvs;if(locked){noLock=false;}syncCursor();if(!locked&&state==='play'&&!paused&&!isTouch&&!noLock&&!(MPG&&SQUI)){setPause(true);PZT=performance.now();}});
 document.addEventListener('pointerlockerror',lockFail);
 const joy={x:0,y:0,id:null,ox:0,oy:0};let lookT=null,fireT=null;
 const jb=$('joyBase'),jk=$('joyKnob');
@@ -7226,8 +7231,9 @@ function mpBuildWorld(mapK,seed){
 
 // ---------------------------------------------------------------- the battle
 let MPG=null;
-const MPW={us:['spring','spring','spring','spring','spring','spring','spring','garand','garand','carbine','thompson','bar','sniper','spring'],de:['kar','kar','kar','kar','kar','kar','kar','kar','g43','mp40','stg44','mg42','kars','kar']};
-const MP_LOAD={get us(){return SHOP_US.filter(x=>x.p===0||BANK.owned.includes(x.k)).map(x=>x.k);},get de(){return SHOP_DE.filter(x=>x.p===0||BANK.owned.includes(x.k)).map(x=>x.k);}};
+const MP_BAN={us:['garand','carbine'],de:[]};
+const MPW={us:['spring','spring','spring','spring','spring','spring','spring','spring','sniper','spring','thompson','bar','sniper','spring'],de:['kar','kar','kar','kar','kar','kar','kar','kar','g43','mp40','stg44','mg42','kars','kar']};
+const MP_LOAD={get us(){return SHOP_US.filter(x=>(x.p===0||BANK.owned.includes(x.k))&&!MP_BAN.us.includes(x.k)).map(x=>x.k);},get de(){return SHOP_DE.filter(x=>x.p===0||BANK.owned.includes(x.k)).map(x=>x.k);}};
 const MPAUTO={thompson:1,m3:1,mp40:1,stg44:1,mg42:1,bar:1,ppsh:1,m1919:1};
 const MPDMG={kar:100,kars:100,sniper:100,spring:100,garand:44,g43:42,carbine:30,thompson:24,m3:24,mp40:24,ppsh:20,stg44:30,bar:34,mg42:30,shotgun:60,m1919:30};
 function mpFac(t){return t==='us'?FCA:FDE;}
@@ -7399,7 +7405,7 @@ function mpStartMatch(o){// o: {map,seed,host,me:{peer,n,team,w}}
   for(const s of G.S)writeRig(s);applyShadows();
   state='play';paused=false;$('hud').classList.remove('hidden');if(isTouch)$('touch').classList.remove('hidden');$('bars').classList.add('hidden');$('skipBtn').classList.add('hidden');
   supInit();radio(me.team==='us'?`${MPM.n}: take and hold the three points! 500 tickets each.`:`${MPM.n}: hold the line! Take and keep the three points.`,4.5);
-  MYSQ={type:sqTypeOf(w),ids:[]};SQUI=null;$('sqDeath').classList.add('hidden');sqDeploy(MYSQ.type,w);
+  MYSQ={type:sqTypeOf(w),ids:[],me:MYSQ.me||0};SQUI=null;$('sqDeath').classList.add('hidden');sqDeploy(MYSQ.type,w);sqShowDeath(true);
   camera.fov=75;camera.updateProjectionMatrix();if(!isTouch)requestLock();}
 // humans take an AI soldier's place on their side
 function mpSeats(){const G=MPG;if(!G||!G.host)return;const need={us:0,de:0};for(const h of G.H.values())need[h.team]++;
@@ -7420,7 +7426,7 @@ function mpFrame(dt){const G=MPG;gameTime+=dt;
     $('objTxt').textContent=sqAlive().length?'You were killed. Take over one of your soldiers.':'Your squad is down. Deploy a new squad.';if(P.dT>1.6)sqShowDeath();sqDeathTick();}
   else{updatePlayer(dt);updateWeapon(dt);}
   if(G.host)mpAI(dt);else{for(const s of G.S)if(!s.off){if(s.alive)mpClientSoldier(s,dt);else{s.dT+=dt;deathAnim(s,dt);writeRig(s);}}}
-  mpPuppets(dt);mpToolsFrame(dt);mrrTidy();
+  mpPuppets(dt);mpToolsFrame(dt);mrrTidy();if(SQUI&&SQUI.start)sqDeathTick();
   updateBurning(dt);updateHelm(dt);updateGibs(dt);updateGrenades(dt);updateRockets(dt);updatePBombs(dt);updateWorld(dt);falPlanes(dt);updateWounded(dt);updateSupport(dt);updateHUD(dt);updateSays(dt);
   for(const p of MPM.pts){const col=p.own===1?0x3f6fd8:p.own===-1?0xc8302a:0xeeeeee;const sh=p.cont&&(gameTime*2.5|0)%2?2:p.own;if(p.shown!==sh){p.shown=sh;p.sky.material.map=mpLetterTex(p.n,sh,'sky');p.flag.material.map=mpLetterTex(p.n,p.own,'flag');p.sky.material.needsUpdate=p.flag.material.needsUpdate=true;}p.ring.material.color.setHex(p.cont?0xffd040:col);p.flag.rotation.y=Math.sin(gameTime*1.6+p.x)*.25;}
   // network
@@ -7830,12 +7836,36 @@ const SQT={rifle:{n:'RIFLE SQUAD',d:'Riflemen with bolt-action rifles. Steady an
 const SQ_ORDER=['rifle','assault','mg','engineer','sniper'];
 const WCAT={spring:'rifle',kar:'rifle',garand:'rifle',g43:'rifle',carbine:'rifle',reising:'smg',thompson:'smg',m3:'smg',mp40:'smg',ppsh:'smg',stg44:'smg',shotgun:'smg',flamer:'smg',flamde:'smg',bar:'mg',m1919:'mg',mg42:'mg',sniper:'sniper',kars:'sniper'};
 const SQN={us:['Pvt. Miller','Pvt. Kowalski','Cpl. Doyle','Pvt. Reyes','Pvt. Hart','Pvt. Novak'],de:['Gefr. Wagner','Schütze Bauer','Obgfr. Krause','Schütze Lehmann','Gefr. Vogel','Schütze Hahn']};
-let MYSQ={type:'rifle',ids:[]};
-function sqOwned(team){return(team==='us'?SHOP_US:SHOP_DE).filter(x=>x.p===0||BANK.owned.includes(x.k)).map(x=>x.k);}
-function sqUnlocked(type,team){return type==='rifle'||type==='engineer'||sqOwned(team).some(k=>WCAT[k]===SQT[type].cat);}
+let MYSQ={type:'rifle',ids:[],me:0};
+const FACEC={};
+function faceURL(team,i){const k=team+i;if(FACEC[k])return FACEC[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  let sd=(i+1)*7919+(team==='de'?131:17);const r=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
+  const skins=['#e8c09a','#d9a77c','#c48a62','#f0cfae','#b97a52','#e2b48c'],sk=skins[(i*5+(team==='de'?2:0))%skins.length];
+  g.fillStyle=team==='us'?'#3a4a2c':'#3b3f36';g.fillRect(0,0,64,64);g.fillStyle='rgba(255,255,255,.06)';for(let y=0;y<64;y+=4)g.fillRect(0,y,64,1);
+  // neck and collar
+  g.fillStyle=team==='us'?'#b6aa8a':'#5f6552';g.fillRect(14,52,36,12);g.fillStyle=team==='us'?'#9c916f':'#3b4234';g.beginPath();g.moveTo(20,52);g.lineTo(32,60);g.lineTo(44,52);g.lineTo(44,64);g.lineTo(20,64);g.fill();
+  g.fillStyle=sk;g.fillRect(26,46,12,8);
+  // head
+  g.fillRect(17,20,30,29);g.fillStyle='rgba(0,0,0,.1)';g.fillRect(17,42,30,7);
+  // eyes, brows, nose, mouth
+  const ey=31+((r()*3)|0),ew=r()<.3?5:4;g.fillStyle='#fff';g.fillRect(22,ey,ew+1,4);g.fillRect(37,ey,ew+1,4);g.fillStyle=['#2b2116','#3a5a7a','#4a3a24','#2f4a3a'][(r()*4)|0];g.fillRect(23,ey+1,3,3);g.fillRect(38,ey+1,3,3);
+  const hair=['#2a1c12','#5a3a1e','#8a6a3a','#1a1a1a','#a07040','#3a2a1a'][(r()*6)|0];g.fillStyle=hair;const bt=r()<.5?2:3;g.fillRect(21,ey-4,7,bt);g.fillRect(36,ey-4,7,bt);
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(31,ey+3,3,6);g.fillStyle='#7a3a2e';const mw=6+((r()*6)|0),mt=r();g.fillRect(32-mw/2,43,mw,mt<.3?3:2);if(mt>.75){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(32-mw/2-1,42,1,2);g.fillRect(32+mw/2,42,1,2);}
+  if(r()<.35){g.fillStyle='rgba(60,40,30,.35)';g.fillRect(19,40,26,9);}
+  if(r()<.22){g.fillStyle='rgba(150,60,50,.55)';g.fillRect(40,35,1,8);g.fillRect(41,36,1,2);}
+  if(r()<.15){g.strokeStyle='#222';g.lineWidth=1.5;g.strokeRect(21,ey-1,8,6);g.strokeRect(36,ey-1,8,6);g.beginPath();g.moveTo(29,ey+2);g.lineTo(36,ey+2);g.stroke();}
+  // helmets: the round American M1 with its chinstrap, the German Stahlhelm with the flared skirt
+  if(team==='us'){g.fillStyle='#4a5038';g.beginPath();g.ellipse(32,24,20,14,0,Math.PI,0);g.fill();g.fillRect(11,22,42,5);g.fillStyle='#5a6044';g.fillRect(16,12,6,3);
+    g.fillStyle='rgba(0,0,0,.25)';g.fillRect(11,26,42,1);g.strokeStyle='#5a4a30';g.lineWidth=2;g.beginPath();g.moveTo(16,26);g.lineTo(18,44);g.moveTo(48,26);g.lineTo(46,44);g.stroke();}
+  else{g.fillStyle='#545a4e';g.beginPath();g.ellipse(32,23,17,14,0,Math.PI,0);g.fill();g.fillRect(15,21,34,6);g.beginPath();g.moveTo(15,21);g.lineTo(10,32);g.lineTo(17,32);g.lineTo(17,25);g.fill();g.beginPath();g.moveTo(49,21);g.lineTo(54,32);g.lineTo(47,32);g.lineTo(47,25);g.fill();
+    g.fillStyle='rgba(0,0,0,.25)';g.fillRect(15,26,34,1);g.fillStyle='#6a7064';g.fillRect(22,13,4,2);}
+  return FACEC[k]=c.toDataURL();}
+const FACE=(team,i,sz=26)=>`<img class="face" src="${faceURL(team,i)}" width="${sz}" height="${sz}" alt="">`;
+function sqOwned(team){return(team==='us'?SHOP_US:SHOP_DE).filter(x=>(x.p===0||BANK.owned.includes(x.k))&&!MP_BAN[team].includes(x.k)).map(x=>x.k);}
+function sqUnlocked(type,team){return type==='rifle'||type==='engineer'||type==='sniper'||sqOwned(team).some(k=>WCAT[k]===SQT[type].cat);}
 function sqNeed(type,team){const L=(team==='us'?SHOP_US:SHOP_DE).filter(x=>WCAT[x.k]===SQT[type].cat);return L.length?L.sort((a,b)=>a.p-b.p)[0]:null;}
 function sqWeapon(type,team){const own=sqOwned(team),cat=SQT[type].cat,eq=team==='us'?BANK.eq:BANK.eqDE;if(WCAT[eq]===cat&&own.includes(eq))return eq;
-  const L=own.filter(k=>WCAT[k]===cat);return L.length?L[L.length-1]:team==='us'?'spring':'kar';}
+  const L=own.filter(k=>WCAT[k]===cat);return L.length?L[L.length-1]:cat==='sniper'?(team==='us'?'sniper':'kars'):team==='us'?'spring':'kar';}
 function sqTypeOf(w){const c=WCAT[w]||'rifle';return c==='smg'?'assault':c==='mg'?'mg':c==='sniper'?'sniper':'rifle';}
 // ---- host side: hand a squad to a leader, let it go, hand over a soldier
 function sqRelease(lead){const G=MPG;if(!G)return;for(const s of G.S){if(s.lead!==lead)continue;s.lead=null;s.sqK=null;
@@ -7854,36 +7884,39 @@ function sqFollow(s){const L=sqLeader(s);if(!L)return false;const k=s.sqK||0,sid
   if(Math.hypot(fx-s.tx,fz-s.tz)>1.5||Math.hypot(s.tx-s.x,s.tz-s.z)<.8){s.tx=fx+rand(-.5,.5);s.tz=fz+rand(-.5,.5);}
   s.spd=far>10?6.2:far>5?4.6:(s.spd0||4);if(far>8){s.hold=0;s.charge=Math.max(s.charge||0,1);}if(s.tgt&&far<14&&Math.random()<.5)s.crW=P.crouch?.9:0;return true;}
 // ---- my side: deploy, take over, the death screen, the squad panel
-function sqDeploy(type,pref){const G=MPG,team=G.me.team;if(!sqUnlocked(type,team))type='rifle';MYSQ={type,ids:[]};
-  const w=pref&&WT[pref]&&WCAT[pref]===SQT[type].cat?pref:sqWeapon(type,team);P.inv[0]={t:w,cur:WT[w].mag,res:WT[w].res*2};invI=0;try{setVM();}catch(e){}
+function sqDeploy(type,pref){const G=MPG,team=G.me.team;if(!sqUnlocked(type,team))type='rifle';MYSQ={type,ids:[],me:MYSQ.me||0};
+  const w=pref&&WT[pref]&&WCAT[pref]===SQT[type].cat&&!MP_BAN[team].includes(pref)?pref:sqWeapon(type,team);P.inv[0]={t:w,cur:WT[w].mag,res:WT[w].res*2};invI=0;try{setVM();}catch(e){}
   P.eng=type==='engineer';P.bp=P.eng?200:100;
   if(G.host){MYSQ.ids=sqAssign(G.me.peer,team,type,P.x,P.z,P.yaw);}else NET.toHost({t:'sqreq',type,x:+P.x.toFixed(1),z:+P.z.toFixed(1),yaw:+P.yaw.toFixed(2)});}
 function sqAlive(){const G=MPG;return MYSQ.ids.map(id=>G.S[id]).filter(s=>s&&s.alive&&!s.off);}
 function sqTakeMember(id){const G=MPG,s=G.S[id];if(!s||!s.alive||s.off)return false;
   P.x=s.x;P.z=s.z;P.y=mpY(s.x,s.z);P.yaw=s.yaw;P.pitch=-.03;P.hp=Math.max(45,Math.min(100,s.hp||100));P.dead=false;P.dk=null;P.dT=0;P.eye=1.65;P.crouch=false;P.inv2=gameTime+1.5;P.mount=null;
-  const w=s.mpW||s.w||(G.me.team==='us'?'spring':'kar');P.inv[0]={t:w,cur:WT[w].mag,res:WT[w].res*2};invI=0;try{setVM();}catch(e){}reloading=0;
+  let w=s.mpW||s.w||(G.me.team==='us'?'spring':'kar');if(MP_BAN[G.me.team].includes(w))w=G.me.team==='us'?'spring':'kar';P.inv[0]={t:w,cur:WT[w].mag,res:WT[w].res*2};invI=0;try{setVM();}catch(e){}reloading=0;
   if(G.host)sqTake(G.me.peer,id);else{s.off=true;s.alive=false;s.y=-60;writeRig(s);NET.toHost({t:'take',id});}
-  MYSQ.ids=MYSQ.ids.filter(q=>q!==id);G.dsent=0;sqHideDeath();
+  MYSQ.me=sqIdx(s);MYSQ.ids=MYSQ.ids.filter(q=>q!==id);G.dsent=0;sqHideDeath();
   try{$('vig').style.opacity=0;$('cross').style.visibility='';if(isTouch)$('touch').classList.remove('hidden');}catch(e){}dmgFlash=0;
   radio('You take over '+sqName(s)+'.',2);if(!isTouch)requestLock();return true;}
-function sqName(s){const k=s.sqK!=null?s.sqK:(s.mpId%6);return SQN[s.team][k%SQN[s.team].length];}
+function sqIdx(s){const k=s.sqK!=null?s.sqK:(s.mpId%5),me=MYSQ.me||0;return k>=me?k+1:k;}
+function sqName(s){return SQN[s.team][sqIdx(s)%SQN[s.team].length];}
 let SQUI=null;
-function sqShowDeath(){const G=MPG,team=G.me.team;if(SQUI)return;SQUI={sel:sqUnlocked(MYSQ.type,team)?MYSQ.type:'rifle',t0:gameTime};try{document.exitPointerLock();}catch(e){}
+function sqShowDeath(start){const G=MPG,team=G.me.team;if(SQUI)return;SQUI={sel:sqUnlocked(MYSQ.type,team)?MYSQ.type:'rifle',t0:gameTime,start:!!start,ch:MYSQ.me||0};$('sqDeath').classList.toggle('start',!!start);$('sqTitle').textContent=start?'CHOOSE YOUR SQUAD AND SOLDIER':'YOU WERE KILLED';try{document.exitPointerLock();}catch(e){}
   $('sqDeath').classList.remove('hidden');sqRender();}
-function sqHideDeath(){SQUI=null;$('sqDeath').classList.add('hidden');}
+function sqHideDeath(){SQUI=null;$('sqDeath').classList.add('hidden');if(paused)setPause(false);}
 function sqRender(){if(!SQUI)return;const G=MPG,team=G.me.team,al=sqAlive();
-  $('sqMem').innerHTML=al.length?al.map((s,i)=>`<button data-id="${s.mpId}"><b>${i+1}</b><span>${sqName(s)}</span><small>${WT[s.mpW]?WT[s.mpW].name:''}</small></button>`).join(''):'<div class="none">No one left in your squad.</div>';
+  $('sqMem').innerHTML=al.length?al.map((s,i)=>`<button data-id="${s.mpId}">${FACE(team,sqIdx(s),40)}<b>${i+1}</b><span>${sqName(s)}</span><small>${WT[s.mpW]?WT[s.mpW].name:''}</small></button>`).join(''):'<div class="none">No one left in your squad.</div>';
+  $('sqChars').innerHTML=SQN[team].map((n,i)=>`<button data-c="${i}" class="${i===SQUI.ch?'on':''}">${FACE(team,i,48)}<span>${n}</span></button>`).join('');
+  for(const b of $('sqChars').querySelectorAll('button'))b.onclick=()=>{SQUI.ch=+b.dataset.c;tone(520,.03,.04,'square');sqRender();};
   for(const b of $('sqMem').querySelectorAll('button'))b.onclick=()=>sqTakeMember(+b.dataset.id);
   $('sqTypes').innerHTML=SQ_ORDER.map(k=>{const ok=sqUnlocked(k,team),nd=sqNeed(k,team);return`<button data-k="${k}" class="${k===SQUI.sel?'on':''}${ok?'':' lk'}"><i>${SQT[k].ic}</i><b>${SQT[k].n}</b><small>${ok?SQT[k].d+' Your weapon: '+WT[sqWeapon(k,team)].name:'🔒 Unlock '+(nd?WT[nd.k].name+' ('+nd.p+' XP)':'')+' in the shop'}</small></button>`;}).join('');
   for(const b of $('sqTypes').querySelectorAll('button'))b.onclick=()=>{if(b.classList.contains('lk'))return;SQUI.sel=b.dataset.k;tone(520,.03,.04,'square');sqRender();};
   $('sqDeploy').onclick=()=>sqDeployNew(SQUI.sel);}
-function sqDeployNew(type){const G=MPG;sqHideDeath();mpRespawnMe();sqDeploy(type);G.dsent=0;if(!isTouch)requestLock();}
-function sqDeathTick(){if(!SQUI)return;const G=MPG,left=Math.max(0,14-(gameTime-SQUI.t0));$('sqAuto').textContent=`Choose within ${Math.ceil(left)}s — or press ${sqAlive().length?'1 to take over your first soldier':'ENTER to deploy'}`;
-  if(left<=0){const al=sqAlive();if(al.length)sqTakeMember(al[0].mpId);else sqDeployNew(SQUI.sel);}
+function sqDeployNew(type){const G=MPG,start=SQUI&&SQUI.start;MYSQ.me=SQUI?SQUI.ch:MYSQ.me;sqHideDeath();if(!start)mpRespawnMe();else P.inv2=gameTime+3;sqDeploy(type);MYSQ.me=MYSQ.me||0;G.dsent=0;if(!isTouch)requestLock();}
+function sqDeathTick(){if(!SQUI)return;const G=MPG,lim=SQUI.start?25:14,left=Math.max(0,lim-(gameTime-SQUI.t0));$('sqAuto').textContent=SQUI.start?`Deploying in ${Math.ceil(left)}s — press ENTER to go now`:`Choose within ${Math.ceil(left)}s — or press ${sqAlive().length?'1 to take over your first soldier':'ENTER to deploy'}`;
+  if(left<=0){const al=SQUI.start?[]:sqAlive();if(al.length)sqTakeMember(al[0].mpId);else sqDeployNew(SQUI.sel);}
   if((gameTime*4|0)%4===0)sqRender();}
 function sqPanel(){const G=MPG,team=G.me.team;if(!MYSQ)return'';
-  return`<div class="lbl">${SQT[MYSQ.type].n}</div>`+MYSQ.ids.map(id=>G.S[id]).filter(Boolean).map(s=>{const al=s.alive&&!s.off,hp=G.host?clamp(s.hp/100,0,1):al?1:0;
-    return`<div class="m"><span class="${al?'':'dn'}">${sqName(s)}</span><span class="bar"><i style="width:${(hp*100)|0}%"></i></span><small>${WT[s.mpW]?WT[s.mpW].name.replace(/^M1903A3 |^KARABINER /,''):''}</small></div>`;}).join('')+(isTouch?'':'<div class="lbl" style="opacity:.6;margin-top:3px">WHEN YOU FALL: TAKE OVER A SOLDIER</div>');}
+  return`<div class="lbl">${SQT[MYSQ.type].n}</div><div class="m me">${FACE(team,MYSQ.me||0,24)}<span>${SQN[team][MYSQ.me||0]} (you)</span></div>`+MYSQ.ids.map(id=>G.S[id]).filter(Boolean).map(s=>{const al=s.alive&&!s.off,hp=G.host?clamp(s.hp/100,0,1):al?1:0;
+    return`<div class="m">${FACE(team,sqIdx(s),20)}<span class="${al?'':'dn'}">${sqName(s)}</span><span class="bar"><i style="width:${(hp*100)|0}%"></i></span><small>${WT[s.mpW]?WT[s.mpW].name.replace(/^M1903A3 |^KARABINER /,''):''}</small></div>`;}).join('')+(isTouch?'':'<div class="lbl" style="opacity:.6;margin-top:3px">WHEN YOU FALL: TAKE OVER A SOLDIER</div>');}
 // ---------------------------------------------------------------- building takes hammering: each hit adds 10% (20% for engineers); limits on how much one soldier can build
 const BLIM={sand:6,mg:1,ammo:1,hedge:4,rally:1};
 function bldMine(k){const G=MPG;let n=0;for(const b of MPBLD.values())if(b.o.k===k&&b.o.by===G.me.peer)n++;return n;}
