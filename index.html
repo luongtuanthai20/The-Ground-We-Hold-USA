@@ -258,6 +258,7 @@ canvas{display:block}
 #mpLoad .lb{height:6px;background:rgba(255,255,255,.1);margin:18px 0 10px;overflow:hidden}#mpLoad .lb i{display:block;height:100%;width:40%;background:#b89a4a;animation:ldb 1.1s ease-in-out infinite}@keyframes ldb{from{transform:translateX(-100%)}to{transform:translateX(250%)}}#mpLoad .lt{font-size:12px;color:#a8a08a}
 @media (max-width:760px){#hqNav{position:absolute;top:52px;left:0;right:0;overflow:auto;justify-content:flex-start;background:rgba(12,12,10,.8)}#hqNav button{font-size:12px;padding:6px 8px}#hqPanel{top:92px}.sol2,.cmp2{grid-template-columns:1fr}#hqBattle{font-size:24px;padding:10px 26px}#hqFac{top:100px}.hqRes{display:none}}
 body.mp #restartBtn2{display:none}
+#mSet{z-index:65}#sStyle{display:flex;gap:4px;margin-top:4px}#sStyle button{flex:1;font-family:'Stardos Stencil',sans-serif;letter-spacing:2px;background:#2a3446;color:#cfd6e0;border:1px solid #4a5a72;padding:7px;cursor:pointer}#sStyle button.on{background:#b89a4a;color:#111;border-color:#e0c070}
 #sqCmd{position:absolute;left:16px;z-index:6;display:flex;align-items:center;gap:6px;pointer-events:auto;font-family:'Special Elite',monospace}
 #sqCmd .st{display:flex;flex-direction:column;background:rgba(10,12,14,.6);padding:3px 8px;border-left:3px solid #7fc0ff;min-width:150px}#sqCmd .st b{font-family:'Stardos Stencil',sans-serif;letter-spacing:2px;font-size:12px;font-weight:normal}#sqCmd .st small{font-size:10px;color:#b8b09a}
 #sqCmd .st b.df{color:#9fd0ff}#sqCmd .st b.fo{color:#d8e8c0}#sqCmd .st b.pd{color:#ffd27a}
@@ -511,7 +512,7 @@ img.face{image-rendering:auto;border-radius:2px;border:1px solid rgba(255,255,25
 <div id="shNat"><button data-n="us">★ USA</button><button data-n="de">✠ GERMANY</button></div>
 <div id="sGrid"></div>
 <div id="shDet"><h3 id="dName"></h3><img id="dImg" alt=""><p id="dDesc"></p><div id="dStats"></div><button id="dBuy"></button><div id="dPrice"></div></div></div></div>
-<div class="hmodal hidden" id="mSet"><div class="mh">SETTINGS</div><div class="bd"><label>MOUSE / TOUCH SENSITIVITY<input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></label><label>VOLUME<input type="range" id="sVol" min="0" max="1" step="0.05"></label><label>CAMERA SHAKE<input type="range" id="sShake" min="0" max="1" step="0.05"></label><label>EXPLOSION BLUR &amp; DUST<input type="range" id="sVfx" min="0" max="1" step="0.05"></label><button id="sReset">RESET ALL PROGRESS</button></div><button class="hclose">DONE</button></div>
+<div class="hmodal hidden" id="mSet"><div class="mh">SETTINGS</div><div class="bd"><label>MOUSE / TOUCH SENSITIVITY<input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></label><label>VOLUME<input type="range" id="sVol" min="0" max="1" step="0.05"></label><label>SOLDIER LOOK<span class="seg" id="sStyle"><button data-st="blocky">BLOCKY</button><button data-st="human">HUMAN</button></span></label><label>CAMERA SHAKE<input type="range" id="sShake" min="0" max="1" step="0.05"></label><label>EXPLOSION BLUR &amp; DUST<input type="range" id="sVfx" min="0" max="1" step="0.05"></label><button id="sReset">RESET ALL PROGRESS</button></div><button class="hclose">DONE</button></div>
 <div class="hmodal hidden" id="mOnline"><div class="mh">PLAY ONLINE<span>200 SOLDIERS A BATTLE · EMPTY PLACES ARE AI</span></div><div class="bd">
 <div id="onTabs"><button data-t="lob" class="on">LOBBIES</button><button data-t="fr">FRIENDS <b id="frBadge"></b></button></div>
 <div id="onLob"><div class="orow"><input id="lobName" maxlength="28" placeholder="Name your lobby" autocomplete="off"><button id="lobQuick" class="go">QUICK PLAY</button><button id="lobMake">CREATE LOBBY</button><button id="lobRef" title="Refresh">↻</button></div><div id="lobList"></div></div>
@@ -1699,8 +1700,8 @@ function stahlShell(R){
 function helmStahl(R,y0,col,strap){const sh=stahlShell(R);return[
   part(sh,col,0,y0,0,0,0,0,1,1,1.06),
   part(new THREE.CylinderGeometry(R*.075,R*.075,R*.05,10),col,R*1.0,y0+R*.42,-R*.12,0,0,Math.PI/2),part(new THREE.CylinderGeometry(R*.075,R*.075,R*.05,10),col,-R*1.0,y0+R*.42,-R*.12,0,0,Math.PI/2),
-  part(BX(R*.06,R*1.15,R*.03),strap,R*.86,y0-R*.62,-R*.05,0,0,-.25),part(BX(R*.06,R*1.15,R*.03),strap,-R*.86,y0-R*.62,-R*.05,0,0,.25),
-  part(BX(R*1.25,R*.06,R*.03),strap,0,y0-R*1.15,-R*.42),part(BX(R*.08,R*.1,R*.04),0x6a6a62,R*.95,y0-R*.2,-R*.05)];}
+  part(BX(R*.06,R*.72,R*.03),strap,R*.8,y0-R*.4,-R*.1,-.25,0,-.12),part(BX(R*.06,R*.72,R*.03),strap,-R*.8,y0-R*.4,-R*.1,-.25,0,.12),
+  part(BX(R*.06,R*.62,R*.03),strap,R*.5,y0-R*.74,-R*.36,0,-.6,1.1),part(BX(R*.06,R*.62,R*.03),strap,-R*.5,y0-R*.74,-R*.36,0,.6,-1.1),part(BX(R*.08,R*.1,R*.04),0x6a6a62,R*.95,y0-R*.2,-R*.05)];}
 // ================= REALISTIC SOLDIERS =================
 // Shaped bodies built from turned profiles: a jacket with pockets and seams over a real chest and shoulders, webbing and pouches,
 // trousers, leggings or boots, and hands. Same joints as the rig: hips, torso (waist to neck), head, upper arm, forearm, thigh, shin.
@@ -1868,45 +1869,104 @@ function blockyFaceTex(ca,v){
   if(st.plaster){g.save();g.translate(cx-46,72);g.rotate(-.5);g.fillStyle='#e8d2b0';g.fillRect(-14,-5,28,10);g.fillStyle='rgba(150,40,30,.6)';g.fillRect(-4,-3,8,6);g.restore();}
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
 }
+// ---- soldier style: 'blocky' (the game's own toy-soldier look) or 'human' (same uniforms and kit on human proportions). Pure visuals: hit boxes and network data are identical.
+let SOLSTYLE=(()=>{try{return localStorage.getItem('tgwh_look')==='blocky'?'blocky':'human';}catch(e){return'human';}})();
+const HSC=.8;// a human head is smaller than the blocky one; everything in the head frame (head, helmet, net, badges) is scaled together
+function headVar(v){return[1+((v*37)%7-3)*.018,1+((v*53)%5-2)*.02,1+((v*29)%5-2)*.016];}
 function blockyHeadGeo(ca,v){
   const pts=[[0,-.15],[.11,-.15],[.15,-.14],[.168,-.115]];for(let k=0;k<=8;k++)pts.push([.172,-.1+k*.025]);pts.push([.168,.115],[.15,.14],[.11,.15],[0,.15]);
   const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),18);
   const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setY(i,(p.getY(i)+.15)/.3);
-  g.translate(0,.17,0);g.computeVertexNormals();
+  g.translate(0,.17,0);if(SOLSTYLE==='human'){const q=headVar(v);g.scale(HSC*.94*q[0],HSC*1.04*q[1],HSC*.98*q[2]);}g.computeVertexNormals();
   g.userData.mat=new THREE.MeshLambertMaterial({map:blockyFaceTex(ca,v)});return g;
 }
-function blockyGeos(ca,U){const BX=(w,h,d)=>Math.min(w,h,d)<.07||w*h*d<.0016?new THREE.BoxGeometry(w,h,d):RBX(w,h,d,Math.min(.03,Math.min(w,h,d)*.16),2);
-  const uni=U?U.uni:ca?0xbcb090:0x5f6552,uniD=U?U.uniD:ca?0xa09474:0x4c5243,web=ca?0x8c8262:0x5a3b22,skin=0xf0c79c,boot=ca?0x3a2818:0x141312,hel=ca?0x464a3a:0x3e4238,pants=U?U.pants:ca?0xb6aa8a:0x5f6552;
-  const half=r=>new THREE.SphereGeometry(r,20,8,0,TAU,0,Math.PI/2);
-  const hips=[part(BX(.6,.22,.3),uni,0,0,0),part(BX(.62,.07,.32),ca?web:0x1c1a18,0,.08,0),part(BX(.08,.06,.02),ca?0x9a8a5a:0x8a8a80,0,.08,-.17)];
-  if(ca){// cartridge belt with its ammunition pockets, snaps, the first-aid pouch and canteen
-    for(const x of[-.24,-.12,.12,.24])hips.push(part(BX(.1,.11,.07),web,x,.04,-.18),part(BX(.104,.035,.075),0x5e5a3c,x,.09,-.182),part(CY(.008,.008,.008,6),0x8a7a4a,x,.08,-.22,Math.PI/2,0,0));
-    hips.push(part(BX(.08,.08,.06),web,0,.05,-.18),part(CY(.06,.06,.17,10),0x5a5e40,.34,.0,.06),part(BX(.12,.12,.07),0x5e6040,-.32,.02,.08));}
-  else hips.push(part(BX(.15,.1,.07),0x2a1d14,.18,.05,-.18),part(BX(.15,.1,.07),0x2a1d14,-.18,.05,-.18),part(BX(.2,.17,.09),0x6e6a55,.3,-.02,.12),part(BX(.03,.25,.05),0x111111,-.32,-.08,.08,.2));
-  const torso=[part(BX(.6,.6,.3),uni,0,.3,0),part(BX(.6,.04,.3),uniD,0,.025,0)];
-  if(ca){const JP=false,pk=uni;
-    // slanted bellows chest pockets and big lower pockets, each with a flap and a snap; zip down the front; collar
-    for(const sx of[-1,1]){torso.push(part(BX(.17,.15,.035),pk,sx*.15,.4,-.165,0,0,sx*.22),part(BX(.18,.05,.04),uniD,sx*.155,.48,-.17,0,0,sx*.22),part(CY(.012,.012,.01,8),0x2a2a22,sx*.15,.465,-.19,Math.PI/2,0,0),
-      part(BX(.19,.17,.035),pk,sx*.16,.13,-.165),part(BX(.2,.05,.04),uniD,sx*.16,.22,-.17),part(CY(.012,.012,.01,8),0x2a2a22,sx*.16,.205,-.19,Math.PI/2,0,0));}
-    torso.push(part(BX(.016,.58,.01),0x3a3a30,0,.3,-.156),part(BX(.42,.075,.33),uniD,0,.575,0),part(BX(.14,.06,.02),uniD,-.2,.55,-.16,0,0,.4),part(BX(.14,.06,.02),uniD,.2,.55,-.16,0,0,-.4));
-    // web suspenders over the shoulders, crossing into a Y at the back; the field pack on the back
-    torso.push(part(BX(.06,.62,.02),web,.15,.3,-.19),part(BX(.06,.62,.02),web,-.15,.3,-.19),part(BX(.06,.3,.02),web,.1,.45,.19,0,0,-.35),part(BX(.06,.3,.02),web,-.1,.45,.19,0,0,.35),part(BX(.06,.32,.02),web,0,.18,.19),
-      part(BX(.07,.035,.07),web,.15,.62,0),part(BX(.07,.035,.07),web,-.15,.62,0),part(BX(.03,.03,.012),0x8a8a7a,.15,.06,-.2),part(BX(.03,.03,.012),0x8a8a7a,-.15,.06,-.2),
-      part(BX(.34,.26,.12),web,0,.38,.24),part(BX(.36,.06,.13),0x5e5a3c,0,.5,.24),part(BX(.07,.012,.04),0x6a6a60,-.17,.52,-.18,.3,0,.15),part(BX(.04,.14,.03),0x4a3020,-.17,.45,-.19,0,0,.15));}
-  else{torso.push(part(BX(.36,.08,.32),0x3b4234,0,.575,0),part(BX(.06,.035,.01),0x9a9a8a,.1,.565,-.165),part(BX(.06,.035,.01),0x9a9a8a,-.1,.565,-.165),part(BX(.055,.26,.02),web,.1,.5,-.166,0,0,.42),part(BX(.055,.26,.02),web,-.1,.5,-.166,0,0,-.42),part(BX(.055,.36,.02),web,0,.2,-.166),part(CY(.035,.035,.016,14),0x9a7a40,0,.4,-.172,Math.PI/2,0,0),part(CY(.022,.022,.02,12),0x3b4234,0,.4,-.174,Math.PI/2,0,0),part(BX(.06,.62,.02),web,.13,.3,.165,0,0,-.12),part(BX(.06,.62,.02),web,-.13,.3,.165,0,0,.12),...[0,1,2,3].map(k=>part(BX(.03,.03,.012),0x9a9a8a,0,.12+k*.12,-.158)),part(BX(.14,.12,.015),uniD,.17,.43,-.158),part(BX(.14,.12,.015),uniD,-.17,.43,-.158),part(CY(.07,.07,.3,10),0x5f6655,.1,.25,.2,0,0,.25),part(BX(.14,.16,.06),0x444a44,-.12,.42,.18));}
-  const JP=false,RE=0x6e6c4c;// reinforced elbows and knees on the jump suit
-  const uarm=[part(BX(.26,.33,.26),uni,0,-.15,0),part(BX(.265,.03,.265),uniD,0,-.27,0),...(JP?[part(BX(.266,.09,.266),RE,0,-.27,0)]:[])];
-  const farm=[part(BX(.25,.22,.25),uni,0,-.11,0),part(BX(.255,.04,.255),uniD,0,-.21,0),part(BX(.235,.13,.235),skin,0,-.3,0),...(JP?[part(BX(.256,.08,.256),RE,0,-.03,0)]:[])];
-  const thigh=[part(BX(.29,.46,.29),pants,0,-.22,0),...(ca?[part(BX(.2,.2,.035),JP?uniD:0x66583e,0,-.2,-.16),part(BX(.21,.05,.04),uniD,0,-.09,-.165),part(CY(.011,.011,.01,8),0x2a2a22,0,-.1,-.19,Math.PI/2,0,0),...(JP?[part(BX(.04,.18,.03),0x4a3020,.13,-.12,-.13)]:[])]:[])];
-  const shin=ca?[part(BX(.29,.18,.29),pants,0,-.09,0),...(JP?[part(BX(.296,.15,.296),RE,0,-.06,0)]:[]),part(BX(.305,.24,.305),U?0xb3a57a:0xb2a684,0,-.29,0),part(BX(.31,.1,.35),boot,0,-.42,-.02)]:[part(BX(.29,.14,.29),uni,0,-.07,0),part(BX(.3,.28,.3),boot,0,-.28,0),part(BX(.3,.08,.34),boot,0,-.43,-.02)];
+function blockyGeos(ca,U){const HU=SOLSTYLE==='human',BX=(w,h,d)=>Math.min(w,h,d)<.07||w*h*d<.0016?new THREE.BoxGeometry(w,h,d):HU&&Math.min(w,h,d)>.18?RBX(w,h,d,Math.min(w,h,d)*.3,3):RBX(w,h,d,Math.min(.03,Math.min(w,h,d)*.16),2);
+  const uni=U?U.uni:ca?0xa69a72:0x5d6450,uniD=U?U.uniD:ca?0x8b7f5c:0x4b5142,skin=0xf0c79c,hel=ca?0x4e523c:0x4a4f45,pants=U?U.pants:ca?0x675b42:0x5b5d55;
+  // ---- bodies (v2): tapered chest, real jacket cuts, historically coloured kit. US: M1941 jacket over OD wool trousers, canvas leggings, M1923 cartridge belt,
+  //      M1928 haversack with the M1910 shovel. Germany: M40 Feldbluse, black leather Y-straps and belt, triple ammo pouches, bread bag, canteen, spade, gas-mask canister, jackboots.
+  const K=(a)=>new THREE.Color(a).multiplyScalar(.8).getHex(),fold=K(uni),sk2=0xe2b48a,lth=0x1c1916,lth2=0x2c2622,metal=0x8c8c82,brass=0x9a8650,wood=0x6a4a2c;
+  const hips=[],torso=[],uarm=[],farm=[],thigh=[],shin=[];
+  // shared shapes
+  torso.push(part(BX(.57,.33,.29),uni,0,.44,0),part(BX(.5,.31,.27),uni,0,.155,0),part(BX(.56,.09,.27),uni,0,.565,0));
+  hips.push(part(BX(.54,.15,.28),uni,0,.015,0),part(BX(.5,.1,.26),pants,0,-.085,0));
+  for(const sx of[-1,1])torso.push(part(BX(.12,.012,.008),fold,sx*.16,.07,-.137,0,0,sx*.35),part(BX(.09,.012,.008),fold,sx*.18,.1,-.137,0,0,sx*.5),part(BX(.008,.2,.008),fold,sx*.2,.36,-.147,0,0,sx*.08));
+  uarm.push(part(BX(.23,.33,.23),uni,0,-.15,0),part(BX(.235,.012,.2),fold,0,-.24,-.02,.3,0,0),part(BX(.236,.03,.236),fold,0,-.29,0));
+  farm.push(part(BX(.22,.21,.22),uni,0,-.105,0),part(BX(.228,.04,.228),uniD,0,-.2,0),part(BX(.19,.12,.2),skin,0,-.28,-.005),part(BX(.06,.07,.07),sk2,0,-.27,-.11),part(BX(.2,.02,.2),sk2,0,-.335,-.005));
+  thigh.push(part(BX(.27,.46,.27),pants,0,-.22,0),part(BX(.2,.01,.008),K(pants),0,-.37,-.136,0,0,.12),part(BX(.18,.01,.008),K(pants),0,-.405,-.136,0,0,-.1),part(BX(.006,.42,.03),K(pants),.137,-.22,0),part(BX(.006,.42,.03),K(pants),-.137,-.22,0));
+  if(ca){const web=U&&U.web?U.web:0x9a8c62,webD=K(web),legg=U?0xa89a70:0xa4966c,bootC=0x5a3a22;
+    // M1941 jacket: zip placket with buttons, notched collar over the wool shirt, slash pockets, epaulettes
+    torso.push(part(BX(.03,.52,.008),uniD,.025,.3,-.146),...[0,1,2,3].map(k=>part(CY(.011,.011,.008,8),0x3a3428,.025,.14+k*.13,-.152,Math.PI/2,0,0)),
+      part(BX(.13,.06,.12),0x6e6248,0,.57,-.09),part(BX(.14,.11,.02),uniD,-.09,.54,-.142,0,0,.55),part(BX(.14,.11,.02),uniD,.09,.54,-.142,0,0,-.55),
+      part(BX(.15,.014,.01),uniD,-.16,.2,-.137,0,0,.9),part(BX(.15,.014,.01),uniD,.16,.2,-.137,0,0,-.9),part(BX(.07,.014,.2),uniD,.2,.612,0),part(BX(.07,.014,.2),uniD,-.2,.612,0),part(CY(.009,.009,.01,6),0x3a3428,.2,.62,-.08),part(CY(.009,.009,.01,6),0x3a3428,-.2,.62,-.08));
+    // M1936 suspenders: front straps to the belt with hooks, over the shoulders, into the haversack
+    for(const sx of[-1,1])torso.push(part(BX(.05,.58,.014),web,sx*.14,.31,-.152),part(BX(.05,.014,.29),web,sx*.14,.607,0),part(BX(.035,.035,.018),metal,sx*.14,.05,-.16),part(BX(.03,.05,.016),metal,sx*.14,.48,-.162));
+    // M1928 haversack with its flap, side straps, and the M1910 shovel strapped to it
+    torso.push(part(BX(.3,.36,.1),web,0,.37,.185),part(BX(.31,.12,.115),webD,0,.5,.19),part(BX(.03,.36,.012),webD,-.12,.37,.237),part(BX(.03,.36,.012),webD,.12,.37,.237),
+      part(BX(.18,.2,.045),0x6e6648,0,.23,.255),part(BX(.19,.03,.05),webD,0,.33,.256),part(CY(.017,.017,.24,6),wood,0,.45,.255),part(BX(.11,.025,.028),wood,0,.575,.255));
+    // M1923 cartridge belt: five pockets each side with lift-the-dot flaps, brass buckle, first-aid pouch, canteen, bayonet
+    hips.push(part(BX(.56,.055,.3),web,0,.085,0),part(BX(.06,.05,.012),brass,0,.085,-.156));
+    for(const sx of[-1,1]){for(const x of[.07,.15,.23])hips.push(part(BX(.072,.1,.045),web,sx*x,.05,-.165),part(BX(.075,.03,.05),webD,sx*x,.095,-.167),part(CY(.007,.007,.006,6),brass,sx*x,.085,-.193,Math.PI/2,0,0));
+      for(const z of[-.06,.03])hips.push(part(BX(.045,.1,.072),web,sx*.29,.05,z),part(BX(.05,.03,.075),webD,sx*.29,.095,z));}
+    hips.push(part(BX(.07,.07,.045),web,-.05,-.02,-.16),part(BX(.12,.16,.07),0x6a6a48,.22,-.04,.15,0,-.3,0),part(CY(.03,.03,.03,8),0x4a4a3a,.22,.05,.15),part(BX(.03,.3,.035),0x55603e,-.29,-.12,.07),part(BX(.035,.07,.04),0x3a2a1c,-.29,.07,.07));
+    // leggings over the trouser cuffs, laced at the side, brown rough-out boots
+    shin.push(part(BX(.27,.16,.27),pants,0,-.08,0),part(BX(.287,.24,.287),legg,0,-.28,0),...[0,1,2].map(k=>part(BX(.008,.012,.02),0x3a3428,.146,-.2-k*.07,-.04)),part(BX(.29,.1,.34),bootC,0,-.42,-.02),part(BX(.3,.03,.35),0x2a1e16,0,-.475,-.02));}
+  else{const col=0x3b4234;
+    // M40 tunic: dark collar with Litzen, five buttons, pleated chest pockets with flaps, shoulder straps, breast eagle (plain wings)
+    torso.push(part(BX(.32,.075,.26),col,0,.605,0),part(BX(.06,.035,.01),0x9a9a8a,.07,.6,-.132),part(BX(.06,.035,.01),0x9a9a8a,-.07,.6,-.132),
+      ...[0,1,2,3,4].map(k=>part(CY(.012,.012,.008,8),metal,0,.08+k*.11,-.15,Math.PI/2,0,0)),part(BX(.012,.52,.006),K(uni),0,.3,-.146));
+    for(const sx of[-1,1])torso.push(part(BX(.15,.13,.02),uni,sx*.15,.4,-.147),part(BX(.016,.13,.006),fold,sx*.15,.4,-.158),part(BX(.16,.05,.026),uniD,sx*.15,.48,-.15),part(CY(.01,.01,.008,8),metal,sx*.15,.47,-.165,Math.PI/2,0,0),
+      part(BX(.065,.014,.19),col,sx*.21,.612,0),part(BX(.07,.006,.195),0xa8a8a0,sx*.21,.618,0));
+    torso.push(part(BX(.07,.012,.005),0x9a9a8a,.11,.515,-.15,0,0,.22),part(BX(.07,.012,.005),0x9a9a8a,.18,.515,-.15,0,0,-.22));
+    // black leather Y-straps with D-rings; the A-frame with mess tin and gas-mask canister behind
+    for(const sx of[-1,1])torso.push(part(BX(.05,.6,.014),lth,sx*.13,.3,-.157,0,0,sx*.06),part(BX(.05,.014,.29),lth,sx*.14,.607,0),part(BX(.04,.04,.016),metal,sx*.15,.5,-.165),part(BX(.05,.32,.014),lth,sx*.07,.44,.152,0,0,-sx*.35));
+    torso.push(part(BX(.05,.3,.014),lth,0,.15,.152),part(BX(.16,.15,.08),0x3e4636,0,.42,.2),part(BX(.17,.03,.085),0x2e3428,0,.5,.2),
+      part(CY(.065,.065,.3,12),0x56604e,.06,.13,.21,0,0,.15),...[-.1,0,.1].map(d=>part(CY(.069,.069,.014,12),0x48503f,.06+d*-.15,.13+d,.21,0,0,.15)));
+    // belt with a plain buckle, triple ammo pouches front left and right, bread bag and canteen on the right, spade and bayonet on the left
+    hips.push(part(BX(.56,.055,.3),lth,0,.085,0),part(BX(.075,.065,.014),metal,0,.085,-.157));
+    for(const sx of[-1,1]){for(const d of[-.05,0,.05])hips.push(part(BX(.046,.095,.05),lth,sx*.15+d,.035,-.172),part(BX(.048,.025,.055),lth2,sx*.15+d,.08,-.174));hips.push(part(BX(.16,.14,.02),uni,sx*.15,-.02,-.142),part(BX(.17,.045,.025),uniD,sx*.15,.035,-.145));}
+    hips.push(part(BX(.2,.16,.07),0x6e6a52,.2,-.06,.15),part(BX(.21,.05,.075),0x5e5a44,.2,.0,.152),part(CY(.05,.05,.15,10),0x5a4632,.27,-.08,.2),part(CY(.052,.052,.05,10),0x1c1c1a,.27,.02,.2),
+      part(BX(.15,.17,.03),lth,-.22,-.09,.15),part(CY(.016,.016,.16,6),wood,-.22,.06,.15),part(BX(.03,.27,.03),lth,-.29,-.11,.08),part(BX(.035,.06,.04),0x3a2a1c,-.29,.05,.08));
+    // trousers tucked into tall black marching boots
+    shin.push(part(BX(.28,.08,.28),pants,0,-.04,0),part(BX(.28,.33,.28),0x161412,0,-.25,0),part(BX(.296,.035,.296),0x26221e,0,-.095,0),part(BX(.29,.09,.34),0x161412,0,-.43,-.02),part(BX(.3,.03,.35),0x0c0b0a,0,-.475,-.02),
+      part(BX(.25,.01,.006),0x2c2824,0,-.2,-.141,0,0,.1),part(BX(.25,.01,.006),0x2c2824,0,-.24,-.141,0,0,-.08));
+    farm.push(...[0,1].map(k=>part(CY(.008,.008,.006,6),metal,.112,-.17-k*.03,0,0,0,Math.PI/2)));}
   const head=ca?helmM1(.208,.298,hel,0x7a5432)
                :helmStahl(.235,.19,hel,0x1a1714);
   const out={};if(!U)for(let v=0;v<NFACE;v++)out['f'+v]=blockyHeadGeo(ca,v);
   const net=ca?merge(helmM1Net(.208,.298)):merge([part(stahlShell(.242),0xffffff,0,.188,0,0,0,0,1,1,1.06)]);
-  return {...out,net,dec:ca?decalGeo(.208,.298):tinyGeo(),hips:merge(hips),torso:merge(torso),head:merge(head),uarm:merge(uarm),farm:merge(farm),thigh:merge(thigh),shin:merge(shin)};
+  const R={...out,net,dec:ca?decalGeo(.208,.298):tinyGeo(),hips:merge(hips),torso:merge(torso),head:merge(head),uarm:merge(uarm),farm:merge(farm),thigh:merge(thigh),shin:merge(shin)};
+  if(HU)humanize(R);return R;
 }
+// re-proportion the blocky parts into a human figure: narrower, a chest that tapers to the waist, limbs that taper to wrist and ankle, a smaller head.
+// Every pocket, strap and pouch was built on the part's surface, so it moves with it and stays on the body.
+// keeps the smooth normals: each normal goes through the inverse-transpose of the deformation's local Jacobian
+function shapeGeo(g,f){const p=g.attributes.position,nm=g.attributes.normal,e=1e-3,n=new THREE.Vector3(),J=new THREE.Matrix3();
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=f(x,y,z),dx=f(x+e,y,z),dy=f(x,y+e,z),dz=f(x,y,z+e);
+    J.set((dx[0]-a[0])/e,(dy[0]-a[0])/e,(dz[0]-a[0])/e,(dx[1]-a[1])/e,(dy[1]-a[1])/e,(dz[1]-a[1])/e,(dx[2]-a[2])/e,(dy[2]-a[2])/e,(dz[2]-a[2])/e);
+    if(nm){J.invert().transpose();n.set(nm.getX(i),nm.getY(i),nm.getZ(i)).applyMatrix3(J).normalize();nm.setXYZ(i,n.x,n.y,n.z);}p.setXYZ(i,a[0],a[1],a[2]);}
+  if(!nm)g.computeVertexNormals();p.needsUpdate=true;if(nm)nm.needsUpdate=true;g.computeBoundingSphere();return g;}
+function humanize(R){
+  shapeGeo(R.torso,(x,y,z)=>{const t=clamp(y/.56,0,1),w=.6+.16*Math.pow(t,.75)-(y>.52?(y-.52)*1.2:0),d=.8+.1*t,ax=Math.abs(x*w),sl=y>.42?Math.max(0,ax-.07)*.28*clamp((y-.42)/.18,0,1):0,ch=z<0&&y>.28&&y<.52?-.012*Math.sin((y-.28)/.24*Math.PI):0;return[x*w,y-sl,z*d+ch];});
+  R.torso=merge([R.torso,part(CY(.054,.062,.1,12),0xe8bd92,0,.62,.005)]);
+  shapeGeo(R.hips,(x,y,z)=>[x*.68,y,z*.84]);
+  shapeGeo(R.uarm,(x,y,z)=>{const t=clamp(-y/.33,0,1),k=.6-.08*t;return[x*k,y*1.02,z*(k+.04)];});
+  shapeGeo(R.farm,(x,y,z)=>{const t=clamp(-y/.25,0,1),hand=y<-.25,k=hand?.46:.56-.1*t;return[x*k,y*(hand?1:1.02)-(hand?.01:0),z*k];});
+  shapeGeo(R.thigh,(x,y,z)=>{const t=clamp(-y/.46,0,1),k=.68-.1*t;return[x*k,y,z*(k+.06)];});
+  shapeGeo(R.shin,(x,y,z)=>{const boot=y<-.38,t=clamp(-y/.38,0,1),k=boot?.68:.6-.06*t;return[x*k,y,z*(boot?.84:k+.06)];});
+  for(const k of['head','net','dec'])if(R[k])R[k].scale(HSC,HSC,HSC);
+  return R;}
+function styleJoints(F){const HU=SOLSTYLE==='human';Object.assign(F,HU?{shx:.255,shy:.53,hipx:.1,eye:.79,pro:.3,fl:.3,fa:.3,neck:.645,hy:.125}:{shx:.4,shy:.55,hipx:.15,eye:.79,pro:1,fl:.3,fa:.3,neck:.6,hy:.17});}
+function setSoldierStyle(st){st=st==='human'?'human':'blocky';if(st===SOLSTYLE)return;const was=SOLSTYLE;SOLSTYLE=st;try{localStorage.setItem('tgwh_look',st);}catch(e){}
+  const k0=was==='human'?HSC:1,k1=st==='human'?HSC:1;
+  for(const F of[FCA_B,FDE_B]){const g=blockyGeos(F.ca);
+    for(const k of['hips','torso','head','net','dec','uarm','farm','thigh','shin',...FKEYS]){const im=F[k];if(!im||!g[k])continue;const old=im.geometry;im.geometry=g[k];
+      if(/^f\d+$/.test(k)&&g[k].userData.mat){const om=im.material;im.material=g[k].userData.mat;if(om&&om.map)om.map.dispose();if(om)om.dispose();}if(old)old.dispose();}
+    for(const k of['leaf','med'])if(F[k]){const ng=F[k].geometry.clone();ng.scale(k1/k0,k1/k0,k1/k0);F[k].geometry.dispose();F[k].geometry=ng;}
+    styleJoints(F);}
+  try{for(const k in HP.cache)delete HP.cache[k];for(const k in HQGC)delete HQGC[k];for(const k in HATG)delete HATG[k];for(const k in FACEC)delete FACEC[k];if(typeof HQ!=='undefined'){HQ.builtFor='';if(HQ.open){hqSquad();hqHeader();}}}catch(e){}
+  for(const r of(typeof allRigs==='function'?allRigs():[]))if(r.sleep){r.sleep=false;}}
 function makeFaction(ca,cap,blocky){
-  const g=blocky?blockyGeos(ca):soldierGeos(ca),F={cap,used:0,blocky:!!blocky,shx:blocky?.43:.2,shy:blocky?.55:.5,hipx:blocky?.15:.1,hy:blocky?.17:.12,fl:blocky?.3:.29};
+  const g=blocky?blockyGeos(ca):soldierGeos(ca),F={cap,used:0,ca,blocky:!!blocky,shx:blocky?.4:.2,shy:blocky?.55:.5,hipx:blocky?.15:.1,hy:blocky?.17:.12,fl:blocky?.3:.29,fa:.3,eye:.79,pro:1};
   for(const k of['hips','torso','head','net','dec',...FKEYS,'uarm','farm','thigh','shin']){
     const n=(k==='uarm'||k==='farm'||k==='thigh'||k==='shin')?cap*2:cap;
     const im=new THREE.InstancedMesh(g[k],k==='net'?NETMAT:k==='dec'?DECMAT:(blocky?(k==='head'?HELMMAT:BLOCKMAT):VC),n);im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1917,7 +1977,7 @@ function makeFaction(ca,cap,blocky){
   }
   return F;
 }
-const FCA_R=makeFaction(true,2),FDE_R=makeFaction(false,2),FCA_B=makeFaction(true,780,true),FDE_B=makeFaction(false,330,true);
+const FCA_R=makeFaction(true,2),FDE_R=makeFaction(false,2),FCA_B=makeFaction(true,780,true),FDE_B=makeFaction(false,330,true);styleJoints(FCA_B);styleJoints(FDE_B);
 let FCA=FCA_B,FDE=FDE_B,STYLE='blocky';factionVisible(FCA_R,false);factionVisible(FDE_R,false);
 
 function factionVisible(F,v){for(const k in F){const o=F[k];if(o&&o.isInstancedMesh)o.visible=v;}}
@@ -2108,6 +2168,15 @@ function giveWeapon(r,w){const im=WI[w];if(im.userData.used>=(im.userData.cap||i
 function dropWeapon(r){if(!r.w)return;WI[r.w].setMatrixAt(r.wi,ZERO);WI[r.w].instanceMatrix.needsUpdate=true;r.w=null;}
 const MR=new THREE.Matrix4(),MP=new THREE.Matrix4(),MT=new THREE.Matrix4(),MH=new THREE.Matrix4(),MA=new THREE.Matrix4(),MB=new THREE.Matrix4(),MW=new THREE.Matrix4(),_t=new THREE.Matrix4();
 const tr=(m,x,y,z)=>m.multiply(_t.makeTranslation(x,y,z));
+// ---- weapon holding: the gun is placed first, then both arms are solved (two-bone IK) so the right hand is on the grip and the left on the fore-end
+const WHL=new THREE.Matrix4(),_wq=new THREE.Quaternion(),_we=new THREE.Euler(0,0,0,'YXZ'),_wv=new THREE.Vector3(),_ws=new THREE.Vector3(1,1,1),_wg=new THREE.Vector3(),GRIPZ={};
+function gripOf(k){if(GRIPZ[k])return GRIPZ[k];const g=WG[k];if(!g)return GRIPZ[k]={r:[0,-.08,.05],l:[0,-.05,-.3]};g.computeBoundingBox();const b=g.boundingBox,pist=b.max.z<.12;
+  return GRIPZ[k]=pist?{r:[0,-.07,.01],l:[-.025,-.08,.03],pist:1}:{r:[0,-.085,.05],l:[0,-.045,clamp(b.min.z*.4,-.4,-.16)]};}
+// solve shoulder rx (u), rz (z) and elbow rx (f) so the hand centre lands on t (shoulder space); arm lengths a, b
+function armIK(tx,ty,tz,a,b,out){let d=Math.hypot(tx,ty,tz);const m=(a+b)*.985;if(d>m){const k=m/d;tx*=k;ty*=k;tz*=k;d=m;}d=Math.max(d,Math.abs(a-b)+.02);
+  const inner=Math.acos(clamp((a*a+b*b-d*d)/(2*a*b),-1,1)),f=Math.PI-inner,hy=-a-b*Math.cos(f),hz=-b*Math.sin(f);
+  const sz=clamp(-tx/hy,-1,1),z=Math.asin(sz),yc=hy*Math.cos(z);const u=Math.atan2(tz,ty)-Math.atan2(hz,yc);out[0]=u;out[1]=z;out[2]=f;return out;}
+const _ikR=[0,0,0],_ikL=[0,0,0];
 const rx=(m,a)=>a?m.multiply(_t.makeRotationX(a)):m;
 const ry=(m,a)=>a?m.multiply(_t.makeRotationY(a)):m;
 const rz=(m,a)=>a?m.multiply(_t.makeRotationZ(a)):m;
@@ -2154,7 +2223,7 @@ function writeRig(r){
   MP.copy(MR);tr(MP,0,lerp(.9,.52,cr)+run*.04*Math.abs(Math.cos(ph)),0);F.hips.setMatrixAt(i,MP);
   const lean=cr*.22+run*.3+r.lean;
   MT.copy(MP);tr(MT,0,.08,0);rx(MT,-lean);F.torso.setMatrixAt(i,MT);if(r.fti!=null){if(r.alive&&r.tankGone)r.tankGone=false;if(!r.tankGone)FTANK.setMatrixAt(r.fti,MT);(r.tankP||(r.tankP=new THREE.Vector3())).set(0,.3,.31).applyMatrix4(MT);}
-  MH.copy(MT);tr(MH,0,.6,0);rx(MH,lean*.7+r.look);F.head.setMatrixAt(i,r.noHelm?ZERO:MH);F.net.setMatrixAt(i,r.net&&!r.noHelm?MH:ZERO);if(F.leaf)F.leaf.setMatrixAt(i,r.leaf&&!r.noHelm?MH:ZERO);if(r.medI!=null)F.med.setMatrixAt(r.medI,r.noHelm?ZERO:MH);F.dec.setMatrixAt(i,r.noHelm||r.medI!=null||r.noDec?ZERO:MH);F['f'+r.fv].setMatrixAt(r.fi,MH);
+  MH.copy(MT);tr(MH,0,F.neck||.6,0);rx(MH,lean*.7+r.look);F.head.setMatrixAt(i,r.noHelm?ZERO:MH);F.net.setMatrixAt(i,r.net&&!r.noHelm?MH:ZERO);if(F.leaf)F.leaf.setMatrixAt(i,r.leaf&&!r.noHelm?MH:ZERO);if(r.medI!=null)F.med.setMatrixAt(r.medI,r.noHelm?ZERO:MH);F.dec.setMatrixAt(i,r.noHelm||r.medI!=null||r.noDec?ZERO:MH);F['f'+r.fv].setMatrixAt(r.fi,MH);
   const a=r.aim;let rU,rF,lU,lF,lZ=lerp(.18,.47,a);
   if(r.pose==='wheel'){rU=lU=1.05;rF=lF=.5;lZ=.1;}
   else if(r.pose==='cheer'){rU=lU=2.8;rF=lF=.2;lZ=.2;}
@@ -2166,11 +2235,21 @@ function writeRig(r){
   else{rU=lerp(.3,.55,a);rF=lerp(1.35,1.35,a);lU=lerp(.85,1.45,a);lF=lerp(.55,.1,a);}
   let rZ=(r.pose==='surr')?.15:(F.blocky&&r.w&&!r.pose)?lerp(-.35,-.88,a):-.12;
   if(!r.alive&&r.dA){rU=r.dA[0];lU=r.dA[1];rF=r.dA[2];lF=r.dA[3];lZ=r.dA[4];rZ=r.dA[5];}
-  MA.copy(MT);tr(MA,F.shx,F.shy,0);rx(MA,rU);rz(MA,rZ);F.uarm.setMatrixAt(i*2,MA);
+  let rsx=F.shx,rsy=F.shy,rsz=0,lsx=-F.shx,lsy=F.shy,lsz=0,held=false;
+  if(F.blocky&&r.w&&!r.pose&&r.alive&&!r.hideW&&!(r.lost&&(r.lost.ra||r.lost.la))){held=true;const G=gripOf(r.w),ar=a,rn=run*(1-ar),eye=F.eye||.79,bob=Math.sin(ph*2)*.012*run;
+    // low ready -> shouldered; while running the rifle is carried across the chest
+    if(G.pist){_wv.set(lerp(.16,.04,ar),lerp(.38,eye-.07,ar),lerp(-.3,-.5,ar));_we.set(lerp(-.6,0,ar)+r.wpitch,lerp(.1,0,ar),0);}
+    else{_wv.set(lerp(.22,.085,ar)-rn*.12,lerp(.3,eye-.075,ar)+rn*.1+bob,lerp(-.36,-.32,ar)+rn*.06);_we.set(lerp(-.32,0,ar)+rn*.75+r.wpitch,lerp(-.08,0,ar)+rn*.5,lerp(.12,0,ar)+rn*.5);}
+    _wq.setFromEuler(_we);WHL.compose(_wv,_wq,_ws);
+    // the shoulders come forward and in a little when the rifle is raised (blocky arms are short)
+    const pro=F.pro||0;rsx-=.05*ar*pro;rsz=-.05*ar*pro;lsx+=.13*ar*pro+.04*pro;lsz=-.08*ar*pro;lsy-=.02*ar;
+    _wg.set(...G.r).applyMatrix4(WHL);armIK(_wg.x-rsx,_wg.y-rsy,_wg.z-rsz,F.fl,F.fa||.3,_ikR);rU=_ikR[0];rZ=_ikR[1];rF=_ikR[2];
+    _wg.set(...G.l).applyMatrix4(WHL);armIK(_wg.x-lsx,_wg.y-lsy,_wg.z-lsz,F.fl,F.fa||.3,_ikL);lU=_ikL[0];lZ=_ikL[1];lF=_ikL[2];}
+  MA.copy(MT);tr(MA,rsx,rsy,rsz);rx(MA,rU);rz(MA,rZ);F.uarm.setMatrixAt(i*2,MA);
   MB.copy(MA);tr(MB,0,-F.fl,0);rx(MB,rF);F.farm.setMatrixAt(i*2,MB);if(r.lost&&r.lost.ra)limbCut(r,'ra',F.uarm,F.farm,i*2,MA,MB);
-  MA.copy(MT);tr(MA,-F.shx,F.shy,0);rx(MA,lU);rz(MA,lZ);F.uarm.setMatrixAt(i*2+1,MA);
+  MA.copy(MT);tr(MA,lsx,lsy,lsz);rx(MA,lU);rz(MA,lZ);F.uarm.setMatrixAt(i*2+1,MA);
   MB.copy(MA);tr(MB,0,-F.fl,0);rx(MB,lF);F.farm.setMatrixAt(i*2+1,MB);if(r.lost&&r.lost.la)limbCut(r,'la',F.uarm,F.farm,i*2+1,MA,MB);
-  if(r.w){if(r.hideW)WI[r.w].setMatrixAt(r.wi,ZERO);else if(!r.alive&&r.gunM)WI[r.w].setMatrixAt(r.wi,r.gunM);else{MW.copy(MT);tr(MW,.11,lerp(.3,.43,a),lerp(-.2,-.3,a));rx(MW,lerp(-.55,0,a)+r.wpitch);rz(MW,lerp(.55,0,a));WI[r.w].setMatrixAt(r.wi,MW);}}
+  if(r.w){if(r.hideW)WI[r.w].setMatrixAt(r.wi,ZERO);else if(!r.alive&&r.gunM)WI[r.w].setMatrixAt(r.wi,r.gunM);else if(held){MW.copy(MT).multiply(WHL);WI[r.w].setMatrixAt(r.wi,MW);}else{MW.copy(MT);tr(MW,.11,lerp(.3,.43,a),lerp(-.2,-.3,a));rx(MW,lerp(-.55,0,a)+r.wpitch);rz(MW,lerp(.55,0,a));WI[r.w].setMatrixAt(r.wi,MW);}}
   for(let s=0;s<2;s++){
     const p=ph+s*Math.PI,sw=Math.sin(p)*.75*run,kn=cr*2.1+run*(.15+.9*Math.max(0,Math.sin(p+1.3)));
     MA.copy(MP);tr(MA,s?F.hipx:-F.hipx,-.02,0);rx(MA,sw+cr*1.25);F.thigh.setMatrixAt(i*2+s,MA);
@@ -6177,7 +6256,7 @@ function civGeos(i){if(CIVG[i])return CIVG[i];const c=CIVS[i],skin=0xf0c79c,L={}
   L.head=merge(H);L.dec=tinyGeo();CIVG[i]=L;return L;}
 function ffiMake(ci,w,x,z,yaw,o={}){const B=FCA_B,G=civGeos(ci),grp=new THREE.Group();ensureLeaf(B);ensureMed(B);const face=o.face!=null?o.face:(Math.random()*NRAND)|0;
   const mk=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.matrixAutoUpdate=false;m.frustumCulled=false;m.castShadow=true;grp.add(m);return m;};
-  const F={blocky:true,shx:B.shx,shy:B.shy,hipx:B.hipx,hy:B.hy,fl:B.fl};
+  const F={blocky:true,shx:B.shx,shy:B.shy,hipx:B.hipx,hy:B.hy,fl:B.fl,fa:B.fa,eye:B.eye,pro:B.pro,neck:B.neck};
   for(const k of['hips','torso','head','net','dec','uarm','farm','thigh','shin','leaf','med','f'+face]){const src=B[k];const geo=G[k]||src.geometry;const mat=G[k]?BLOCKMAT:src.material;const ms={};
     F[k]={setMatrixAt(i,m){if(Math.abs(m.determinant())<1e-9){if(ms[i])ms[i].visible=false;return;}const q=ms[i]||(ms[i]=mk(geo,mat));q.visible=true;q.matrix.copy(m);},instanceMatrix:{}};}
   for(let v=0;v<NFACE;v++)if(!F['f'+v])F['f'+v]={setMatrixAt(){},instanceMatrix:{}};
@@ -6609,7 +6688,7 @@ function loop(now){
 
 // ================= HOME PAGE: beach backdrop, Play Campaigns, Appearance, Shop =================
 const BOOTS=['M1938 Leggings','Corcoran Jump Boots','M1943 Buckle Boots','Shoepacs','M1944 Arctic Overshoes','German Jackboots','Puttees','10th Mountain Ski Boots'];
-const UNIC=[{n:"M1941 Field Jacket",uni:0xbcb090,uniD:0xa09474,pants:0xb6aa8a,sl:0xbcb090},{n:'M1943 Field Jacket',uni:0x6c6a48,uniD:0x57553a,pants:0x625f44,sl:0x6c6a48},{n:'HBT Fatigues',uni:0x5c6a4a,uniD:0x4a573b,pants:0x5c6a4a,sl:0x5c6a4a},
+const UNIC=[{n:"M1941 Field Jacket",uni:0xa69a72,uniD:0x8b7f5c,pants:0x675b42,sl:0xa69a72},{n:'M1943 Field Jacket',uni:0x6c6a48,uniD:0x57553a,pants:0x625f44,sl:0x6c6a48},{n:'HBT Fatigues',uni:0x5c6a4a,uniD:0x4a573b,pants:0x5c6a4a,sl:0x5c6a4a},
   {n:'M1942 Jump Suit',uni:0xb3a27a,uniD:0x9a8a62,pants:0xa8966c,sl:0xb3a27a},{n:'Tanker Jacket',uni:0x6e5e3e,uniD:0x5a4c30,pants:0x5a5038,sl:0x6e5e3e},{n:'Mackinaw Coat',uni:0x8e7d58,uniD:0x766848,pants:0x625f44,sl:0x8e7d58},
   {n:'Officer\'s Ike Jacket',uni:0x56482e,uniD:0x463a24,pants:0x9a8a78,sl:0x56482e},{n:'Snow Smock',uni:0xe6e4dc,uniD:0xcac8c0,pants:0xdcdad2,sl:0xe6e4dc}];
 const HATS=['M1 Helmet','M1 with Netting','Netting &amp; Leaves','Medic Helmet','Bareheaded','M2 Paratrooper Helmet','Ranger Helmet','Officer\'s Helmet','Knit Wool Cap','Garrison Cap','Tanker Helmet','Officer\'s Service Cap','MP Helmet','M1917A1 Kelly Helmet','HBT Field Cap','Jeep Cap','M1 with Burlap Cover','M1 Helmet Liner'];
@@ -6711,7 +6790,7 @@ function hatGeo(h){if(h<5)return null;if(HATG[h])return HATG[h];const B=FCA_B,OD
   return HATG[h]=merge(L);}
 function soldierGroup(L,o){o=o||{};const grp=new THREE.Group(),B=FCA_B,G=uniGeos(L.uni,L.boot||0),wk=o.w||'garand';ensureLeaf(B);ensureMed(B);
   const mk=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.matrixAutoUpdate=false;m.frustumCulled=false;grp.add(m);return m;};
-  const F={blocky:true,shx:B.shx,shy:B.shy,hipx:B.hipx,hy:B.hy,fl:B.fl};
+  const F={blocky:true,shx:B.shx,shy:B.shy,hipx:B.hipx,hy:B.hy,fl:B.fl,fa:B.fa,eye:B.eye,pro:B.pro,neck:B.neck};
   const HG=hatGeo(L.hat);for(const k of['hips','torso','head','net','dec','uarm','farm','thigh','shin','leaf','med','f'+L.face]){const src=B[k];const geo=k==='head'&&HG?HG:(G&&G[k]&&['hips','torso','uarm','farm','thigh','shin'].includes(k))?G[k]:src.geometry;const mat=src.material;const ms={};
     F[k]={setMatrixAt(i,m){if(Math.abs(m.determinant())<1e-9)return;(ms[i]||(ms[i]=mk(geo,mat))).matrix.copy(m);},instanceMatrix:{}};}
   for(let v=0;v<NFACE;v++)if(!F['f'+v])F['f'+v]={setMatrixAt(){},instanceMatrix:{}};
@@ -6778,7 +6857,7 @@ function leaveBackdrop(){camera.fov=75;camera.aspect=innerWidth/innerHeight;came
 function renderHomeScene(){homeCam();if(HFOR.mist){const p=HFOR.mist.geometry.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i)+.004;if(x>30)x=-30;p.setX(i,x);}p.needsUpdate=true;}
   const vv=vm.visible;vm.visible=false;camera.updateMatrixWorld(true);renderer.render(HFOR.scene,camera);vm.visible=vv;}
 // ---- panels
-function modal(id){for(const m of document.querySelectorAll('#home .hmodal'))m.classList.toggle('hidden',m.id!==id);$('hMain').classList.toggle('dim',!!id);}
+function modal(id){if(id!=='mSet'&&$('mSet').parentNode!==$('home')){$('mSet').classList.add('hidden');$('home').appendChild($('mSet'));}for(const m of document.querySelectorAll('#home .hmodal'))m.classList.toggle('hidden',m.id!==id);$('hMain').classList.toggle('dim',!!id);}
 function lookUI(){
   $('hName').value=LOOK.name;const oh=HAT_OK.filter(v=>ownsLook('hat',v)).length,ou=UNI_OK.filter(v=>ownsLook('uni',v)).length;
   $('vHat').innerHTML=HATS[LOOK.hat]+`<small>${oh} OF ${HAT_OK.length} OWNED</small>`;$('vUni').innerHTML=UNIC[LOOK.uni].n+`<small>${ou} OF ${UNI_OK.length} OWNED</small>`;$('vFace').textContent='No. '+(LOOK.face+1)+' of '+NFACE;{const ob=BOOTS.map((_,v)=>v).filter(v=>ownsLook('boot',v)).length;$('vBoot').innerHTML=BOOTS[LOOK.boot||0]+`<small>${ob} OF ${BOOTS.length} OWNED</small>`;}
@@ -6890,7 +6969,9 @@ function showHome(){
   for(const b of document.querySelectorAll('#shTabs button'))b.onclick=()=>{shopTab=b.dataset.t;tone(520,.03,.04,'square');shopUI();};
   for(const b of document.querySelectorAll('#shNat button'))b.onclick=()=>{BANK.nat=b.dataset.n;saveBank();shopSel.p=BANK.nat==='de'?'kar':'spring';tone(520,.03,.04,'square');shopUI();};
   $('shPlus').onclick=()=>{const t=$('shToast');t.style.display=t.style.display==='block'?'none':'block';};
-  $('bSet').onclick=()=>{modal('mSet');$('sSens').value=SET.sens;$('sVol').value=SET.vol;$('sShake').value=SET.shake==null?1:SET.shake;$('sVfx').value=SET.vfx==null?1:SET.vfx;};
+  $('bSet').onclick=()=>{modal('mSet');$('sSens').value=SET.sens;$('sVol').value=SET.vol;$('sShake').value=SET.shake==null?1:SET.shake;$('sVfx').value=SET.vfx==null?1:SET.vfx;stDraw();};
+  function stDraw(){for(const b of document.querySelectorAll('#sStyle button'))b.classList.toggle('on',b.dataset.st===SOLSTYLE);}
+  for(const b of document.querySelectorAll('#sStyle button'))b.onclick=()=>{setSoldierStyle(b.dataset.st);stDraw();};
   $('bExit').onclick=()=>{modal('mExit');$('exitMsg').textContent='Leave the battlefield, soldier?';};
   for(const b of document.querySelectorAll('#home .hclose'))b.onclick=()=>{modal(null);shopSoldierBack();lookUI();refreshBackdropSoldier();};
   $('sSens').oninput=e=>{SET.sens=+e.target.value;saveSet();};$('sVol').oninput=e=>{SET.vol=+e.target.value;saveSet();if(master)master.gain.value=SET.vol;};$('sShake').oninput=e=>{SET.shake=+e.target.value;saveSet();};$('sVfx').oninput=e=>{SET.vfx=+e.target.value;saveSet();};
@@ -8167,7 +8248,7 @@ const FIRST={us:['Harold','Walt','Eddie','Joe','Frank','Ray','Stan','Lou','Micke
 const LAST={us:['Miller','Kowalski','Doyle','Reyes','Hart','Novak','Bell','Sanders','Brennan','Okafor','Lindqvist','DeLuca','Morgan','Price','Walsh','Becker','Romero','Hayes','Fisher','Grant','Nolan','Shaw','Duffy','Kemp','Ortiz'],
   de:['Wagner','Bauer','Krause','Lehmann','Vogel','Hahn','Brandt','Roth','Schulz','Keller','Lange','Seidel','Busch','Horn','Kuhn','Winter','Engel','Haas','Graf','Ludwig','Pohl','Sauer','Ziegler','Frank','Kraus']};
 const RANKN={us:['Pvt.','Pfc.','Cpl.','Sgt.'],de:['Schütze','Gefr.','Obgfr.','Uffz.']};
-const DEUNI=[{n:'M40 Feldbluse',uni:0x5f6552,uniD:0x4c5243,pants:0x5f6552},{n:'M43 Feldbluse',uni:0x666a52,uniD:0x50543f,pants:0x5a5c4a},{n:'Splinter Smock',uni:0x7a7650,uniD:0x5e6a3e,pants:0x5f6552},{n:'Winter Parka',uni:0xdcd8cc,uniD:0xbebab0,pants:0xd0ccc0}];
+const DEUNI=[{n:'M40 Feldbluse',uni:0x5d6450,uniD:0x4b5142,pants:0x5b5d55},{n:'M43 Feldbluse',uni:0x666a52,uniD:0x50543f,pants:0x5a5c4a},{n:'Splinter Smock',uni:0x7a7650,uniD:0x5e6a3e,pants:0x5f6552},{n:'Winter Parka',uni:0xdcd8cc,uniD:0xbebab0,pants:0xd0ccc0}];
 const HELM={us:[[0,'M1 Helmet'],[1,'M1 with Netting'],[2,'Netting & Leaves'],[3,'Medic Helmet']],de:[[0,'Stahlhelm M35'],[1,'Stahlhelm, netting'],[2,'Stahlhelm, foliage'],[3,'Medic markings']]};
 const USUNI=[0,1,2,3,4,5,7];
 function rosterOf(team,sq){HQPREF.ro=HQPREF.ro||{};const key=team+':'+sq;let R=HQPREF.ro[key];const cls=SQCLS[sq];
@@ -8183,7 +8264,7 @@ function squadStats(team,sq){const R=rosterOf(team,sq);const v={fp:0,rg:0,mo:0,s
 function soldierLive(L,o){o=o||{};const de=!!o.de,grp=new THREE.Group(),B=de?FDE_B:FCA_B;ensureLeaf(B);ensureMed(B);
   const G=de?(L.uni?HQGEO(L.uni):null):uniGeos(L.uni,L.boot||0);const wk=o.w||'garand';
   const mk=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.matrixAutoUpdate=false;m.frustumCulled=false;grp.add(m);return m;};
-  const F={blocky:true,shx:B.shx,shy:B.shy,hipx:B.hipx,hy:B.hy,fl:B.fl};const HG=de?null:hatGeo(L.hat);
+  const F={blocky:true,shx:B.shx,shy:B.shy,hipx:B.hipx,hy:B.hy,fl:B.fl,fa:B.fa,eye:B.eye,pro:B.pro,neck:B.neck};const HG=de?null:hatGeo(L.hat);
   for(const k of['hips','torso','head','net','dec','uarm','farm','thigh','shin','leaf','med','f'+(L.face||0)]){const src=B[k];if(!src){F[k]={setMatrixAt(){},instanceMatrix:{}};continue;}const geo=k==='head'&&HG?HG:(G&&G[k]&&['hips','torso','uarm','farm','thigh','shin'].includes(k))?G[k]:src.geometry;const ms={};
     F[k]={setMatrixAt(i,m){if(Math.abs(m.determinant())<1e-9){if(ms[i])ms[i].visible=false;return;}const q=ms[i]||(ms[i]=mk(geo,src.material));q.visible=true;q.matrix.copy(m);},instanceMatrix:{}};}
   for(let v=0;v<NFACE;v++)if(!F['f'+v])F['f'+v]={setMatrixAt(){},instanceMatrix:{}};
@@ -8345,7 +8426,7 @@ function mpLoadShow(k){const m=MAPINFO[k]||{n:k,d:'',mode:''},c=CAMPS.find(q=>q.
 function mpLoadHide(){const el=$('mpLoad');el.classList.add('out');setTimeout(()=>{el.classList.add('hidden');el.classList.remove('out');},600);}
 
 {$('hqPgBattle').appendChild($('mOnline'));$('mOnline').classList.remove('hmodal','hidden');
- for(const b of document.querySelectorAll('#hqNav button'))b.onclick=()=>{tone(520,.03,.04,'square');hqPage(HQ.page===b.dataset.p?null:b.dataset.p);};
+ for(const b of document.querySelectorAll('#hqNav button'))b.onclick=()=>{tone(520,.03,.04,'square');if(b.dataset.p==='settings'){$('bSet').click();$('hq').appendChild($('mSet'));$('mSet').classList.remove('hidden');return;}hqPage(HQ.page===b.dataset.p?null:b.dataset.p);};
  for(const b of document.querySelectorAll('#hqFac button'))b.onclick=()=>{if(MPL){$('onMsg').textContent='You are in a lobby: pick your side there.';hqPage('battle');return;}HQPREF.team=b.dataset.f;hqSave();BANK.nat=HQPREF.team;HQ.builtFor='';hqSquad();hqHeader();if(HQ.page&&HQ.page!=='battle')hqPage(HQ.page);};
  $('hqBattle').onclick=()=>hqPage('battle');$('hqBack').onclick=()=>{hqClose();};$('onClose').onclick=()=>hqPage(null);}
 // ===== MAP IDENTITY: each online map gets its own weather, light, sounds and set dressing (everything seeded, so every player builds the same world)
