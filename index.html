@@ -512,7 +512,7 @@ img.face{image-rendering:auto;border-radius:2px;border:1px solid rgba(255,255,25
 <div id="shNat"><button data-n="us">★ USA</button><button data-n="de">✠ GERMANY</button></div>
 <div id="sGrid"></div>
 <div id="shDet"><h3 id="dName"></h3><img id="dImg" alt=""><p id="dDesc"></p><div id="dStats"></div><button id="dBuy"></button><div id="dPrice"></div></div></div></div>
-<div class="hmodal hidden" id="mSet"><div class="mh">SETTINGS</div><div class="bd"><label>MOUSE / TOUCH SENSITIVITY<input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></label><label>VOLUME<input type="range" id="sVol" min="0" max="1" step="0.05"></label><label>SOLDIER LOOK<span class="seg" id="sStyle"><button data-st="blocky">BLOCKY</button><button data-st="human">HUMAN</button></span></label><label>CAMERA SHAKE<input type="range" id="sShake" min="0" max="1" step="0.05"></label><label>EXPLOSION BLUR &amp; DUST<input type="range" id="sVfx" min="0" max="1" step="0.05"></label><button id="sReset">RESET ALL PROGRESS</button></div><button class="hclose">DONE</button></div>
+<div class="hmodal hidden" id="mSet"><div class="mh">SETTINGS</div><div class="bd"><label>MOUSE / TOUCH SENSITIVITY<input type="range" id="sSens" min="0.3" max="2.5" step="0.05"></label><label>VOLUME<input type="range" id="sVol" min="0" max="1" step="0.05"></label><label>CAMERA SHAKE<input type="range" id="sShake" min="0" max="1" step="0.05"></label><label>EXPLOSION BLUR &amp; DUST<input type="range" id="sVfx" min="0" max="1" step="0.05"></label><button id="sReset">RESET ALL PROGRESS</button></div><button class="hclose">DONE</button></div>
 <div class="hmodal hidden" id="mOnline"><div class="mh">PLAY ONLINE<span>200 SOLDIERS A BATTLE · EMPTY PLACES ARE AI</span></div><div class="bd">
 <div id="onTabs"><button data-t="lob" class="on">LOBBIES</button><button data-t="fr">FRIENDS <b id="frBadge"></b></button></div>
 <div id="onLob"><div class="orow"><input id="lobName" maxlength="28" placeholder="Name your lobby" autocomplete="off"><button id="lobQuick" class="go">QUICK PLAY</button><button id="lobMake">CREATE LOBBY</button><button id="lobRef" title="Refresh">↻</button></div><div id="lobList"></div></div>
@@ -1701,7 +1701,8 @@ function helmStahl(R,y0,col,strap){const sh=stahlShell(R);return[
   part(sh,col,0,y0,0,0,0,0,1,1,1.06),
   part(new THREE.CylinderGeometry(R*.075,R*.075,R*.05,10),col,R*1.0,y0+R*.42,-R*.12,0,0,Math.PI/2),part(new THREE.CylinderGeometry(R*.075,R*.075,R*.05,10),col,-R*1.0,y0+R*.42,-R*.12,0,0,Math.PI/2),
   part(BX(R*.06,R*.72,R*.03),strap,R*.8,y0-R*.4,-R*.1,-.25,0,-.12),part(BX(R*.06,R*.72,R*.03),strap,-R*.8,y0-R*.4,-R*.1,-.25,0,.12),
-  part(BX(R*.06,R*.62,R*.03),strap,R*.5,y0-R*.74,-R*.36,0,-.6,1.1),part(BX(R*.06,R*.62,R*.03),strap,-R*.5,y0-R*.74,-R*.36,0,.6,-1.1),part(BX(R*.08,R*.1,R*.04),0x6a6a62,R*.95,y0-R*.2,-R*.05)];}
+  part(BX(R*.06,R*.62,R*.03),strap,R*.5,y0-R*.74,-R*.36,0,-.6,1.1),part(BX(R*.06,R*.62,R*.03),strap,-R*.5,y0-R*.74,-R*.36,0,.6,-1.1),part(BX(R*.08,R*.1,R*.04),0x6a6a62,R*.95,y0-R*.2,-R*.05),
+  part(BX(R*.03,R*.2,R*.24),0x1e1e1c,-R*1.0,y0+R*.36,R*.02,0,0,-.12),part(BX(R*.034,R*.05,R*.2),0xa8a8a0,-R*1.005,y0+R*.4,R*.02,0,0,-.12),part(BX(R*.034,R*.1,R*.04),0xa8a8a0,-R*1.005,y0+R*.33,R*.02,0,0,-.12)];}
 // ================= REALISTIC SOLDIERS =================
 // Shaped bodies built from turned profiles: a jacket with pockets and seams over a real chest and shoulders, webbing and pouches,
 // trousers, leggings or boots, and hands. Same joints as the rig: hips, torso (waist to neck), head, upper arm, forearm, thigh, shin.
@@ -1870,7 +1871,7 @@ function blockyFaceTex(ca,v){
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
 }
 // ---- soldier style: 'blocky' (the game's own toy-soldier look) or 'human' (same uniforms and kit on human proportions). Pure visuals: hit boxes and network data are identical.
-let SOLSTYLE=(()=>{try{return localStorage.getItem('tgwh_look')==='blocky'?'blocky':'human';}catch(e){return'human';}})();
+let SOLSTYLE='human';
 const HSC=.8;// a human head is smaller than the blocky one; everything in the head frame (head, helmet, net, badges) is scaled together
 function headVar(v){return[1+((v*37)%7-3)*.018,1+((v*53)%5-2)*.02,1+((v*29)%5-2)*.016];}
 function blockyHeadGeo(ca,v){
@@ -1887,10 +1888,10 @@ function blockyGeos(ca,U){const HU=SOLSTYLE==='human',BX=(w,h,d)=>Math.min(w,h,d
   const K=(a)=>new THREE.Color(a).multiplyScalar(.8).getHex(),fold=K(uni),sk2=0xe2b48a,lth=0x1c1916,lth2=0x2c2622,metal=0x8c8c82,brass=0x9a8650,wood=0x6a4a2c;
   const hips=[],torso=[],uarm=[],farm=[],thigh=[],shin=[];
   // shared shapes
-  torso.push(part(BX(.57,.33,.29),uni,0,.44,0),part(BX(.5,.31,.27),uni,0,.155,0),part(BX(.56,.09,.27),uni,0,.565,0));
+  torso.push(part(BX(.57,.33,.29),uni,0,.44,0),part(BX(.5,.31,.27),uni,0,.155,0),part(BX(.56,.09,.27),uni,0,.565,0),part(BX(.52,.05,.285),fold,0,.04,0),part(BX(.51,.012,.287),K(fold),0,.065,0));
   hips.push(part(BX(.54,.15,.28),uni,0,.015,0),part(BX(.5,.1,.26),pants,0,-.085,0));
   for(const sx of[-1,1])torso.push(part(BX(.12,.012,.008),fold,sx*.16,.07,-.137,0,0,sx*.35),part(BX(.09,.012,.008),fold,sx*.18,.1,-.137,0,0,sx*.5),part(BX(.008,.2,.008),fold,sx*.2,.36,-.147,0,0,sx*.08));
-  uarm.push(part(BX(.23,.33,.23),uni,0,-.15,0),part(BX(.235,.012,.2),fold,0,-.24,-.02,.3,0,0),part(BX(.236,.03,.236),fold,0,-.29,0));
+  uarm.push(part(BX(.23,.33,.23),uni,0,-.15,0),part(BX(.235,.012,.2),fold,0,-.24,-.02,.3,0,0),part(BX(.236,.03,.236),fold,0,-.29,0),part(BX(.18,.01,.006),fold,0,-.27,-.118,0,0,.3),part(BX(.14,.01,.006),fold,0,-.2,-.118,0,0,-.25));
   farm.push(part(BX(.22,.21,.22),uni,0,-.105,0),part(BX(.228,.04,.228),uniD,0,-.2,0),part(BX(.19,.12,.2),skin,0,-.28,-.005),part(BX(.06,.07,.07),sk2,0,-.27,-.11),part(BX(.2,.02,.2),sk2,0,-.335,-.005));
   thigh.push(part(BX(.27,.46,.27),pants,0,-.22,0),part(BX(.2,.01,.008),K(pants),0,-.37,-.136,0,0,.12),part(BX(.18,.01,.008),K(pants),0,-.405,-.136,0,0,-.1),part(BX(.006,.42,.03),K(pants),.137,-.22,0),part(BX(.006,.42,.03),K(pants),-.137,-.22,0));
   if(ca){const web=U&&U.web?U.web:0x9a8c62,webD=K(web),legg=U?0xa89a70:0xa4966c,bootC=0x5a3a22;
@@ -1907,7 +1908,7 @@ function blockyGeos(ca,U){const HU=SOLSTYLE==='human',BX=(w,h,d)=>Math.min(w,h,d
     hips.push(part(BX(.56,.055,.3),web,0,.085,0),part(BX(.06,.05,.012),brass,0,.085,-.156));
     for(const sx of[-1,1]){for(const x of[.07,.15,.23])hips.push(part(BX(.072,.1,.045),web,sx*x,.05,-.165),part(BX(.075,.03,.05),webD,sx*x,.095,-.167),part(CY(.007,.007,.006,6),brass,sx*x,.085,-.193,Math.PI/2,0,0));
       for(const z of[-.06,.03])hips.push(part(BX(.045,.1,.072),web,sx*.29,.05,z),part(BX(.05,.03,.075),webD,sx*.29,.095,z));}
-    hips.push(part(BX(.07,.07,.045),web,-.05,-.02,-.16),part(BX(.12,.16,.07),0x6a6a48,.22,-.04,.15,0,-.3,0),part(CY(.03,.03,.03,8),0x4a4a3a,.22,.05,.15),part(BX(.03,.3,.035),0x55603e,-.29,-.12,.07),part(BX(.035,.07,.04),0x3a2a1c,-.29,.07,.07));
+    hips.push(part(BX(.07,.07,.045),web,-.05,-.02,-.16),part(RBX(.13,.17,.07,.03,2),0x6a6a48,.22,-.05,.15,0,-.3,0),part(BX(.135,.05,.075),0x5a5a3c,.22,.03,.15,0,-.3,0),part(CY(.008,.008,.01,6),0x9a8650,.2,.03,.19,Math.PI/2,0,0),part(CY(.008,.008,.01,6),0x9a8650,.25,.03,.175,Math.PI/2,0,0),part(CY(.025,.025,.03,8),0x2a2a24,.22,.075,.15),part(BX(.03,.3,.035),0x55603e,-.29,-.12,.07),part(BX(.035,.07,.04),0x3a2a1c,-.29,.07,.07));
     // leggings over the trouser cuffs, laced at the side, brown rough-out boots
     shin.push(part(BX(.27,.16,.27),pants,0,-.08,0),part(BX(.287,.24,.287),legg,0,-.28,0),...[0,1,2].map(k=>part(BX(.008,.012,.02),0x3a3428,.146,-.2-k*.07,-.04)),part(BX(.29,.1,.34),bootC,0,-.42,-.02),part(BX(.3,.03,.35),0x2a1e16,0,-.475,-.02));}
   else{const col=0x3b4234;
@@ -3581,7 +3582,7 @@ function updateWeapon(dt){
     else{VU.s4=0;}}
   if(meleeT>0){meleeT-=dt;const t=1-meleeT/meleeDur;const k=t<.22?t/.22:t<.42?1:Math.max(0,1-(t-.42)/.58);if(meleeKind==='stab'){z-=k*.38;y+=k*.04;x-=k*.07;rxx+=k*.1;ryy-=k*.1;}else{x-=k*.14;y+=k*.03;z-=k*.22;rzz+=k*1.15;ryy+=k*.95;rxx+=k*.35;}
     if(!stabDone&&t>.2){stabDone=true;const sg=stabTarget;if(sg&&sg.alive){killGerman(sg,true,'shot');stats.hits++;stats.bayonet++;showHit(true);blood(sg.hs[1].x,sg.hs[1].y,sg.hs[1].z,10,1.4);sfx.hit();noise(.35,450,.25);P.x-=Math.sin(P.yaw)*.3;P.z-=Math.cos(P.yaw)*.3;prompt(meleeKind==='stab'?'Bayonet kill!':'Rifle-butt kill!');}}}
-  {const hideL=VU.rh.visible&&VU.rt!=='belt'&&!VU.rhR;const blk=STYLE==='blocky';if(VU.armsL){VU.armsL.visible=!hideL&&!blk;VU.armsLB.visible=!hideL&&blk;}}
+  {const hideL=VU.rh.visible&&VU.rt!=='belt'&&!VU.rhR;const blk=SOLSTYLE==='blocky';if(VU.armsL){VU.armsL.visible=!hideL&&!blk;VU.armsLB.visible=!hideL&&blk;}}
   {// reloads: ease the whole gun and the reloading hand through their keyframes instead of snapping between them
     if(reloading>0)VU.smT=.3;else if(VU.smT>0)VU.smT-=dt;
     const S=VU.sm;if(VU.smT>0&&S){const k=1-Math.exp(-dt*(reloading>0?13:22));x=S.x+=(x-S.x)*k;y=S.y+=(y-S.y)*k;z=S.z+=(z-S.z)*k;rxx=S.rx+=(rxx-S.rx)*k;ryy=S.ry+=(ryy-S.ry)*k;rzz=S.rz+=(rzz-S.rz)*k;}
@@ -3590,7 +3591,7 @@ function updateWeapon(dt){
       else VU.rhS={p:VU.rh.position.clone(),r:{x:VU.rh.rotation.x,y:VU.rh.rotation.y,z:VU.rh.rotation.z},vis:VU.rh.visible};
       if(VU.rhS)VU.rhS.vis=VU.rh.visible;}
     for(const m of[VU.mag,VU.clip]){if(!m||!m.visible||reloading<=0){if(m)m.userData.sp=null;continue;}const sp=m.userData.sp;if(sp){sp.lerp(m.position,1-Math.exp(-dt*24));m.position.copy(sp);}else m.userData.sp=m.position.clone();}}
-  if(VU.armsR){const fr=VU.rh.visible&&!!VU.rhR;VU.armsR.visible=!window._armBlk&&!fr;VU.armsB.visible=!!window._armBlk&&!fr;}
+  if(VU.armsR){const fr=VU.rh.visible&&!!VU.rhR;const ab=SOLSTYLE==='blocky';VU.armsR.visible=!ab&&!fr;VU.armsB.visible=ab&&!fr;}
   g.position.set(x,y,z);g.rotation.set(rxx,ryy,rzz);
   const sc=!!d.scope&&adsT>.85;$('scope').style.display=sc?'block':'none';g.visible=!sc;
   if(sc){const cl=(w.t==='kars')?'de':'us';if($('scope').className!==cl)$('scope').className=cl;
@@ -6867,9 +6868,9 @@ function lookUI(){
   $('hRank').innerHTML=`<b>${R[0].toUpperCase()}</b> · ${BANK.xp.toLocaleString()} XP`+(nx?`<i><u style="width:${Math.round((BANK.xp-R[2])/(nx[2]-R[2])*100)}%"></u></i><span>NEXT: ${nx[0].toUpperCase()} AT ${nx[2].toLocaleString()} XP</span>`:'<span>RIFLEMAN · 1ST SQUAD</span>');
   const PL=MISS.filter(m=>m.k in PROG),done=PL.filter(m=>PROG[m.k]).length,nxt=PL.find(m=>!PROG[m.k]);$('hProg').textContent=`BATTLES WON ${done} / ${PL.length}`+(nxt?` · NEXT: ${nxt.t.toUpperCase()}`:'');}
 function cycleLook(k,d){const n={hat:HATS.length,uni:UNIC.length,boot:BOOTS.length,face:NFACE}[k];let v=LOOK[k];for(let t=0;t<n;t++){v=(v+d+n)%n;if(k==='hat'&&!HAT_OK.includes(v))continue;if(k==='uni'&&!UNI_OK.includes(v))continue;if(k==='face'||ownsLook(k,v))break;}LOOK[k]=v;saveLook();lookUI();buildPreview();tone(520+d*60,.04,.05,'square');}
-function applyLookVM(){const sl=new THREE.Color(UNIC[LOOK.uni].sl),s0=new THREE.Color(0xa48c62);
-  for(const k in VMS){const U=VMS[k]&&VMS[k].userData;if(!U||!U.armsB)continue;for(const [mesh,key] of [[U.armsB,'c0'],[U.armsLB,'c1'],[U.rh,'c2']]){if(!mesh)continue;const c=mesh.geometry.attributes.color;if(!c)continue;if(!U[key])U[key]=c.array.slice();const C0=U[key];
-    for(let i=0;i<c.count;i++){const r=C0[i*3],g=C0[i*3+1],b=C0[i*3+2];if(Math.abs(r-s0.r)<.02&&Math.abs(g-s0.g)<.02&&Math.abs(b-s0.b)<.02)c.setXYZ(i,sl.r,sl.g,sl.b);else c.setXYZ(i,r,g,b);}c.needsUpdate=true;}}}
+function applyLookVM(){const sl=new THREE.Color(UNIC[LOOK.uni].sl),s0=new THREE.Color(0xa48c62),s1=new THREE.Color(0x63573b);
+  for(const k in VMS){const U=VMS[k]&&VMS[k].userData;if(!U||!U.armsB)continue;for(const [mesh,key,src] of [[U.armsB,'c0',s0],[U.armsLB,'c1',s0],[U.rh,'c2',s0],[U.armsR,'c3',s1],[U.armsL,'c4',s1]]){if(!mesh)continue;const c=mesh.geometry.attributes.color;if(!c)continue;if(!U[key])U[key]=c.array.slice();const C0=U[key];
+    for(let i=0;i<c.count;i++){const r=C0[i*3],g=C0[i*3+1],b=C0[i*3+2];if(Math.abs(r-src.r)<.02&&Math.abs(g-src.g)<.02&&Math.abs(b-src.b)<.02)c.setXYZ(i,sl.r,sl.g,sl.b);else c.setXYZ(i,r,g,b);}c.needsUpdate=true;}}}
 function weaponThumb(k){if(HP.thumbs[k])return HP.thumbs[k];if(!ensureHP())return'';
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x554433,1.1));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(2,3,2);sc.add(dl);
   const m=new THREE.Mesh(WG[k],VC);m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox,c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
@@ -6969,9 +6970,7 @@ function showHome(){
   for(const b of document.querySelectorAll('#shTabs button'))b.onclick=()=>{shopTab=b.dataset.t;tone(520,.03,.04,'square');shopUI();};
   for(const b of document.querySelectorAll('#shNat button'))b.onclick=()=>{BANK.nat=b.dataset.n;saveBank();shopSel.p=BANK.nat==='de'?'kar':'spring';tone(520,.03,.04,'square');shopUI();};
   $('shPlus').onclick=()=>{const t=$('shToast');t.style.display=t.style.display==='block'?'none':'block';};
-  $('bSet').onclick=()=>{modal('mSet');$('sSens').value=SET.sens;$('sVol').value=SET.vol;$('sShake').value=SET.shake==null?1:SET.shake;$('sVfx').value=SET.vfx==null?1:SET.vfx;stDraw();};
-  function stDraw(){for(const b of document.querySelectorAll('#sStyle button'))b.classList.toggle('on',b.dataset.st===SOLSTYLE);}
-  for(const b of document.querySelectorAll('#sStyle button'))b.onclick=()=>{setSoldierStyle(b.dataset.st);stDraw();};
+  $('bSet').onclick=()=>{modal('mSet');$('sSens').value=SET.sens;$('sVol').value=SET.vol;$('sShake').value=SET.shake==null?1:SET.shake;$('sVfx').value=SET.vfx==null?1:SET.vfx;};
   $('bExit').onclick=()=>{modal('mExit');$('exitMsg').textContent='Leave the battlefield, soldier?';};
   for(const b of document.querySelectorAll('#home .hclose'))b.onclick=()=>{modal(null);shopSoldierBack();lookUI();refreshBackdropSoldier();};
   $('sSens').oninput=e=>{SET.sens=+e.target.value;saveSet();};$('sVol').oninput=e=>{SET.vol=+e.target.value;saveSet();if(master)master.gain.value=SET.vol;};$('sShake').oninput=e=>{SET.shake=+e.target.value;saveSet();};$('sVfx').oninput=e=>{SET.vfx=+e.target.value;saveSet();};
