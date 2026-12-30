@@ -3106,6 +3106,7 @@ addEventListener('keydown',e=>{
     if(P.tool){if(e.code==='KeyR'&&P.tool==='hammer'){P.bi=((P.bi||0)+1)%BLD_ORDER.length;return;}if(e.code==='KeyQ'||e.code==='Digit1'||e.code==='Digit2'){mpSetTool(null);if(e.code!=='KeyQ')swapWeapon(e.code==='Digit1'?0:1);return;}if(e.code==='KeyG'||e.code==='KeyF')mpSetTool(null);}}
   if(e.code==='KeyG'||e.code==='KeyF')throwGrenade();
   if(e.code==='KeyQ')swapWeapon(1-invI);
+  if(P.mount&&P.mount.isVeh&&(e.code==='Digit1'||e.code==='Digit2')){P.mount.wsel=e.code==='Digit2'?'mg':'gun';prompt(P.mount.wsel==='mg'?'Machine gun':'Main gun');return;}
   if(e.code==='Digit1')swapWeapon(0);
   if(e.code==='Digit2')swapWeapon(1);
   if(e.code==='KeyE')doAction();
@@ -3387,7 +3388,7 @@ function ejSpawn(geo,k,local,vel,o={}){const g=VMS[k];if(!g||!g.visible)return;g
 function ejectCase(k){const e=EJT[k];if(!e)return;ejSpawn(EJG[e[0]],k,e[1],e[2]);if(k==='mg42')ejSpawn(EJG.link,k,[0,-.05,-.02],[.2,-.7,.1]);}
 function updateEJ(dt){for(let i=EJ.length-1;i>=0;i--){const e=EJ[i];e.life-=dt;e.v.y-=e.grav*dt;e.m.position.addScaledVector(e.v,dt);e.m.rotation.x+=e.s.x*dt;e.m.rotation.y+=e.s.y*dt;e.m.rotation.z+=e.s.z*dt;
     if(e.life<=0){camera.remove(e.m);EJ.splice(i,1);if(e.tink&&Math.random()<.7)tone(e.tink,.03,.05,'triangle');}}}
-function swapWeapon(i){if(i===invI||swapT>0||!P.inv[i])return;invI=i;swapT=.5;reloading=0;boltT=0;setVM();try{noise(.05,1800,.18,'bandpass',.8);setTimeout(()=>mech(WCAT[P.inv[invI].t]==='mg'?'clack':'slide',.06),260);}catch(e){}}
+function swapWeapon(i){if(P.mount&&P.mount.isVeh){const v=P.mount;v.wsel=v.wsel==='mg'?'gun':'mg';mech('clack',.05);prompt(v.wsel==='mg'?'Machine gun':'Main gun');return;}if(i===invI||swapT>0||!P.inv[i])return;invI=i;swapT=.5;reloading=0;boltT=0;setVM();try{noise(.05,1800,.18,'bandpass',.8);setTimeout(()=>mech(WCAT[P.inv[invI].t]==='mg'?'clack':'slide',.06),260);}catch(e){}}
 const fwd=new THREE.Vector3();
 let meleeT=0,meleeDur=.75,meleeKind='stab',stabTarget=null,stabDone=false,pbombs=[];
 const PIATBOMB=merge([part(CY(.04,.04,.25,10),0x4a5034,0,0,-.05,Math.PI/2,0,0),part(new THREE.ConeGeometry(.045,.12,10),0x3a3f2a,0,0,.13,Math.PI/2,0,0),part(BX(.12,.01,.06),0x3a3f2a,0,0,-.18),part(BX(.01,.12,.06),0x3a3f2a,0,0,-.18)]);
@@ -4067,7 +4068,7 @@ function updateHUD(dt){growDecals(dt||0);try{mrrTidy();}catch(e){}
   sndBudget=Math.min(40,sndBudget+dt*40);
   const w=curW();
   if(P.mount&&P.mount.atg){const m=P.mount;$('ammoN').innerHTML=m.cd>0?'<small>LOADING '+m.cd.toFixed(1)+'</small>':'READY';$('wName').textContent=m.name;}
-  else if(P.mount&&P.mount.isVeh){const v=P.mount;$('ammoN').innerHTML=v.rlT>0?'<small>LOADING '+v.rlT.toFixed(1)+'</small>':'READY';$('wName').textContent=v.T.n+' · ARMOUR '+Math.max(0,Math.round(v.hp/v.T.hp*100))+'%';}
+  else if(P.mount&&P.mount.isVeh){const v=P.mount;if(v.wsel==='mg')$('ammoN').innerHTML=v.mgRl?'<small>NEW BELT…</small>':v.mgAmmo+' <small>/ belt</small>';else $('ammoN').innerHTML=v.rlT>0?'<small>LOADING '+v.rlT.toFixed(1)+'</small>':'READY';$('wName').textContent=(v.wsel==='mg'?(v.team==='us'?'.50 CAL MG':'MG 34'):v.T.n+' GUN')+' · ARMOUR '+Math.max(0,Math.round(v.hp/v.T.hp*100))+'%';}
   else if(P.mount){$('ammoN').innerHTML=P.mount.rl>0?'<small>RELOADING</small>':`${P.mount.cur} <small>/ ∞</small>`;$('wName').textContent=P.mount.mg42?'MG 42 (MOUNTED)':'M2 BROWNING .50 CAL';}
   else if(w){$('ammoN').innerHTML=`${w.cur} <small>/ ${w.res}</small>`;$('wName').textContent=WT[w.t].name+(WT[w.t].bolt?' · BOLT':WT[w.t].auto?' · AUTO':' · SEMI');
     const mg=WT[w.t].mag||1,fr=clamp(w.cur/mg,0,1),pp=$('ammoPips').firstChild,n=Math.min(mg,40);pp.style.width=(fr*100)+'%';pp.style.background=`repeating-linear-gradient(90deg,currentColor 0,currentColor calc(${100/n}% - 1px),transparent calc(${100/n}% - 1px),transparent ${100/n}%)`;pp.style.backgroundSize=`${140}px 100%`;pp.style.color=fr<.26?'#ff8a6a':'#e8dcb4';$('ammo').classList.toggle('low',fr<.26);}
@@ -7453,7 +7454,7 @@ function mpGroundCol(x,z,c){const M=MPM,g=M.ground;
   if(M.town&&g!=='snow'&&M.streetL&&Math.hypot(x-M.tc[0],z-M.tc[1])<M.trad+4&&M.streetL.some(l=>plDist(l,x,z)<4))c.setHex(0x8a8476);}
 // ---- the world
 function mpClearWorld(){while(MPWG.children.length){const o=MPWG.children[0];MPWG.remove(o);o.traverse&&o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}
-  MPW_COV.length=0;MPW_SOL.length=0;MP_LIST.length=0;MPTG=[];}
+  MPW_COV.length=0;MPW_SOL.length=0;MP_LIST.length=0;MPTG=[];DOB=[];DOBP={};}
 function mpMesh(geo,mat,o={}){const m=new THREE.Mesh(geo,mat);MPWG.add(m);if(o.cover)MPW_COV.push(m);if(o.solid)MPW_SOL.push(m);if(o.recv)m.receiveShadow=true;return m;}
 const MPTREES=(()=>{const blob=(r,c,x,y,z,sy)=>part(new THREE.IcosahedronGeometry(r,0),c,x,y,z,0,0,0,1,sy||.82,1);
   const pine=c=>merge([part(CY(.18,.3,4,6),0x4a3a2a,0,2,0),part(new THREE.ConeGeometry(2.3,3.6,7),c,0,4.2,0),part(new THREE.ConeGeometry(1.9,3.2,7),c,0,6,0),part(new THREE.ConeGeometry(1.4,2.8,7),c,0,7.7,0),part(new THREE.ConeGeometry(.9,2.2,7),c,0,9.2,0)]);
@@ -7569,7 +7570,7 @@ function mpBuildWorld(mapK,seed){
     for(let i=0;i<520;i++){const x=rn(-240,240),z=rn(107,116),y=mpY0(x,z);L.push(part(BX(rn(.15,.35),rn(.1,.2),rn(.15,.35)),[0x8e8a82,0x7a776f,0xa8a398][i%3],x,y+.06,z,rn(0,3),rn(0,3),0));}
     {let x0=-240;for(const g of[...M.wallGaps,260]){const x1=Math.min(240,g-2.2);if(x1>x0)C.push({t:'b',x0,x1,z0:104.1,z1:104.8});x0=g+2.2;}}
     for(let k=0;k<140;k++){const x=rn(-235,235),z=rn(150,292);const y=mpY0(x,z);
-      if(R()<.6){for(let j=0;j<3;j++)L.push(part(BX(.16,.16,2.2),0x3a3530,x,y+.7,z,j*1.05,j*.9,.7));C.push({t:'c',x,z,r:.8});}else{L.push(part(BX(.25,2.6,.25),0x5a4a38,x,y+1,z,.5,0,0));C.push({t:'c',x,z,r:.3});}}
+      if(R()<.6){const c={t:'c',x,z,r:.8};C.push(c);dobAdd('hog',x,y,z,rn(0,3),1,c);}else{const c={t:'c',x,z,r:.3};C.push(c);dobAdd('stake',x,y,z,0,1,c);}}
     mpMesh(merge(L),VC,{cover:true,solid:true});}
   // ---- trees (instanced), kept off roads, houses, trenches, points and spawns
   {const kind=M.trees==='pine'?(M.snow?'pineS':'pine'):M.trees;const geo=MPTREES[kind];const pos=[];let t=0;
@@ -7601,7 +7602,7 @@ function mpBuildWorld(mapK,seed){
      for(let i=0;i<7;i++){const x=p.x-1.8+i*.56,z=p.z+3.2;if(freeOf(x,z,.4))bag(x,z,0,3);}box(p.x-2,p.x+2,p.z+2.9,p.z+3.5);
      // czech hedgehogs out front
      for(let k=0;k<6;k++){const a=k*Math.PI/3+rn(-.3,.3),d=rn(15,21),x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;if(!freeOf(x,z,1.5)||mpTrench(x,z)>0)continue;const y=mpY(x,z);
-       for(const[rx,rz]of[[.7,0],[-.7,.0],[0,.7]])L.push(part(BX(.14,1.9,.14),0x3a3a38,x,y+.7,z,rx,a,rz));box(x-.6,x+.6,z-.6,z+.6);}
+       const c={t:'b',x0:x-.6,x1:x+.6,z0:z-.6,z1:z+.6};C.push(c);dobAdd('hog',x,y,z,a,.9,c);}
    }
    if(L.length)for(let i=0;i<L.length;i+=1200)mpMesh(merge(L.slice(i,i+1200)),VC,{cover:true,solid:true});}
   // ---- scattered cover: crates, low walls, wrecked trucks, hay, logs, rubble, shell craters (denser around the objectives)
@@ -7840,7 +7841,7 @@ function vehSetup(){vehClear();const M=MPM,G=MPG;if(!M||!G||G.train||M.dday)retu
       if(SHADOWS)g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
       const v={i:VEH.length,team,T,g,tur,gun,gm,mz,home:[x,z],isVeh:true,x,z,y:mpY(x,z),yaw:team==='us'?0:Math.PI,ty:0,gp:0,hp:T.hp,dead:false,v:0,drv:null,fireT:rand(2,4),rlT:0,respT:0,
         stuck:0,rev:0,goal:null,goalT:0,tgt:null,tgtT:0,mgT:0,mgB:0,nx:x,nz:z,nyaw:0,nty:0,ngp:0,pitch:0,roll:0,fired:0,recoil:0};
-      v.nyaw=v.yaw;VEH.push(v);vehPlace(v,1);}}}
+      v.nyaw=v.yaw;VEH.push(v);vehPlace(v,1);vehMGModel(v);}}}
 // does the tank's footprint (three circles along its length) overlap a wall, house, hedge or another tank?
 // young trees go under the tracks and hedgerows only slow a tank down (it shoulders its way through, like the bocage-busting Shermans)
 let VEHSLOW=0;
@@ -7922,8 +7923,8 @@ function vehAI(v,dt){const G=MPG,M=MPM,sg=mpSign(v.team);
 function vehEnterAction(){if(!MPG||P.mount||P.dead||P.tool)return null;for(const v of VEH){if(v.dead||v.team!==MPG.me.team)continue;if(v.drv&&v.drv!=='ai'&&v.drv!==MPG.me.peer)continue;
     const c=Math.cos(v.yaw),s=Math.sin(v.yaw),lx=Math.abs((P.x-v.x)*c-(P.z-v.z)*s)-v.T.hx,lz=Math.abs((P.x-v.x)*s+(P.z-v.z)*c)-v.T.hz;if(Math.max(lx,lz)<1.8)
       return{label:'Drive the '+v.T.n+(isTouch?'':' (E)'),fn:()=>vehEnter(v)};}return null;}
-function vehEnter(v){if(P.tool)mpSetTool(null);v.drv=MPG.me.peer;P.mount=v;aiming=false;reloading=0;triggerHeld=false;P.yaw=v.yaw+v.ty;P.pitch=-.05;P.crouch=false;
-  v.rlT=Math.max(v.rlT,1);startTankSnd();prompt(v.T.n+': W/S drive, A/D steer, mouse aims the gun, '+(isTouch?'FIRE':'click')+' to fire, '+(isTouch?'AIM':'right mouse')+' for the gunner\'s sight.');}
+function vehEnter(v){if(P.tool)mpSetTool(null);v.drv=MPG.me.peer;P.mount=v;v.wsel='gun';aiming=false;reloading=0;triggerHeld=false;P.yaw=v.yaw+v.ty;P.pitch=-.05;P.crouch=false;
+  v.rlT=Math.max(v.rlT,1);startTankSnd();prompt(v.T.n+': W/S drive, A/D steer, mouse aims, '+(isTouch?'FIRE':'click')+' to fire, '+(isTouch?'AIM':'right mouse')+' = gunner\'s sight, '+(isTouch?'SWAP':'1 / 2')+' = main gun / machine gun.');}
 function vehExit(dead){const v=P.mount;if(!v||!v.isVeh)return;P.mount=null;if(MPG&&!MPG.train)$('mpTool').classList.remove('hidden');try{vehSightEl().style.display='none';$('cross').style.visibility='';}catch(e){}v.drv=null;v.v=0;stopTankSnd();camera.fov=75;camera.updateProjectionMatrix();
   if(!dead){const c=Math.cos(v.yaw),s=Math.sin(v.yaw);let x=v.x+(v.T.hx+1.2)*c,z=v.z-(v.T.hx+1.2)*s;[x,z]=cobraCollide(x,z,x,z,.35);P.x=x;P.z=z;P.y=mpY(x,z);P.vy=0;}}
 // the gunner's sight: a round optic with the range chevrons of a tank telescope
@@ -7947,7 +7948,8 @@ function vehPlayer(dt){const v=P.mount,T=v.T;let thr=0,turn=0;
   camera.updateMatrixWorld(true);ray.set(camera.position,dir);ray.far=400;const wh=ray.intersectObjects(solids,false);let ad=wh.length?wh[0].distance:400;const vr=vehRay(camera.position,dir,ad,v);if(vr)ad=vr.t;
   const aim=camera.position.clone().addScaledVector(dir,Math.max(ad,12));vehLay(v,aim.x,aim.y,aim.z,dt*1.3);
   v.rlT-=dt;v.recoil=Math.max(0,v.recoil-dt*2.5);
-  if(triggerHeld&&v.rlT<=0){v.rlT=T.rl;v.fired=(v.fired||0)+1;vehGunFx(v);vehPlayerShot(v);}
+  v.mgCd-=dt;if(v.wsel==='mg'){if(triggerHeld&&v.mgCd<=0&&v.mgAmmo>0){v.mgCd=v.team==='us'?.105:.065;v.mgAmmo--;vehMGFire(v,aim);}if(v.mgAmmo<=0&&!v.mgRl){v.mgRl=gameTime;}if(v.mgRl&&gameTime-v.mgRl>5){v.mgRl=0;v.mgAmmo=v.team==='us'?250:300;}}
+  else if(triggerHeld&&v.rlT<=0){v.rlT=T.rl;v.fired=(v.fired||0)+1;vehGunFx(v);vehPlayerShot(v);}
   if(tankSnd&&AC)tankSnd.g.gain.setTargetAtTime(.06+.05*Math.min(1,Math.abs(v.v)/T.spd),AC.currentTime,.2);
   if(gameTime-P.lastHurt>4.5&&P.hp<100)P.hp=Math.min(100,P.hp+14*dt);}
 function vehPlayerShot(v){const o=vehMuzzle(v);v.g.updateMatrixWorld(true);const d=v.gun.localToWorld(new THREE.Vector3(0,0,-50)).sub(v.gun.localToWorld(new THREE.Vector3(0,0,0))).normalize();shellShot(o,d,v.team,v);}
@@ -8021,6 +8023,40 @@ function ddPlayerBoat(){const G=MPG;const x=clamp(P.x||rand(-150,150),-200,200)+
   if(G.host){const L=MYSQ.ids.map(id=>G.S[id]).filter(s=>s&&s.alive&&!s.off);L.forEach((s,i)=>{s.ride={b,ox:COLX[i%3]*.9,oz:-2.2+((i/3)|0)*1.2,d:.5+i*.3};});}
   radio('Two minutes! Keep your heads down!',2.4);}
 function ddOnBoatY(x,z){for(const b of DDB.boats){if(Math.abs(x-b.x)<1.7&&Math.abs(z-b.z)<5.4)return boatFloor(b);}return null;}
+// ---- the tank's machine gun: the commander's .50 on the Sherman, the MG 34 on the Panther. Press 2 (or the wheel / swap button)
+// for the MG, 1 for the main gun. It fires along the coaxial line where the camera aims.
+function vehMGModel(v){v.g.updateMatrixWorld(true);const tm=v.tur.children[0];tm.geometry.computeBoundingBox();const bb=tm.geometry.boundingBox;
+  const us=v.team==='us',g=new THREE.Group(),dk=0x1c1d1a,ol=us?0x3a3d32:0x3a3a34;
+  g.add(new THREE.Mesh(merge([part(BX(.12,.12,.34),dk,0,0,.05),part(CY(.022,.022,us?1.0:.7,8),dk,0,.01,-(us?.6:.45),Math.PI/2,0,0),part(CY(.032,.032,us?.25:.4,8),us?dk:0x2a2a26,0,.01,-(us?.25:.28),Math.PI/2,0,0),
+    part(BX(.05,.1,.05),dk,0,-.1,.12),part(CY(.025,.03,.35,6),ol,0,-.28,.05),part(BX(.2,.05,.03),dk,0,.02,.24),us?part(BX(.12,.1,.08),0x4a5034,.12,-.02,0):part(CY(.06,.06,.06,10),0x2a2a26,-.08,-.03,-.04,0,0,Math.PI/2)]),VC));
+  g.position.set(bb.max.x*(us?.45:-.4),bb.max.y+.3,(bb.min.z+bb.max.z)/2+(us?.25:.05));v.tur.add(g);v.mg=g;v.mgCd=0;v.mgAmmo=us?250:300;}
+function vehMGFire(v,aim){const G=MPG,us=v.team==='us';v.g.updateMatrixWorld(true);const o=v.mg.localToWorld(new THREE.Vector3(0,.01,-(us?1.12:.82)));
+  const d=aim.clone().sub(o).normalize();d.x+=rand(-.012,.012);d.y+=rand(-.008,.008);d.z+=rand(-.012,.012);d.normalize();
+  ray.set(o,d);ray.far=300;const wh=ray.intersectObjects(solids,false);let best=wh.length?wh[0].distance:300,hitS=null,part0=1;
+  const vr=vehRay(o,d,best,v);if(vr)best=vr.t;
+  for(const g of germans){if(!g.alive||!g.hs)continue;for(let k=0;k<3;k++){const t=raySphere(o,d,g.hs[k],k===0?.13:.24);if(t>0&&t<best){best=t;hitS=g;part0=k;}}}
+  const p=o.clone().addScaledVector(d,best);const dmg={dmg:us?95:55,head:200,auto:true};
+  if(hitS&&!(MPG&&mpShotHook(hitS,part0,dmg,p))){hitS.hp-=part0===0?dmg.head:dmg.dmg;stats.hits++;showHit(part0===0);sfx.hit(part0===0);blood(p.x,p.y,p.z,3);if(hitS.hp<=0)killGerman(hitS,true,'shot');}
+  else if(!hitS&&wh.length&&!vr)impactFX(p.x,p.y,p.z,surfOf(wh[0]),.6);else if(vr)impactFX(p.x,p.y,p.z,'metal',.6);
+  mpShotFx(o.x,o.y,o.z,p.x,p.y,p.z,us?'bar':'mg42');stats.shots++;spawn(firePool,o.x,o.y,o.z,{c:0xffc060,life:.05,s0:.5,s1:.1});
+  if(AC&&budget()){if(us){noise(.5,1100,.12);tone(70,.25,.1,'sine',40);}else{noise(.42,1700,.07);tone(110,.16,.06,'sine',60);}}shake+=us?.05:.03;}
+// ---- obstacles a shell can smash: dragon's teeth, Czech hedgehogs, beach stakes. One instanced mesh per kind; a destroyed one is
+// scaled to nothing, loses its collider and leaves chunks and dust. Blasts are shared, so every screen loses the same obstacle.
+const DOBG={teeth:()=>merge([part(new THREE.ConeGeometry(.6,1.1,4),0x9a968c,0,.55,0,0,Math.PI/4,0),part(BX(1.0,.15,1.0),0x8a867c,0,.05,0,0,Math.PI/4,0)]),
+  hog:()=>merge([part(BX(.16,.16,2.2),0x3a3530,0,.7,0,0,0,.7),part(BX(.16,.16,2.2),0x3a3530,0,.7,0,1.05,.9,.7),part(BX(.16,.16,2.2),0x3a3530,0,.7,0,2.1,1.8,.7)]),
+  stake:()=>part(BX(.25,2.6,.25),0x5a4a38,0,1,0,.5,0,0)};
+let DOB=[],DOBP={};
+function dobAdd(kind,x,y,z,ry,s,c){(DOBP[kind]||(DOBP[kind]=[])).push({kind,x,y,z,ry,s,c,gone:false});}
+function dobBuild(){DOB=[];for(const k in DOBP){const L=DOBP[k];if(!L.length)continue;const im=new THREE.InstancedMesh(DOBG[k](),VC,L.length),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+    L.forEach((o,i)=>{e.set(0,o.ry,0);q.setFromEuler(e);m.compose(new THREE.Vector3(o.x,o.y,o.z),q,new THREE.Vector3(o.s,o.s,o.s));im.setMatrixAt(i,m);o.im=im;o.i=i;DOB.push(o);});
+    im.instanceMatrix.needsUpdate=true;MPWG.add(im);MPW_SOL.push(im);MPW_COV.push(im);}DOBP={};}
+function dobBlast(x,y,z,kind){const r=kind==='shell'?3:kind==='at'?2.4:kind==='big'?2:0;if(!r)return;
+  for(const o of DOB){if(o.gone||Math.abs(o.x-x)>r+1||Math.abs(o.z-z)>r+1||Math.hypot(o.x-x,o.z-z)>r+o.s*.5||y>o.y+3)continue;o.gone=true;
+    o.im.setMatrixAt(o.i,new THREE.Matrix4().makeScale(0,0,0));o.im.instanceMatrix.needsUpdate=true;if(o.c){cbGridDel(o.c);const ii=MP_LIST.indexOf(o.c);if(ii>=0)MP_LIST.splice(ii,1);}
+    const col=o.kind==='teeth'?0x8e8a80:o.kind==='hog'?0x3a3530:0x5a4a38,mat=new THREE.MeshLambertMaterial({color:col});
+    for(let i=0;i<(o.kind==='teeth'?7:4);i++){const sz=rand(.15,.35)*o.s,m=new THREE.Mesh(DEBG,mat);m.scale.set(sz*rand(.8,1.6),sz,sz*rand(.6,1.2));m.position.set(o.x+rand(-.4,.4),o.y+rand(.3,1),o.z+rand(-.4,.4));scene.add(m);DEB.push({m,vx:rand(-4,4),vy:rand(2,6),vz:rand(-4,4),rx:rand(-6,6),rz:rand(-6,6),t:0});}
+    while(DEB.length>220){const q=DEB.shift();scene.remove(q.m);}
+    for(let i=0;i<6;i++)spawn(smokePool,o.x+rand(-.6,.6),o.y+rand(.2,1),o.z+rand(-.6,.6),{c:0xa89c86,life:rand(1.5,3),vx:rand(-1,1),vy:rand(.5,1.5),vz:rand(-1,1),s0:.6,s1:3,a:.6});}}
 // ---- AI NAVIGATION
 // Root cause of soldiers grinding into walls: they walked in a straight line to their goal and only "unstuck" by picking a random point
 // 10 m away, which the next think (half a second later) replaced with the same blocked goal. Now every soldier looks ahead along its path;
@@ -8171,6 +8207,7 @@ function mpStartMatch(o){// o: {map,seed,host,me:{peer,n,team,w}}
   state='play';paused=false;$('hud').classList.remove('hidden');if(isTouch)$('touch').classList.remove('hidden');$('bars').classList.add('hidden');$('skipBtn').classList.add('hidden');
   supInit();if(!o.train)radio(MPM.dday?(me.team==='us'?'Off the boats! Over the seawall, take the trench (A), the village (B), the fields (C)!':'Hold the bluff! Stop them on the beach, then hold the village and the fields.'):me.team==='us'?`${MPM.n}: take and hold the three points! 500 tickets each.`:`${MPM.n}: hold the line! Take and keep the three points.`,5);
   hqClose();{const tm=o.me.team;MYSQ={type:HQPREF.squad[tm]||sqTypeOf(w),ids:[],me:HQPREF.sol[tm]||0};}SQUI=null;$('sqDeath').classList.add('hidden');sqCmdReset();sqDeploy(MYSQ.type,w);sqShowDeath(true);
+  dobBuild();
   if(o.train)vehClear();else vehSetup();
   ddClear();if(MPM.dday){if(G.host)ddEmbark(G.S.filter(s=>s.team==='us'&&!s.off&&!s.sqOff));if(me.team==='us')ddPlayerBoat();}
   camera.fov=75;camera.updateProjectionMatrix();if(!isTouch)requestLock();}
@@ -8463,7 +8500,7 @@ function mpDestroy(id){const M=MPM;if(!M||!M.dsec)return;const d=M.dsec[id];if(!
 function updateDebris(dt){for(const o of DEB){if(o.t>4)continue;o.t+=dt;o.vy-=14*dt;o.m.position.x+=o.vx*dt;o.m.position.y+=o.vy*dt;o.m.position.z+=o.vz*dt;o.m.rotation.x+=o.rx*dt;o.m.rotation.z+=o.rz*dt;
   const gy=(MPM?mpY0(o.m.position.x,o.m.position.z):0)+o.m.scale.y*.5;if(o.m.position.y<gy){o.m.position.y=gy;o.vy*=-.25;o.vx*=.55;o.vz*=.55;o.rx*=.5;o.rz*=.5;if(Math.abs(o.vy)<.6){o.vy=0;o.t=Math.max(o.t,3.5);}}}}
 // an explosion breaks the weak sections it reaches
-function mpBlastWalls(x,y,z,r,kind){const M=MPM;if(!M)return;
+function mpBlastWalls(x,y,z,r,kind){const M=MPM;if(!M)return;if(DOB.length)dobBlast(x,y,z,kind);
   if(M.dsec)for(const d of M.dsec){if(d.gone)continue;const dd=Math.hypot(d.wx-x,(d.wy-y)*.7,d.wz-z);if(dd<r)mpDestroy(d.id);}
   // houses: a blast inside blows out the doors and windows and the weak walls; enough of them and the house comes down
   for(const h of M.hollow||[]){if(h.gone||h.bunker||!h.mesh)continue;const ins=Math.abs(x-h.x)<h.w/2&&Math.abs(z-h.z)<h.d/2&&y<h.y+(h.h||3)+1.5;
@@ -9190,7 +9227,7 @@ function mpDress(M,R,rn,box,freeOf,C){const L=[],Lc=[],k=M.k;const y0=(x,z)=>mpY
     {const x=rn(-150,150),z=rn(-250,250);if(ok(x,z,9)){const g=new THREE.CircleGeometry(8,18);g.rotateX(-Math.PI/2);g.scale(1,1,.7);L.push(part(g,0xb8ccd8,x,y0(x,z)+.06,z));}}}
   if(k==='hurtgen'){// the West Wall: rows of dragon's teeth; shell-burst trees: shattered stumps and felled trunks
     for(const zr of[-120,-240]){const z0=zr+rn(-10,10);for(let x=-235;x<=235;x+=1.7){if(R()<.06)continue;for(let row=0;row<3;row++){const xx=x+row*.85,z=z0+row*1.6;if(M.roads.some(rd=>plDist(rd,xx,z)<4)||!freeOf(xx,z,.6)||M.pts.some(p=>Math.hypot(p.x-xx,p.z-z)<14))continue;
-        const y=y0(xx,z),s=.8+row*.2;L.push(part(new THREE.ConeGeometry(.6*s,1.1*s,4),0x9a968c,xx,y+.5*s,z,0,Math.PI/4,0),part(BX(1.0*s,.15,1.0*s),0x8a867c,xx,y+.05,z,0,Math.PI/4,0));C.push({t:'c',x:xx,z,r:.55*s});}}}
+        const y=y0(xx,z),s=.8+row*.2,c={t:'c',x:xx,z,r:.55*s};C.push(c);dobAdd('teeth',xx,y,z,0,s,c);}}}
     for(let i=0;i<120;i++){const x=rn(-235,235),z=rn(-400,400);if(!ok(x,z,1))continue;const y=y0(x,z),h=rn(1.2,3.5);L.push(part(CY(.22,.28,h,6),0x3e3226,x,y+h/2,z),part(new THREE.ConeGeometry(.3,.7,5),0x5a4a36,x,y+h+.2,z,rn(-.5,.5),0,rn(-.5,.5)));C.push({t:'c',x,z,r:.35});}
     for(let i=0;i<45;i++){const x=rn(-230,230),z=rn(-400,400),a=rn(0,TAU);if(!ok(x,z,4))continue;const y=y0(x,z),len=rn(6,10);L.push(part(CY(.25,.32,len,6),0x3e3226,x,y+.35,z,Math.PI/2,a,0));
       for(let b=0;b<3;b++){const q=rot(x,z,a+Math.PI/2,rn(-len/2,len/2),0);L.push(part(new THREE.IcosahedronGeometry(.8,0),0x2e3e28,q[0],y+.8,q[1],0,0,0,1,.6,1));}box(x-1.5,x+1.5,z-1.5,z+1.5);}}
