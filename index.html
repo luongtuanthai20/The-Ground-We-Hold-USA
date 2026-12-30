@@ -7334,7 +7334,7 @@ const MPWG=new THREE.Group();MPWG.visible=false;scene.add(MPWG);
 const MPW_COV=[],MPW_SOL=[],MP_LIST=[];let MPTG=[],MPM=null,MPSEED=1;
 const MPMAPS=[
   {k:'normandy',n:'Normandy Bocage',d:'Hedgerow fields, farms and rolling hills',amp:7,ground:'grass',trees:'oak',ntree:900,hedges:1,farms:7,tr:[-300,-170,250]},
-  {k:'dday',n:'D-Day · Omaha Beach',d:'The landing: beach, obstacles, the bluff and the German trench line',amp:2,ground:'beach',trees:'oak',ntree:220,dday:1,tr:[-168,-240]},
+  {k:'dday',n:'D-Day · Omaha Beach',d:'Higgins boats, the beach and the seawall, the trench on the bluff, the village, then the hedgerow fields',amp:2,ground:'beach',trees:'oak',ntree:260,dday:1,hedges:1,tr:[-168,-240]},
   {k:'bulge',n:'Battle of the Bulge',d:'Snow-covered Ardennes: pine forest and a Belgian village',amp:9,ground:'snow',trees:'pine',ntree:2300,snow:1,village:20,tr:[-290,240]},
   {k:'hurtgen',n:'Hürtgen Forest',d:'Dark pine forest, firebreaks and West Wall bunkers',amp:12,ground:'forest',trees:'pine',ntree:4200,bunkers:7,tr:[-280]},
   {k:'carentan',n:'Carentan',d:'A Norman market town on the marshes, hedgerows outside it',amp:2,ground:'grass',trees:'oak',ntree:450,town:'town',nh:58,hedges:1,tr:[-300]},
@@ -7390,7 +7390,7 @@ function mpBuildWorld(mapK,seed){
   if(M.dday){M.spawns=[[0,330,.9],[0,36,0,1]];}else M.spawns=[[rn(-60,60),405,0],[rn(-60,60),-405,0]];
   M.spawns.forEach(s=>{s[2]=0;});if(M.dday)M.spawns[1][3]=1;{const save=M.spawns;M.spawns=[];for(const s of save)s[2]=mpY0(s[0],s[1]);M.spawns=save;}
   // capture points
-  if(M.dday)M.pts=[[-130,-75],[45,-185],[-55,-300]];
+  if(M.dday)M.pts=[[-60,20],[25,-150],[-50,-330]];// A the trench on the bluff, B the village, C the hedgerow fields
   else if(M.town)M.pts=[[M.tc[0]-120,M.tc[1]+110],[M.tc[0],M.tc[1]],[M.tc[0]+120,M.tc[1]-110]];
   else{M.pts=[[rn(-150,-80),rn(80,150)],[rn(-30,30),rn(-30,30)],[rn(80,150),rn(-150,-80)]];const[a,m]=M.pts;M.pts[2]=[2*m[0]-a[0],2*m[1]-a[1]];}// C mirrors A through B
   M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'ABC'[i],own:M.dday?-1:0,p:M.dday?-1:0}));
@@ -7413,14 +7413,18 @@ function mpBuildWorld(mapK,seed){
   if(M.village){let k=0,t=0;const vc=[rn(-80,80),rn(-60,60)];M.tc=vc;M.vc=vc;while(k<M.village&&t++<1500){const x=vc[0]+rn(-70,70),z=vc[1]+rn(-60,60);if(M.roads.some(r=>plDist(r,x,z)<8))continue;
       const h={x,z,w:rn(7,11),d:rn(6,8),h:rn(4.4,5.6),ruin:R()<.25,barn:R()<.2};if(!freeOf(x,z,3)||M.pts.some(p=>Math.hypot(p.x-x,p.z-z)<14))continue;M.houses.push(h);k++;}
     M.pts[1].x=vc[0];M.pts[1].z=vc[1];}
-  if(M.farms||M.dday){const nF=M.dday?6:M.farms;for(let f=0;f<nF;f++){const fx=M.dday?rn(-200,200):rn(-210,210),fz=M.dday?rn(-330,-230):rn(-330,330);for(let k=0;k<3;k++){const h={x:fx+rn(-14,14),z:fz+rn(-12,12),w:rn(7,12),d:rn(6,9),h:rn(4.4,6),barn:k===1,ruin:R()<(M.dday?.4:.15)};if(freeOf(h.x,h.z,3)&&!M.pts.some(p=>Math.hypot(p.x-h.x,p.z-h.z)<14))M.houses.push(h);}}}
+  if(M.dday){// the village behind the bluff: houses both sides of the main street, the church, and B in the square
+    const B=M.pts[1];M.roads.push([[B.x-110,B.z],[B.x+110,B.z]]);M.tc=[B.x,B.z];
+    for(let i=0;i<22;i++){const side=i%2?1:-1,x=B.x-92+(i>>1)*17+rn(-2,2),z=B.z+side*rn(11.5,14.5);if(Math.abs(x-B.x)<11)continue;
+      const h={x,z,w:rn(8,11),d:rn(6.5,8.5),h:rn(4.6,6),ruin:R()<.25,barn:false};if(freeOf(x,z,2))M.houses.push(h);}
+    {const h={x:B.x+34,z:B.z-30,w:9,d:16,h:9,church:1};if(freeOf(h.x,h.z,1))M.houses.push(h);}}
+  if(M.farms||M.dday){const nF=M.dday?3:M.farms;for(let f=0;f<nF;f++){const fx=M.dday?rn(-200,200):rn(-210,210),fz=M.dday?rn(-410,-250):rn(-330,330);for(let k=0;k<3;k++){const h={x:fx+rn(-14,14),z:fz+rn(-12,12),w:rn(7,12),d:rn(6,9),h:rn(4.4,6),barn:k===1,ruin:R()<(M.dday?.4:.15)};if(freeOf(h.x,h.z,3)&&!M.pts.some(p=>Math.hypot(p.x-h.x,p.z-h.z)<14))M.houses.push(h);}}}
   // trenches: long zig-zag lines across the whole map
   const TL=[];M.face=[];
   if(M.dday){// the German line on top of the bluff (they spawn in it), communication trenches back, and a second line further in
     const main=zig(-238,238,40,33.5,14,7),c1=zigV(33.5,-8,-150,-143.5,11,6),c2=zigV(33.5,-8,70,76.5,11,6),c3=zigV(33.5,-8,-40,-33.5,11,6);
     TL.push(main,c1,c2,c3);MPTG.push(mkTGridW(-246,246,-18,49,[main,c1,c2,c3],2.05));M.deLine=main;
-    const sec=zig(-238,238,-122,-128.5,14,7),c4=zigV(-128.5,-160,-90,-83.5,11,6),c5=zigV(-128.5,-160,110,116.5,11,6);TL.push(sec,c4,c5);MPTG.push(mkTGridW(-246,246,-170,-112,[sec,c4,c5],2.05));
-    M.face=[main,sec];}
+    M.face=[main];}
   else for(const tz of(M.tr||[])){const zf=tz,zb=tz+(tz<0?-6.5:6.5);const lines=[zig(-238,238,zf,zb,14,7)];
     if(tz<0)lines.push(zigV(zb,zb-30,-120,-113.5,11,6),zigV(zb,zb-30,40,46.5,11,6));TL.push(...lines);MPTG.push(mkTGridW(-246,246,Math.min(zf,zb)-(tz<0?42:8),Math.max(zf,zb)+8,lines,2.05));}
   M.trenchLines=TL;
@@ -7451,10 +7455,12 @@ function mpBuildWorld(mapK,seed){
       if(h.ruin){for(let k=0;k<3;k++){const rx=h.x+rn(-h.w/2-2,h.w/2+2),rz=h.z+rn(-h.d/2-2,h.d/2+2);if(Math.abs(rx-h.x)<h.w/2+.3&&Math.abs(rz-h.z)<h.d/2+.3)continue;L.push(part(BX(rn(1,2.5),rn(.4,1.2),rn(1,2.5)),0x9a8e78,rx,mpY0(rx,rz)+.2,rz,rn(-.3,.3),rn(0,3),rn(-.3,.3)));}}}
     if(L.length){for(let i=0;i<L.length;i+=30)mpMesh(merge(L.slice(i,i+30)),VC,{cover:true,solid:true});}}
   // ---- hedgerows (bocage): earth banks with thick hedges, gaps every so often
-  if(M.hedges){const L=[];const lines=[];for(let k=0;k<26;k++){const vert=R()<.5,c0=rn(-230,230),a0=rn(-400,400),len=rn(50,140);lines.push(vert?[c0,a0,c0,a0+len]:[a0*.55,c0*1.6,a0*.55+len,c0*1.6]);}
+  if(M.hedges){const L=[];const lines=[];if(M.dday){// a patchwork of small bocage fields behind the village
+      for(const z of[-222,-275,-330,-385,-428])lines.push([-238,z+rn(-4,4),238,z+rn(-4,4)]);for(let x=-210;x<=210;x+=rn(52,68))lines.push([x,-222,x+rn(-6,6),-428]);}
+    else for(let k=0;k<26;k++){const vert=R()<.5,c0=rn(-230,230),a0=rn(-400,400),len=rn(50,140);lines.push(vert?[c0,a0,c0,a0+len]:[a0*.55,c0*1.6,a0*.55+len,c0*1.6]);}
     for(const[x0,z0,x1,z1]of lines){const len=Math.hypot(x1-x0,z1-z0),n=Math.floor(len/5),yaw=Math.atan2(x1-x0,z1-z0);
       for(let k=0;k<n;k++){if(R()<.12)continue;const u=(k+.5)/n,x=x0+(x1-x0)*u,z=z0+(z1-z0)*u;if(Math.abs(x)>245||Math.abs(z)>425)continue;
-        if(M.pts.some(p=>Math.hypot(p.x-x,p.z-z)<18)||M.spawns.some(s=>Math.hypot(s[0]-x,s[1]-z)<30)||M.roads.some(r=>plDist(r,x,z)<5)||!freeOf(x,z,3))continue;
+        if((M.dday&&z>-215)||M.pts.some(p=>Math.hypot(p.x-x,p.z-z)<18)||M.spawns.some(s=>Math.hypot(s[0]-x,s[1]-z)<30)||M.roads.some(r=>plDist(r,x,z)<5)||!freeOf(x,z,3))continue;
         const y=mpY0(x,z);L.push(part(BX(1.6,.9,5.2),0x5a5034,x,y+.45,z,0,yaw,0),part(new THREE.IcosahedronGeometry(1.3,0),M.snow?0xdfe6ea:0x3a5226,x,y+1.6,z,0,yaw,0,.8,1.1,2.1),part(new THREE.IcosahedronGeometry(1.1,0),M.snow?0xe8eef0:0x446030,x+.2,y+2.3,z+1,0,yaw,0,.8,1,1.6));
         const hx=Math.abs(Math.sin(yaw))*2.6+.8,hz=Math.abs(Math.cos(yaw))*2.6+.8;box(x-hx,x+hx,z-hz,z+hz);C[C.length-1].hedge=1;}}
     if(L.length)for(let i=0;i<L.length;i+=900)mpMesh(merge(L.slice(i,i+900)),VC,{cover:true,solid:true});}
@@ -7472,7 +7478,11 @@ function mpBuildWorld(mapK,seed){
       grp.traverse(o=>{o.userData.m2=true;});MPWG.add(grp);M.mounts.push({x:mx,z:mz,grp,piv,yaw0,cd:0,rl:0,cur:250,belt:250,rate:.05,rlT:5,mg42:true,name:'MG 42'});}
     if(L.length)mpMesh(merge(L),VC,{cover:true,solid:true});}
   // ---- D-Day: shingle bank and beach obstacles
-  if(M.dday){const L=[];for(let x=-240;x<=240;x+=1.2)L.push(part(BX(1.3,.7,3),0x8a8478,x,mpY0(x,106)+.3,106));
+  if(M.dday){const L=[];M.wallGaps=[];for(let g=-216;g<=216;g+=48)M.wallGaps.push(g+rn(-6,6));
+    for(let x=-240;x<=240;x+=1.2){const y=mpY0(x,106);if(M.wallGaps.some(g=>Math.abs(x-g)<2.2)){L.push(part(BX(1.3,.3,2.6),0x6e685e,x,y+.12,106,rn(-.2,.2),0,rn(-.2,.2)));continue;}
+      L.push(part(BX(1.25,1.25,.5),0x9a948a,x,y+.62,104.4),part(BX(1.3,.25,.9),0x8a8478,x,y+1.3,104.6),part(BX(1.25,.7,2.2),0x7a7468,x,y+.3,105.9,-.35,0,0));}
+    for(let i=0;i<520;i++){const x=rn(-240,240),z=rn(107,116),y=mpY0(x,z);L.push(part(BX(rn(.15,.35),rn(.1,.2),rn(.15,.35)),[0x8e8a82,0x7a776f,0xa8a398][i%3],x,y+.06,z,rn(0,3),rn(0,3),0));}
+    {let x0=-240;for(const g of[...M.wallGaps,260]){const x1=Math.min(240,g-2.2);if(x1>x0)C.push({t:'b',x0,x1,z0:104.1,z1:104.8});x0=g+2.2;}}
     for(let k=0;k<140;k++){const x=rn(-235,235),z=rn(150,292);const y=mpY0(x,z);
       if(R()<.6){for(let j=0;j<3;j++)L.push(part(BX(.16,.16,2.2),0x3a3530,x,y+.7,z,j*1.05,j*.9,.7));C.push({t:'c',x,z,r:.8});}else{L.push(part(BX(.25,2.6,.25),0x5a4a38,x,y+1,z,.5,0,0));C.push({t:'c',x,z,r:.3});}}
     mpMesh(merge(L),VC,{cover:true,solid:true});}
@@ -7641,7 +7651,7 @@ function mpThink(s){const G=MPG,M=MPM,foes=G.E[s.team==='us'?'de':'us'];let best
 function mpAIFire(s,tg,d){const auto=MPAUTO[s.w];
   if(auto){if(s.bq>0){s.bq--;s.fireT=s.w==='mg42'?.055:.1;}else{s.bq=Math.floor(rand(3,s.w==='mg42'?12:7));s.fireT=rand(.9,2);return;}}
   else s.fireT=rand(1.3,2.6);
-  const hum=!!(tg.isP||tg.h);let p=(.4*Math.exp(-d/55)+.05)*(tg.cr>.5?.65:1)*(tg.mv?.8:1)*(auto?.55:1)*(hum?.4:1);
+  const hum=!!(tg.isP||tg.h);let p=(.4*Math.exp(-d/55)+.05)*(tg.cr>.5?.65:1)*(tg.mv?.8:1)*(auto?.55:1)*(hum?.4:1)*(MPM&&MPM.dday&&s.team==='de'&&!hum?1.35:1);
   // against players: a moment to react after being spotted (the first shots miss), aim that settles over a few seconds,
   // and never more than three soldiers firing accurately at the same player at once
   if(hum){const t=gameTime-(s.acq||0);p*=t<1.4?0:clamp((t-1.4)/3,.25,1);const G=MPG,key=tg.isP?'me':tg.h.peer,SH=(G.shoot||(G.shoot=new Map())).get(key)||new Map();G.shoot.set(key,SH);
@@ -7664,7 +7674,7 @@ function mpDamage(e,dmg,by,src){const G=MPG;
   const s=e.ref;if(!s.alive)return;s.hp-=dmg;if(s.hp<=0)mpKill(s,false);else{s.flT=gameTime;s.flS=Math.random()<.5?1:-1;}}
 function mpKill(s,byPlayer){if(!s.alive)return;if(germans.includes(s))killGerman(s,byPlayer,'shot');else{killRig(s,'shot');mpOnDeath(s,byPlayer);}}
 // called from killGerman as well (my own kills)
-function mpOnDeath(s,byPlayer){const G=MPG;if(!G||s.mpId==null)return;if(byPlayer&&s.team!==G.me.team&&!G.train){const q=sqRos(G.me.team)[MYSQ.me||0];if(q)q.kills=(q.kills||0)+1;}s.respT=s.lead?1e9:rand(7,11);
+function mpOnDeath(s,byPlayer){const G=MPG;if(!G||s.mpId==null)return;if(byPlayer&&s.team!==G.me.team&&!G.train){const q=sqRos(G.me.team)[MYSQ.me||0];if(q)q.kills=(q.kills||0)+1;}s.respT=s.lead?1e9:(MPM&&MPM.dday&&s.team==='de')?rand(4,6.5):rand(7,11);
   if(G.host){G.tk[s.team]=Math.max(0,G.tk[s.team]-1);if(byPlayer)mpScore(G.me.peer,1,0);}}
 function mpScore(peer,k,d){const h=MPG.H.get(peer);if(h){h.k=(h.k||0)+k;h.d=(h.d||0)+d;}}
 // the host runs the whole battle
@@ -7675,15 +7685,17 @@ function mpWave(team){const G=MPG,M=MPM,sg=mpSign(team),ready=G.S.filter(s=>!s.o
   const att=M.pts.filter(p=>p.own!==sg||p.cont);const tgtP=att.length?att.sort((a,b)=>Math.hypot(a.x-base[0],a.z-base[1])-Math.hypot(b.x-base[0],b.z-base[1]))[0]:M.pts[(Math.random()*3)|0];
   let ax=base[0],az=base[1],line=null;
   if(M.dday&&team==='de'){const xs=[];for(let x=-220;x<=220;x+=20){const z=mpDeLineZ(x);if(mpSafe(x,z,team,55))xs.push(x);}if(xs.length)line=xs;else{ax=0;az=-390;}}
-  else{const fw=M.pts.filter(p=>p.own===sg&&!p.cont&&mpSafe(p.x,p.z,team,95));if(fw.length){fw.sort((a,b)=>Math.hypot(a.x-tgtP.x,a.z-tgtP.z)-Math.hypot(b.x-tgtP.x,b.z-tgtP.z));const p=fw[0];ax=p.x;az=p.z+(base[1]>ebase[1]?1:-1)*rand(16,24);}}
+  else{const fw=M.pts.filter(p=>p.own===sg&&!p.cont&&mpSafe(p.x,p.z,team,M.dday?40:95));if(fw.length){fw.sort((a,b)=>Math.hypot(a.x-tgtP.x,a.z-tgtP.z)-Math.hypot(b.x-tgtP.x,b.z-tgtP.z));const p=fw[0];ax=p.x;az=p.z+(base[1]>ebase[1]?1:-1)*rand(16,24);}}
   const back=base[1]>ebase[1]?1:-1,n=ready.length,wide=Math.min(80,6+n*1.4);
   ready.forEach((s,i)=>{let x,z;if(line){x=line[(Math.random()*line.length)|0]+rand(-9,9);z=mpDeLineZ(x)+rand(-.6,.6);}else{x=ax+(i/(n-1||1)-.5)*wide+rand(-1.5,1.5);z=az+back*rand(0,9);}
-    mpRevive(s,x,z);if(!(M.dday&&team==='de'&&line)){s.obj=M.pts.indexOf(tgtP);s.tx=tgtP.x+rand(-14,14);s.tz=tgtP.z+rand(-14,14);s.charge=rand(20,30);s.thinkT=rand(.2,.6);}});}
+    mpRevive(s,x,z);if(!(M.dday&&team==='de'&&line)){s.obj=M.pts.indexOf(tgtP);s.tx=tgtP.x+rand(-14,14);s.tz=tgtP.z+rand(-14,14);s.charge=rand(20,30);s.thinkT=rand(.2,.6);}});
+  if(M.dday&&team==='us'&&ax===base[0]&&az===base[1])ddEmbark(ready);}
 function mpAI(dt){const G=MPG;G.entT-=dt;if(G.entT<=0){G.entT=.25;mpEntities();}G.navB=3;navGrid(G);
   G.wv=G.wv||{us:15,de:15};for(const t of['us','de']){G.wv[t]-=dt;if(G.wv[t]<=0){G.wv[t]=rand(16,22);mpWave(t);}}
   for(const s of G.S){if(s.off)continue;
     if(!s.alive){s.dT+=dt;deathAnim(s,dt);s.y=lerp(s.y,Math.min(s.y,mpY(s.x,s.z)),dt*2);writeRig(s);
       s.respT-=dt;continue;}
+    if(s.ride&&ddRide(s,dt)){writeRig(s);continue;}
     s.thinkT-=dt;if(s.thinkT<=0){s.thinkT=rand(.45,.8);mpThink(s);}
     if(MPAT[s.w]&&VEH.length){s.vtT=(s.vtT||0)-dt;if(s.vtT<=0){s.vtT=rand(.8,1.4);s.vt=null;let bd=95;for(const v of VEH){if(v.dead||v.team===s.team)continue;const d=Math.hypot(v.x-s.x,v.z-s.z);if(d<bd&&mpLOS(s.x,s.y+1.5,s.z,v.x,v.y+1.6,v.z,1)){bd=d;s.vt=v;}}}
       const v=s.vt;if(v&&!v.dead){const d=Math.hypot(v.x-s.x,v.z-s.z);s.yaw=angLerp(s.yaw,Math.atan2(-(v.x-s.x),-(v.z-s.z)),Math.min(1,dt*4));s.aim=lerp(s.aim,1,dt*4);s.run=lerp(s.run,0,dt*8);s.cr=lerp(s.cr,.9,dt*4);
@@ -7707,10 +7719,10 @@ function mpAI(dt){const G=MPG;G.entT-=dt;if(G.entT<=0){G.entT=.25;mpEntities();}
   G.capT-=dt;if(G.capT<=0){const ct=.5;G.capT=ct;const all=[...G.E.us.map(e=>['us',e]),...G.E.de.map(e=>['de',e])];
     if(MPM.dday)MPM.pts.forEach((p,i)=>{p.lock=i>0&&MPM.pts[i-1].own!==1;});
     for(const p of MPM.pts){if(MPM.dday&&(p.lock||p.own===1)){p.cont=false;if(p.own===1)p.p=1;continue;}let u=0,dd=0;for(const[t,e]of all)if(Math.abs(e.x-p.x)<14&&Math.abs(e.z-p.z)<14&&Math.hypot(e.x-p.x,e.z-p.z)<14){if(t==='us')u++;else dd++;}
-      p.cont=u>0&&dd>0;const n=u-dd;if(!p.cont&&n!==0){const r=(.05+.025*Math.min(Math.abs(n),6))*ct*Math.sign(n);const before=p.own;p.p=clamp(p.p+r,-1,1);
+      p.cont=u>0&&dd>0;const n=u-dd;if(!p.cont&&n!==0){const r=(.05+.025*Math.min(Math.abs(n),6))*ct*Math.sign(n)*(MPM.dday?.45:1);const before=p.own;p.p=clamp(p.p+r,-1,1);
         if(p.p>=1)p.own=1;else if(p.p<=-1)p.own=-1;else if((p.own===1&&p.p<=0)||(p.own===-1&&p.p>=0))p.own=0;
         if(p.own!==before)mpPointMsg(p,before);}}
-    G.bleedT-=ct;if(G.bleedT<=0){G.bleedT=6;const us=MPM.pts.filter(p=>p.own===1).length,de=MPM.pts.filter(p=>p.own===-1).length;if(us>de)G.tk.de=Math.max(0,G.tk.de-(us-de)*2);if(de>us)G.tk.us=Math.max(0,G.tk.us-(de-us)*2);}
+    G.bleedT-=ct;if(G.bleedT<=0&&!MPM.dday){G.bleedT=6;const us=MPM.pts.filter(p=>p.own===1).length,de=MPM.pts.filter(p=>p.own===-1).length;if(us>de)G.tk.de=Math.max(0,G.tk.de-(us-de)*2);if(de>us)G.tk.us=Math.max(0,G.tk.us-(de-us)*2);}
     if(!G.over&&MPM.dday&&MPM.pts.every(p=>p.own===1)){G.over=true;radio('The bluff is ours! Omaha is taken.',3);NET.broadcast({t:'end',win:'us'});setTimeout(()=>mpEnd('us'),400);}
     if(!G.over&&(G.tk.us<=0||G.tk.de<=0||gameTime>G.limit)){G.over=true;const win=MPM.dday?(G.tk.us<=0||gameTime>G.limit?'de':'us'):G.tk.us===G.tk.de?(Math.random()<.5?'us':'de'):G.tk.us>G.tk.de?'us':'de';NET.broadcast({t:'end',win});setTimeout(()=>mpEnd(win),400);}}}
 // ================= VEHICLES: tanks in online battles =================
@@ -7895,6 +7907,35 @@ function vehApply(A){if(!A)return;A.forEach((q,i)=>{const v=VEH[i];if(!v)return;
 function vehMine(){const v=P.mount;return v&&v.isVeh?[v.i,+v.x.toFixed(2),+v.z.toFixed(2),+v.yaw.toFixed(3),+v.ty.toFixed(3),+v.gp.toFixed(3),v.fired]:-1;}
 function vehFromClient(from,q){const G=MPG;for(const v of VEH)if(v.drv===from&&(q===-1||!q||v.i!==q[0]))v.drv=null;if(!q||q===-1)return;const v=VEH[q[0]];if(!v||v.dead)return;
   v.drv=from;v.nx=q[1];v.nz=q[2];v.nyaw=q[3];v.nty=q[4];v.ngp=q[5];if(q[6]>(v.fired||0))vehGunFx(v);v.fired=q[6];}
+// ================= D-DAY: Higgins boats =================
+// The Americans come in from the sea. Every wave (and every player who respawns on the beach) gets an LCVP that runs in from 450 m out,
+// grounds where the water is shallow enough, drops its ramp, and backs off again. Boats move the same way on every screen from the moment
+// they are launched (the launch is a network message), so only the launch has to be shared; the soldiers in them are the host's.
+const DDB={boats:[],seq:0};
+function ddClear(){for(const b of DDB.boats)scene.remove(b.g);DDB.boats=[];P.inBoat=false;if(pBoat&&pBoat.dd)pBoat=null;}
+function ddBoat(x,id,fromNet){const G=MPG;if(DDB.boats.some(b=>b.id===id))return DDB.boats.find(b=>b.id===id);const B=makeBoat();
+  Object.assign(B,{dd:true,id,x,z:448,y:-.55,st:'in',v:5.2,dz:0,arrived:false,rampDown:false,rampA:0,arriveT:0,rampT:0,riders:0});B.g.position.set(x,-.55,B.z);DDB.boats.push(B);
+  if(G&&!fromNet){const m={t:'bt',x:+x.toFixed(1),id};if(G.host)NET.broadcast(m);else NET.toHost(m);}return B;}
+function ddFrame(dt){for(let i=DDB.boats.length-1;i>=0;i--){const b=DDB.boats[i],z0=b.z;
+    if(b.st==='in'){const bow=mpY0(b.x,b.z-5.8);b.v=lerp(b.v,bow>-1.9?1.6:5.2,dt*1.5);b.z-=b.v*dt;
+      if(bow>-1.15||b.z<300){b.st='land';b.arrived=true;b.arriveT=gameTime;}
+      if(Math.random()<dt*6)spawn(smokePool,b.x+rand(-1.5,1.5),-.4,b.z-5.8,{c:0xe8eef0,life:.8,vx:rand(-2,2),vy:.6,s0:.3,s1:1.4,a:.5});}
+    else if(b.st==='land'){if(!b.rampDown&&gameTime-b.arriveT>.9){b.rampDown=true;b.rampT=gameTime;if(Math.hypot(P.x-b.x,P.z-b.z)<60){mech('clack',.2);noise(.5,300,.6);}if(P.inBoat&&pBoat===b)radio(['Ramp going down! Go, go, go!','Everybody out! Move it!','Get off the beach! Move!'][(Math.random()*3)|0],2.2);}
+      if(b.rampDown)b.rampA=Math.min(1.45,b.rampA+dt*2.2);
+      if(b.rampDown&&gameTime-b.rampT>14&&!(P.inBoat&&pBoat===b)){b.st='out';b.rampA=0;}}
+    else{b.z+=dt*4;if(b.z>460){scene.remove(b.g);DDB.boats.splice(i,1);continue;}}
+    b.dz=b.z-z0;b.ramp.rotation.x=-b.rampA;b.g.position.set(b.x,-.55+Math.sin(gameTime*1.7+b.x)*.06*(b.st==='land'?.3:1),b.z);b.g.rotation.z=Math.sin(gameTime*1.3+b.x)*.025;b.g.rotation.x=b.st==='in'?-.02:0;}}
+// load soldiers into boats: up to 14 a boat, lanes spread along the beach
+function ddEmbark(L){const per=14,n=Math.ceil(L.length/per);for(let k=0;k<n;k++){const x=clamp(-190+(((DDB.seq++)*53)%380)+rand(-8,8),-215,215);const b=ddBoat(x,'h'+DDB.seq+'-'+Math.round(gameTime*10));
+    L.slice(k*per,(k+1)*per).forEach((s,i)=>{const r=(i/3)|0,c=i%3;s.ride={b,ox:COLX[c]*.9,oz:-3.4+r*1.25,d:.25+i*.18};s.x=b.x+s.ride.ox;s.z=b.z+s.ride.oz;s.obj=0;});}}
+function ddRide(s,dt){const R=s.ride,b=R.b;if(!b||!DDB.boats.includes(b)){s.ride=null;return false;}
+  if(b.rampDown&&gameTime-b.rampT>R.d){s.ride=null;s.tx=s.x+rand(-3,3);s.tz=b.z-14-rand(0,6);s.charge=rand(10,16);s.thinkT=rand(.4,1);s.cr=0;return false;}
+  s.x=b.x+R.ox;s.z=b.z+R.oz;s.y=boatFloor(b);s.yaw=0;s.run=0;s.aim=0;s.cr=Math.random()<.002?.6:s.cr;return true;}
+function ddPlayerBoat(){const G=MPG;const x=clamp(P.x||rand(-150,150),-200,200)+rand(-20,20),b=ddBoat(clamp(x,-205,205),G.me.peer+'-p'+(DDB.seq++));
+  pBoat=b;P.inBoat=true;P.x=b.x+rand(-.9,.9);P.z=b.z+rand(-1,2.4);P.y=boatFloor(b);P.yaw=0;P.pitch=-.02;P.crouch=false;
+  if(G.host){const L=MYSQ.ids.map(id=>G.S[id]).filter(s=>s&&s.alive&&!s.off);L.forEach((s,i)=>{s.ride={b,ox:COLX[i%3]*.9,oz:-2.2+((i/3)|0)*1.2,d:.5+i*.3};});}
+  radio('Two minutes! Keep your heads down!',2.4);}
+function ddOnBoatY(x,z){for(const b of DDB.boats){if(Math.abs(x-b.x)<1.7&&Math.abs(z-b.z)<5.4)return boatFloor(b);}return null;}
 // ---- AI NAVIGATION
 // Root cause of soldiers grinding into walls: they walked in a straight line to their goal and only "unstuck" by picking a random point
 // 10 m away, which the next think (half a second later) replaced with the same blocked goal. Now every soldier looks ahead along its path;
@@ -7973,7 +8014,7 @@ function navSteer(s,dt,G){const gx=s.tx,gz=s.tz,d=Math.hypot(gx-s.x,gz-s.z);
 function navGiveUp(s){s.wp=null;s.navN=0;if(s.lead){s.defRot=(s.defRot||0)+1.3;return;}const a=rand(0,TAU),r=rand(8,16);s.tx=s.x+Math.sin(a)*r;s.tz=s.z+Math.cos(a)*r;s.obj=null;s.ng=[s.tx,s.tz];}
 function mpPointMsg(p,before){const me=mpSign(MPG.me.team);if(p.own===me)radio(`Point ${p.n} captured!`,2.4);else if(p.own===-me)radio(`We've lost point ${p.n}!`,2.4);else if(before===me)radio(`Point ${p.n} is being taken!`,2.4);}
 // ---- clients: follow the host's snapshots
-function mpClientSoldier(s,dt){const k=Math.min(1,dt*9);s.x=lerp(s.x,s.nx,k);s.z=lerp(s.z,s.nz,k);s.yaw=angLerp(s.yaw,s.nyaw,k);s.y=mpY(s.x,s.z);
+function mpClientSoldier(s,dt){const k=Math.min(1,dt*9);s.x=lerp(s.x,s.nx,k);s.z=lerp(s.z,s.nz,k);s.yaw=angLerp(s.yaw,s.nyaw,k);s.y=mpY(s.x,s.z);if(DDB.boats.length&&s.z>290){const by=ddOnBoatY(s.x,s.z);if(by!=null)s.y=by;}
   s.run=lerp(s.run,s.f&2?1:0,dt*8);s.cr=lerp(s.cr,s.f&4?.9:0,dt*6);s.aim=lerp(s.aim,s.f&8?1:0,dt*6);if(s.run>.3)s.ph+=dt*9;writeRig(s);}
 function mpApplySnap(m){const G=MPG;if(!G)return;const A=m.a;
   for(let i=0;i<G.S.length&&i*4+3<A.length;i++){const s=G.S[i],x=A[i*4]/10,z=A[i*4+1]/10,f=A[i*4+3];s.nyaw=A[i*4+2]/100;s.f=f;
@@ -8043,9 +8084,10 @@ function mpStartMatch(o){// o: {map,seed,host,me:{peer,n,team,w}}
   setVM();mpArms(me.team);
   for(const s of G.S)writeRig(s);applyShadows();
   state='play';paused=false;$('hud').classList.remove('hidden');if(isTouch)$('touch').classList.remove('hidden');$('bars').classList.add('hidden');$('skipBtn').classList.add('hidden');
-  supInit();if(!o.train)radio(me.team==='us'?`${MPM.n}: take and hold the three points! 500 tickets each.`:`${MPM.n}: hold the line! Take and keep the three points.`,4.5);
+  supInit();if(!o.train)radio(MPM.dday?(me.team==='us'?'Off the boats! Over the seawall, take the trench (A), the village (B), the fields (C)!':'Hold the bluff! Stop them on the beach, then hold the village and the fields.'):me.team==='us'?`${MPM.n}: take and hold the three points! 500 tickets each.`:`${MPM.n}: hold the line! Take and keep the three points.`,5);
   hqClose();{const tm=o.me.team;MYSQ={type:HQPREF.squad[tm]||sqTypeOf(w),ids:[],me:HQPREF.sol[tm]||0};}SQUI=null;$('sqDeath').classList.add('hidden');sqCmdReset();sqDeploy(MYSQ.type,w);sqShowDeath(true);
   if(o.train)vehClear();else vehSetup();
+  ddClear();if(MPM.dday){if(G.host)ddEmbark(G.S.filter(s=>s.team==='us'&&!s.off&&!s.sqOff));if(me.team==='us')ddPlayerBoat();}
   camera.fov=75;camera.updateProjectionMatrix();if(!isTouch)requestLock();}
 // humans take an AI soldier's place on their side
 function mpSeats(){const G=MPG;if(!G||!G.host)return;const need={us:0,de:0};for(const h of G.H.values())need[h.team]++;
@@ -8058,15 +8100,16 @@ function mpRespawnMe(){const G=MPG;let sp=mpSpawnPt(G.me.team);P.mount=null;P.si
   {let rally=false;for(const b of MPBLD.values())if(b.o.k==='rally'&&b.o.by===G.me.peer)rally=true;
    const sg=mpSign(G.me.team),own=MPM.pts.filter(p=>p.own===sg&&!p.cont);
    if(!rally&&own.length){const dx=P.dX!=null?P.dX:P.x,dz=P.dZ!=null?P.dZ:P.z;own.sort((a,b)=>Math.hypot(a.x-dx,a.z-dz)-Math.hypot(b.x-dx,b.z-dz));const p=own[0];
-     const a=rand(0,TAU),d=rand(5.5,7.2);sp=[p.x+Math.sin(a)*d,p.z+Math.cos(a)*d];radio('Reinforcing at point '+p.n+'.',2);}}P.x=sp[0];P.z=sp[1];P.y=mpY(P.x,P.z);P.hp=100;P.dead=false;P.dk=null;P.dT=0;P.yaw=G.me.team==='us'?0:Math.PI;P.pitch=-.03;P.eye=1.65;P.crouch=false;P.inv2=gameTime+2.5;
-  for(const sl of P.inv)if(sl)sl.res=Math.max(sl.res,WT[sl.t].res*2);P.nades=Math.max(P.nades,3);reloading=0;
+     const a=rand(0,TAU),d=rand(5.5,7.2);sp=[p.x+Math.sin(a)*d,p.z+Math.cos(a)*d];radio('Reinforcing at point '+p.n+'.',2);}
+   P.ddBoat=MPM.dday&&G.me.team==='us'&&!rally&&!own.length;}P.inBoat=false;P.x=sp[0];P.z=sp[1];P.y=mpY(P.x,P.z);P.hp=100;P.dead=false;P.dk=null;P.dT=0;P.yaw=G.me.team==='us'?0:Math.PI;P.pitch=-.03;P.eye=1.65;P.crouch=false;P.inv2=gameTime+2.5;
+  for(const sl of P.inv)if(sl)sl.res=Math.max(sl.res,WT[sl.t].res*2);P.nades=Math.max(P.nades,3);reloading=0;if(P.ddBoat){P.ddBoat=false;ddPlayerBoat();}
   try{$('vig').style.opacity=0;$('cross').style.visibility='';if(isTouch)$('touch').classList.remove('hidden');}catch(e){}dmgFlash=0;}
 function mpFrame(dt){const G=MPG;gameTime+=dt;{let ind=false;if(MPM.hollow)for(const h of MPM.hollow)if(Math.abs(P.x-h.x)<h.w/2-.2&&Math.abs(P.z-h.z)<h.d/2-.2){ind=true;break;}P.indoor=ind;}
   if(P.dead){if(P.dT==null||P.dT===0){P.dX=P.x;P.dZ=P.z;}P.dT=(P.dT||0)+dt;if(P.dT<3.3)playerDeathAnim(dt);if(!G.dsent){G.dsent=1;if(!G.host)NET.toHost({t:'died',by:P.death});else mpScore(G.me.peer,0,1);}
     $('objTxt').textContent=sqAlive().length?'You were killed. Take over one of your soldiers.':'Your squad is down. Deploy a new squad.';if(P.dT>1.6)sqShowDeath();sqDeathTick();}
   else{updatePlayer(dt);updateWeapon(dt);}
   if(G.host)(G.train?trainAI(dt):mpAI(dt));else{for(const s of G.S)if(!s.off){if(s.alive)mpClientSoldier(s,dt);else{s.dT+=dt;deathAnim(s,dt);writeRig(s);}}}
-  vehFrame(dt);mpPuppets(dt);mpToolsFrame(dt);mrrTidy();sqCmdFrame(dt);atmTick(dt);if(SQUI&&SQUI.start)sqDeathTick();
+  vehFrame(dt);if(DDB.boats.length)ddFrame(dt);mpPuppets(dt);mpToolsFrame(dt);mrrTidy();sqCmdFrame(dt);atmTick(dt);if(SQUI&&SQUI.start)sqDeathTick();
   updateBurning(dt);updateHelm(dt);updateGibs(dt);updateGrenades(dt);updateRockets(dt);updatePBombs(dt);updateWorld(dt);falPlanes(dt);updateWounded(dt);updateSupport(dt);updateHUD(dt);updateSays(dt);
   for(const p of MPM.pts){const col=p.own===1?0x3f6fd8:p.own===-1?0xc8302a:0xeeeeee;const sh=p.cont&&(gameTime*2.5|0)%2?2:p.own;if(p.shown!==sh){p.shown=sh;p.sky.material.map=mpLetterTex(p.n,sh,'sky');p.flag.material.map=mpLetterTex(p.n,p.own,'flag');p.sky.material.needsUpdate=p.flag.material.needsUpdate=true;}p.ring.material.color.setHex(p.cont?0xffd040:col);p.flag.rotation.y=Math.sin(gameTime*1.6+p.x)*.25;}
   // network
@@ -8082,7 +8125,7 @@ function mpBoard(){const b=$('mpBoard');if(!b)return;const show=mpTab&&MPG;b.cla
 let mpTab=false;addEventListener('keydown',e=>{if(e.code==='Tab'&&MPG&&state==='play'){mpTab=true;e.preventDefault();}});addEventListener('keyup',e=>{if(e.code==='Tab')mpTab=false;});
 function mpEnd(win){const G=MPG;if(!G||state!=='play')return;hqSave();const mine=win===G.me.team;try{acRecord(mine);}catch(e){}
   XM.mp.title=mine?'VICTORY':'DEFEAT';XM.mp.sub=(win==='us'?'THE AMERICANS':'THE GERMANS')+' HOLD '+MPM.n.toUpperCase();endGame(mine);setTimeout(()=>{mpLeave(true);},300);}
-function mpLeave(keepEnd){const G=MPG;if(!G)return;if(P.mount&&P.mount.isVeh)vehExit(true);try{vehClear();}catch(e){}MPG=null;try{atmApply(null);}catch(e){}try{sqCmdReset();}catch(e){}SQUI=null;try{$('sqDeath').classList.add('hidden');}catch(e){}document.body.classList.remove('mp');$('mpTool').classList.add('hidden');P.tool=null;TOOLVM.visible=false;for(const g of Object.values(GHOST))g.visible=false;for(const h of G.H.values())if(h.tag)scene.remove(h.tag);try{NET.close();}catch(e){}mpLobbyGone();if(!keepEnd&&state==='play'){state='end';}}
+function mpLeave(keepEnd){const G=MPG;if(!G)return;try{ddClear();}catch(e){}if(P.mount&&P.mount.isVeh)vehExit(true);try{vehClear();}catch(e){}MPG=null;try{atmApply(null);}catch(e){}try{sqCmdReset();}catch(e){}SQUI=null;try{$('sqDeath').classList.add('hidden');}catch(e){}document.body.classList.remove('mp');$('mpTool').classList.add('hidden');P.tool=null;TOOLVM.visible=false;for(const g of Object.values(GHOST))g.visible=false;for(const h of G.H.values())if(h.tag)scene.remove(h.tag);try{NET.close();}catch(e){}mpLobbyGone();if(!keepEnd&&state==='play'){state='end';}}
 XM.mp={LIST:MP_LIST,W:MPWG,COV:MPW_COV,SOL:MPW_SOL,Y:(x,z)=>mpY(x,z),obj:()=>null,order:a=>{},frame:dt=>{if(MPG)mpFrame(dt);},endIntro:()=>{},begin:()=>{},cage:[0,0],title:'VICTORY',sub:'',prog:'mp'};
 
 // ---------------------------------------------------------------- network: PeerJS between browsers (BroadcastChannel when testing)
@@ -8153,6 +8196,7 @@ function mpHostMsg(from,d){if(!MPL)return;
   if(d.t==='heal'){if(MPG)for(const id of d.ids||[]){const s=MPG.S[id];if(s&&s.alive&&s.lead===from)s.hp=100;}return;}
   if(d.t==='xpl'){if(MPG)mpGrenadeBlast(d.x,d.y,d.z,d.team,from,d.id,true,d.k);return;}
   if(d.t==='vh'){if(MPG&&VEH[d.i])vehDamage(VEH[d.i],d.d,from,d.team);return;}
+  if(d.t==='bt'){if(MPG){ddBoat(d.x,d.id,true);NET.broadcast(d);}return;}
   if(d.t==='pk'){if(MPG)mpPickHost(from,d.id);return;}
   if(d.t==='bld'||d.t==='unb'||d.t==='smk'||d.t==='dig'||d.t==='bhp'){if(MPG)mpToolMsg(from,d,true);return;}
   if(d.t==='join'){const p={peer:from,n:cleanName(d.n)||'Soldier',key:d.key||null,team:d.team==='de'?'de':'us',w:d.w};MPL.players.set(from,p);NET.members.add(from);mpRoomBroadcast();mpAnnounce();
@@ -8167,6 +8211,7 @@ function mpHostMsg(from,d){if(!MPL)return;
   if(d.t==='died'&&h){mpScore(from,0,1);G.tk[h.team]=Math.max(0,G.tk[h.team]-1);const by=String(d.by||'').replace('KILLED BY ','');for(const x of G.H.values())if(x.n.toUpperCase()===by&&x.peer!==from)mpScore(x.peer,1,0);return;}}
 function mpClientMsg(from,d){if(!MPL)return;
   if(d.t==='xpl'){if(MPG)mpGrenadeBlast(d.x,d.y,d.z,d.team,d.by,d.id,true,d.k);return;}
+  if(d.t==='bt'){if(MPG)ddBoat(d.x,d.id,true);return;}
   if(d.t==='dsts'){if(MPG)for(const id of d.L)mpDestroy(id);return;}
   if(d.t==='pkd'||d.t==='pkok'||d.t==='pkno'){if(MPG)mpPickMsg(d);return;}
   if(d.t==='sq'){if(MPG){MYSQ={type:d.type||MYSQ.type,ids:d.ids||[],me:MYSQ.me||0};}return;}
@@ -8918,7 +8963,7 @@ function hqWeaponsUI(){const team=HQPREF.team,L=team==='us'?SHOP_US:SHOP_DE;
   for(const b of $('hqWeapons').querySelectorAll('button[data-u]'))b.onclick=()=>{const[t,k]=b.dataset.u.split('|');if(wUpBuy(t,k)){sfx.pick();tone(660,.05,.05,'square');hqHeader();hqWeaponsUI();}};
   for(const b of $('hqWeapons').querySelectorAll('button[data-e]'))b.onclick=()=>{const x=EQUIP.find(q=>q.k===b.dataset.e);if(!x||BANK.usd<x.p)return;BANK.usd-=x.p;BANK.owned.push(x.k);saveBank();sfx.pick();hqHeader();hqWeaponsUI();};}
 // ---- campaigns, their maps, their battles
-const MAPINFO={dday:{n:'Omaha Beach',mode:'Assault · 3 stages',att:'us',def:'de',d:'Land on the beach, break the German line on the bluff, then push inland through A, B and C in order.'},
+const MAPINFO={dday:{n:'Omaha Beach',mode:'Assault · 3 stages',att:'us',def:'de',d:'Come in on the Higgins boats, cross the beach to the seawall, climb the bluff and take the trench line (A), clear the village (B), then fight into the hedgerow fields (C).'},
   normandy:{n:'Bocage Fields',mode:'Conquest',att:'us',def:'de',d:'Hedgerows, sunken lanes, farms and a village among the fields.'},carentan:{n:'Carentan',mode:'Conquest',att:'us',def:'de',d:'The market town on the causeway between Utah and Omaha.'},
   stlo:{n:'Saint-Lô',mode:'Conquest',att:'us',def:'de',d:'The bombed crossroads town: ruins, rubble and cellars.'},hurtgen:{n:'Hürtgen Forest',mode:'Conquest',att:'us',def:'de',d:'Dense pine forest, bunkers of the Westwall and mud.'},
   aachen:{n:'Aachen',mode:'Conquest',att:'us',def:'de',d:'The first German city to fall: street fighting house by house.'},bulge:{n:'Ardennes Forest',mode:'Conquest',att:'de',def:'us',d:'Snow, pines and a frozen village in the German winter offensive.'}};
