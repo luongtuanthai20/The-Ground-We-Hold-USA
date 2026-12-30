@@ -831,14 +831,15 @@ function buildBrowning(){const L=[];
   return merge(L);}
 // ---- Panzerfaust 60: a 50 mm launch tube in dark yellow, the 149 mm hollow-charge warhead (cone, body, ogive nose),
 // the flip-up leaf sight with its range holes, the trigger lever on top, and the red "Achtung! Feuerstrahl!" warning at the back
-function buildPF(){const L=[],ty=0x8a8448,ty2=0x716c3c,wh=0x6e6a3a,dk=0x141414,rd=0x8a2a1e;
-  L.push(rod([[-0.52,.0255],[0.255,.0255]],ty),rod([[-0.519,.021],[-0.517,.021]],dk),rod([[0.0,.0262],[0.012,.0262]],ty2),rod([[-0.38,.0262],[-0.37,.0262]],ty2));
-  L.push(rod([[0.25,.026],[0.29,.036],[0.33,.047],[0.37,.058],[0.405,.067],[0.43,.0735],[0.452,.0748],[0.47,.0715],[0.486,.0625],[0.497,.05],[0.505,.034],[0.509,.017],[0.51,.004]],wh));
-  L.push(rod([[0.448,.0756],[0.454,.0756]],ty2));
-  L.push(part(BX(.03,.004,.07),0xe8e2c8,0,.0262,.3),part(BX(.03,.0045,.02),rd,0,.0265,.33));
-  L.push(loft([[0.17,.03,.024,.012,3],[0.205,.03,.024,.012,3]],ty2,{lin:true}));
-  {const lf=loft([[0.185,.105,.03,.0018,2],[0.193,.105,.03,.0018,2]],ty2,{lin:true});L.push(lf);for(let i=0;i<3;i++)L.push(part(CY(.004,.004,.005,8),dk,0,.06+i*.014,-0.189,Math.PI/2,0,0));}
-  L.push(loft([[0.215,.034,.025,.004,2],[0.245,.034,.025,.004,2]],ty2,{lin:true}),part(BX(.008,.012,.018),rd,0,.043,-0.232));
+function buildPF(){const L=[],ty=0x8a8448,ty2=0x716c3c,wh=0x7a7440,dk=0x141414,rd=0x8a2a1e,lb=0xa69c6a;
+  // Panzerfaust 60, as the museum pieces look: long dark-yellow tube with a ring at the open end, the warhead with its rounded rear taper,
+  // a short wide body carrying the paper label, and a straight pointed nose cone; the sight lies folded flat on top behind the warhead
+  L.push(rod([[-0.52,.0262],[-0.505,.0262],[-0.504,.0255],[0.24,.0255]],ty),rod([[-0.519,.021],[-0.517,.021]],dk));
+  L.push(rod([[0.235,.027],[0.255,.029],[0.27,.034],[0.295,.047],[0.32,.06],[0.34,.0675],[0.355,.07],[0.405,.07],[0.412,.0685],[0.44,.054],[0.47,.037],[0.5,.019],[0.514,.007],[0.518,.002]],wh));
+  L.push(rod([[0.36,.0706],[0.4,.0706]],lb),rod([[0.235,.0285],[0.245,.0285]],ty2));
+  L.push(part(BX(.004,.008,.05),rd,0,.024,-0.02),part(BX(.03,.003,.07),0xe0d8b8,0,.0262,.02));
+  L.push(loft([[0.04,.031,.025,.0095,2],[0.225,.031,.025,.0095,2]],ty2,{lin:true}));
+  L.push(loft([[0.1,.034,.03,.006,2],[0.16,.05,.03,.006,2],[0.2,.034,.03,.006,2]],ty2,{lin:true}),loft([[0.205,.036,.03,.004,2],[0.225,.036,.03,.004,2]],rd,{lin:true}));
   return merge(L);}
 // ---- M1A1 bazooka: the 2.36 in launch tube with its bands, the wooden shoulder stock with the battery box, trigger grip and front grip,
 // the sight frame and peep on the left, and the wire guards at the muzzle and breech
@@ -874,16 +875,18 @@ function buildPIAT(){const L=[],o=0x4a5034,o2=0x3d4330,dk=0x111111,met=0x2a2b28,
   return merge(L);}
 // ---- the Thompson's 50-round L drum: a rolled can with beaded rims, pressed face rings, rivets, the winding key with its spring arm on the
 // right face, the label plate on the left, and the T-rail on top that slides across into the receiver
-function m1928Drum(){const D=0x2a2b28,D2=0x353632,D3=0x1e1f1c,met=0x46473f,cy=-0.122,cz=-0.054,R=.083,dp=.056,L=[];
-  L.push(part(CY(R,R,dp,32),D,0,cy,cz,0,0,Math.PI/2));
-  for(const f of[-1,1]){const fx=f*dp/2;const tor=r=>{const t=new THREE.TorusGeometry(r,.0035,5,32);t.rotateY(Math.PI/2);return t;};
-    L.push(part(tor(R-.001),D2,fx,cy,cz),part(CY(R-.006,R-.006,.004,32),D2,fx+f*.002,cy,cz,0,0,Math.PI/2),part(tor(R*.66),D,fx+f*.004,cy,cz),part(tor(R*.34),D,fx+f*.004,cy,cz));
-    for(let i=0;i<8;i++){const a=i/8*TAU;L.push(part(SP(.0028,6,4),met,fx+f*.004,cy+Math.sin(a)*R*.82,cz+Math.cos(a)*R*.82));}}
-  for(const off of[-.013,.013])L.push(part((()=>{const t=new THREE.TorusGeometry(R+.0015,.0022,4,32);t.rotateY(Math.PI/2);return t;})(),D3,off,cy,cz));
-  L.push(part(CY(.021,.021,.012,16),met,dp/2+.008,cy,cz,0,0,Math.PI/2),part(CY(.009,.009,.01,10),D3,dp/2+.016,cy,cz,0,0,Math.PI/2));
-  L.push(part(RBX(.006,.058,.012,.003),met,dp/2+.017,cy+.02,cz,0.35,0,0),part(SP(.007,8,6),met,dp/2+.017,cy+.047,cz+.01));
-  L.push(part(RBX(.002,.03,.042,.002),0x5a5a52,-dp/2-.004,cy-.03,cz));
-  L.push(part(BX(.034,.026,.05),D2,0,cy+R+.006,cz),part(BX(.05,.006,.044),D,0,cy+R+.02,cz),part(BX(.026,.008,.046),D3,0,cy+R+.026,cz));
+function m1928Drum(){const D=0x2a2b28,D2=0x353632,D3=0x1e1f1c,met=0x46473f,cy=-0.124,cz=-0.06,R=.084,dp=.058,L=[];
+  // the 50-round L drum stands with its round faces front and back (cartridges point forward); the winding key is on the front cover,
+  // and the T-rail on top slides sideways into the grooves in the receiver
+  L.push(part(CY(R,R,dp,32),D,0,cy,cz,Math.PI/2,0,0));
+  for(const f of[-1,1]){const fz=cz+f*dp/2;
+    L.push(part(new THREE.TorusGeometry(R-.001,.0035,5,32),D2,0,cy,fz),part(CY(R-.006,R-.006,.004,32),D2,0,cy,fz+f*.002,Math.PI/2,0,0),part(new THREE.TorusGeometry(R*.66,.0035,5,28),D,0,cy,fz+f*.004),part(new THREE.TorusGeometry(R*.34,.003,5,22),D,0,cy,fz+f*.004));
+    for(let i=0;i<8;i++){const a=i/8*TAU;L.push(part(SP(.0028,6,4),met,Math.sin(a)*R*.82,cy+Math.cos(a)*R*.82,fz+f*.004));}}
+  for(const off of[-.014,.014])L.push(part(new THREE.TorusGeometry(R+.0015,.0022,4,32),D3,0,cy,cz+off));
+  const ff=cz-dp/2;L.push(part(CY(.021,.021,.012,16),met,0,cy,ff-.008,Math.PI/2,0,0),part(CY(.009,.009,.01,10),D3,0,cy,ff-.016,Math.PI/2,0,0));
+  L.push(part(RBX(.058,.012,.006,.003),met,.018,cy+.008,ff-.017,0,0,.35),part(SP(.007,8,6),met,.044,cy+.02,ff-.018));
+  L.push(part(RBX(.042,.03,.002,.002),0x5a5a52,0,cy-.04,ff-.005));
+  L.push(part(BX(.05,.026,.034),D2,0,cy+R+.006,cz),part(BX(.044,.006,.05),D,0,cy+R+.02,cz),part(BX(.046,.008,.026),D3,0,cy+R+.026,cz));
   return L;}
 function buildM2(){const L=[],k=0x2b2c2d;
   L.push(boxUV(-0.25,0.2,-0.07,0.07,0.12,k));L.push(cylZ(.022,.022,k,0.2,1.15,0.0));L.push(cylZ(.036,.036,0x3a3b3c,0.2,0.42,0.0));
