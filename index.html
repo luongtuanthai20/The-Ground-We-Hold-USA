@@ -3085,7 +3085,7 @@ const DMGD=[];function dmgFrom(x,z){if(x==null)return;DMGD.push({x,z,t:gameTime}
 function updateDmgDir(){const box=$('dmgDir');if(!box)return;let h='';for(const q of DMGD){const age=gameTime-q.t;if(age>1.6||age<0)continue;const a=Math.atan2(q.x-P.x,q.z-P.z),rel=-(a-(P.yaw+Math.PI));
     h+=`<i style="transform:rotate(${rel}rad);opacity:${(1-age/1.6).toFixed(2)}"></i>`;}if(box._h!==h){box._h=h;box.innerHTML=h;}}
 function hurtPlayer(d,why,sx,sz){
-  if(P.dead||intro||P.inv2>gameTime)return;if(P.mount&&P.mount.isVeh&&d<900)return;dmgFrom(sx,sz);
+  if(P.dead||intro||P.inv2>gameTime)return;if(P.mount&&P.mount.isVeh&&d<900)return;if(d<900&&perk('tough'))d*=.85;dmgFrom(sx,sz);
   if(atSeawall()&&why!=='KILLED BY ARTILLERY'&&!P.crime)return;
   P.hp-=d;P.lastHurt=gameTime;dmgFlash=Math.min(1,dmgFlash+d/40);shake+=0.25;sfx.hurt();
   if(P.hp<=0){P.hp=0;P.dead=true;P.dT=0;P.dk=null;P.death=why||'THE BEACH STILL NEEDS YOU';triggerHeld=false;aiming=false;}
@@ -3202,7 +3202,7 @@ function raySphere(o,d,c,r){const ox=o.x-c.x,oy=o.y-c.y,oz=o.z-c.z,b=ox*d.x+oy*d
 const HSR=[.15,.24,.21,.19];
 
 // ================= PLAYER WEAPON =================
-function startReload(){const w=curW();if(handsBusy()||!w||reloading>0||swapT>0||w.cur>=WT[w.t].mag||w.res<=0||P.busy>0)return;const U=VMS[w.t].userData;U.empty=w.cur===0;U.part=w.cur;U.need=Math.min(WT[w.t].mag-w.cur,w.res);U.pE=0;U.si=-1;rlLen=U.rt==='single'?.62+U.need*.52+.5:WT[w.t].reload;reloading=rlLen;if(U.rt!=='single')sfx.reload();}
+function startReload(){const w=curW();if(handsBusy()||!w||reloading>0||swapT>0||w.cur>=WT[w.t].mag||w.res<=0||P.busy>0)return;const U=VMS[w.t].userData;U.empty=w.cur===0;U.part=w.cur;U.need=Math.min(WT[w.t].mag-w.cur,w.res);U.pE=0;U.si=-1;rlLen=U.rt==='single'?(.62+U.need*.52+.5)*(wEff(w.t).reload/WT[w.t].reload):wEff(w.t).reload;reloading=rlLen;if(U.rt!=='single')sfx.reload();}
 // ---- spent cases, dropped magazines and the Garand clip, flying in view space
 const EJ=[],EJG={rifle:merge([part(CY(.0052,.0062,.058,7),BRS,0,0,0,Math.PI/2,0,0),part(CY(.0062,.0062,.004,7),0x9a7530,0,0,.03,Math.PI/2,0,0)]),
   pistol:merge([part(CY(.0058,.006,.022,7),BRS,0,0,0,Math.PI/2,0,0)]),carb:merge([part(CY(.0046,.005,.032,7),BRS,0,0,0,Math.PI/2,0,0)]),
@@ -3246,7 +3246,7 @@ function bayonetStab(){
   stabTarget=best;if(meleeKind==='stab')sfx.stab();else noise(.3,520,.14);
 }
 function playerShoot(){if(handsBusy())return;
-  const w=curW();if(!w)return;const d=WT[w.t];
+  const w=curW();if(!w)return;const d=wEff(w.t);
   if(reloading>0&&VMS[curW().t].userData.rt==='single'&&curW().cur>0&&reloading>.5){reloading=.5;rlLen=Math.max(rlLen,.5);const U=VMS[curW().t].userData;U.need=Math.max(0,U.si+1);return;}
   if(reloading>0||fireCD>0||swapT>0||P.busy>0||P.sprint||meleeT>0)return;
   if(w.cur<=0){sfx.click();fireCD=.25;startReload();return;}
@@ -3499,7 +3499,7 @@ function updatePlayer(dt){
   stamTick(dt);
   if(P.sprint&&P.crouch)P.crouch=false;
   const w=curW();
-  let sp=P.crouch?2.3:(P.sprint?6.7:4.3);if(aiming)sp*=.6;if(MPG&&MPBLD.size&&inWire(P.x,P.z)){sp*=.32;if(P.moving&&Math.random()<dt*3)noise(.08,3200,.06);if(!P.wireT||gameTime-P.wireT>8){P.wireT=gameTime;prompt('Barbed wire! You can only push through slowly.');}}if(w&&WT[w.t].slow)sp*=WT[w.t].slow;
+  let sp=P.crouch?2.3:(P.sprint?6.7:4.3);if(aiming)sp*=.6;if(perk('legs'))sp*=1.06;if(MPG&&MPBLD.size&&inWire(P.x,P.z)){sp*=.32;if(P.moving&&Math.random()<dt*3)noise(.08,3200,.06);if(!P.wireT||gameTime-P.wireT>8){P.wireT=gameTime;prompt('Barbed wire! You can only push through slowly.');}}if(w&&WT[w.t].slow)sp*=WT[w.t].slow;
   const gy=groundY(P.x,P.z);
   if(!P.inBoat&&gy<-.25)sp*=lerp(1,.55,clamp(-gy/1.2,0,1));
   const s=Math.sin(P.yaw),c=Math.cos(P.yaw);
@@ -4237,7 +4237,7 @@ function warCrime(){if(state!=='play'||P.dead)return;P.crime=true;P.inv2=0;hurtP
 // Stamina: 20 points. Only sprinting uses it. Empty = out of breath, 20 seconds to get it all back. A drink from the canteen gives +20.
 const STAM_MAX=20;
 function stamTick(dt){if(P.stam==null){P.stam=STAM_MAX;P.exh=false;}
-  if(P.sprint&&P.moving){P.stam-=dt*1.0;if(P.stam<=0){P.stam=0;P.exh=true;prompt(isTouch?'Out of breath! Tap DRINK for your canteen':'Out of breath! Press B to drink from your canteen');tone(180,.25,.06,'sine',140);}}
+  if(P.sprint&&P.moving){P.stam-=dt*(perk('sprint')?.74:1);if(P.stam<=0){P.stam=0;P.exh=true;prompt(isTouch?'Out of breath! Tap DRINK for your canteen':'Out of breath! Press B to drink from your canteen');tone(180,.25,.06,'sine',140);}}
   else{P.stam=Math.min(STAM_MAX,P.stam+dt*STAM_MAX/12);if(P.exh&&P.stam>=STAM_MAX*.5)P.exh=false;}}
 function canSprint(){return P.stam==null||(!P.exh&&P.stam>0);}
 function handsBusy(){return nadeT>=0||kitT>=0||canT>=0||catchT>=0;}
@@ -8572,7 +8572,7 @@ function sqFollow(s){const L=sqLeader(s);if(!L)return false;const k=s.sqK||0,sid
 // ---- my side: deploy, take over, the death screen, the squad panel
 function sqDeploy(type,pref){const G=MPG,team=G.me.team;if(!sqUnlocked(type,team))type='rifle';MYSQ={type,ids:[],me:MYSQ.me||0};
   const sol=rosterOf(team,type)[MYSQ.me||0];const w=sol?solWeapon(team,sol):sqWeapon(type,team);P.cls=sol?sol.cls:'rifleman';if(P.cls==='medic')P.kits=Math.max(P.kits||0,4);P.inv[0]={t:w,cur:WT[w].mag,res:WT[w].res*2};invI=0;try{setVM();}catch(e){}
-  P.eng=type==='engineer';P.bp=P.eng?200:100;
+  P.eng=type==='engineer';P.bp=P.eng?200:100;wEffReset();if(perk('build'))P.bp+=50;if(perk('nade'))P.nades=(P.nades||0)+1;if(perk('medic'))P.kits=(P.kits||0)+1;
   if(G.host){MYSQ.ids=sqAssign(G.me.peer,team,type,P.x,P.z,P.yaw);}else NET.toHost({t:'sqreq',type,x:+P.x.toFixed(1),z:+P.z.toFixed(1),yaw:+P.yaw.toFixed(2)});}
 function sqAlive(){const G=MPG;return MYSQ.ids.map(id=>G.S[id]).filter(s=>s&&s.alive&&!s.off);}
 function sqTakeMember(id){const G=MPG,s=G.S[id];if(!s||!s.alive||s.off)return false;
@@ -8792,17 +8792,48 @@ function hqSoldiersUI(){const team=HQPREF.team,sq=HQPREF.squad[team],R=rosterOf(
     <div class="row"><span>Uniform</span><b><select id="hqU">${uniOpts.map(([v,n])=>`<option value="${v}" ${v===s.look.uni?'selected':''}>${n}</option>`).join('')}</select></b></div>
     <div class="row"><span>Helmet</span><b><select id="hqH">${hatOpts.map(([v,n])=>`<option value="${v}" ${v===s.look.hat?'selected':''}>${n}</option>`).join('')}</select></b></div>
     <div class="row"><span>Equipment</span><b>${eq.join(' · ')}</b></div>
+    ${perkHTML(team,s)}
     ${wPreview(wc)?`<img class="wimg" src="${wPreview(wc)}" alt="">`:''}
     <button id="hqPlayAs" ${si===(HQPREF.sol[team]||0)?'':''}>PLAY AS ${s.n.toUpperCase()}</button><div class="note">More uniforms and helmets unlock in the shop's GEAR tab (American).</div>`;
   $('hqW').onchange=e=>{s.w=e.target.value;hqSave();hqSquad();hqHeader();hqSoldiersUI();};
+  for(const b of $('hqSolInfo').querySelectorAll('button[data-pk]'))b.onclick=()=>{const k=b.dataset.pk;s.perks=s.perks||[];const i=s.perks.indexOf(k);if(i>=0)s.perks.splice(i,1);else if(s.perks.length<solPerkPts(s))s.perks.push(k);hqSave();wEffReset();tone(520,.03,.04,'square');hqSoldiersUI();};
   $('hqU').onchange=e=>{s.look.uni=+e.target.value;hqSave();hqSquad();};$('hqH').onchange=e=>{s.look.hat=+e.target.value;hqSave();hqSquad();};
   $('hqPlayAs').onclick=()=>{HQPREF.sol[team]=si;hqSave();hqHeader();tone(520,.03,.04,'square');hqPage(null);};}
+// ================= PROGRESSION: weapon workshop and soldier perks =================
+// Weapon upgrades are bought with XP in the WEAPONS page and kept in the bank: Recoil, Reload and Firepower (damage for automatic weapons,
+// a quicker bolt or trigger for the others), three levels each. Soldiers earn a perk point for every level (from their kills) and spend them in
+// the SOLDIERS page; the perks of the soldier you are playing as apply in battle.
+const WUP={r:{n:'Recoil',d:'Softer recoil',c:[150,350,700]},l:{n:'Reload',d:'Faster reload',c:[150,350,700]},f:{n:'Firepower',d:'',c:[200,450,900]}};
+function wUpLv(t,k){return((BANK.up||{})[t]||{})[k]||0;}
+const PERKS={tough:{n:'Tough',d:'Takes 15% less damage',ic:'⛨'},quick:{n:'Fast hands',d:'Reloads 15% faster',ic:'⟳'},steady:{n:'Steady aim',d:'15% less recoil',ic:'⌖'},
+  sprint:{n:'Endurance',d:'Sprints 35% longer',ic:'➶'},legs:{n:'Light feet',d:'Moves 6% faster',ic:'≫'},nade:{n:'Grenadier',d:'One more grenade',ic:'✹'},
+  medic:{n:'First aider',d:'One more first-aid kit',ic:'✚'},build:{n:'Builder',d:'+50 build points',ic:'⚒'}};
+function solPerkPts(s){return solLevel(s);}
+function curSol(){try{if(MPG){return sqRos(MPG.me.team)[MYSQ.me||0]||null;}const t=HQPREF.team||'us';return rosterOf(t,HQPREF.squad[t])[HQPREF.sol[t]||0]||null;}catch(e){return null;}}
+let PKC={t:-9,s:null};function perk(k){if(!PKC.s||gameTime-PKC.t>1||PKC.t>gameTime){PKC.t=gameTime;const s=curSol();PKC.s=s&&s.perks?s.perks:[];}return PKC.s.includes(k);}
+const WEFF=new Map();function wEffReset(){WEFF.clear();PKC.s=null;}
+function wEff(t){const W=WT[t];if(!W)return W;const r=wUpLv(t,'r'),l=wUpLv(t,'l'),f=wUpLv(t,'f'),st=perk('steady'),qk=perk('quick');if(!r&&!l&&!f&&!st&&!qk)return W;
+  const key=t+r+l+f+(st?1:0)+(qk?1:0);let E=WEFF.get(key);if(E)return E;E=Object.assign({},W);
+  E.recoil=W.recoil*(1-.1*r)*(st?.85:1);E.reload=W.reload*(1-.08*l)*(qk?.85:1);
+  if(W.auto){E.dmg=W.dmg*(1+.06*f);E.head=W.head*(1+.04*f);}else E.rate=W.rate*(1-.08*f);
+  WEFF.set(key,E);return E;}
+function wUpHTML(t){if(WT[t].proj||WT[t].flame)return'';const auto=WT[t].auto;
+  return`<div class="wup">${Object.entries(WUP).map(([k,u])=>{const lv=wUpLv(t,k),c=u.c[lv];return`<span><b>${u.n}</b><small>${k==='f'?(auto?'+6% damage a level':'Faster bolt / trigger'):u.d}</small><i>${'■'.repeat(lv)}${'□'.repeat(3-lv)}</i>${lv<3?`<button data-u="${t}|${k}" ${BANK.usd>=c?'':'disabled'}>★ ${c}</button>`:'<em>MAX</em>'}</span>`;}).join('')}</div>`;}
+function wUpBuy(t,k){const lv=wUpLv(t,k),c=WUP[k].c[lv];if(lv>=3||BANK.usd<c)return false;BANK.usd-=c;BANK.up=BANK.up||{};BANK.up[t]=BANK.up[t]||{};BANK.up[t][k]=lv+1;saveBank();wEffReset();return true;}
+function perkHTML(team,s){const pts=solPerkPts(s),used=(s.perks||[]).length;
+  return`<div class="row"><span>Perks</span><b>${used} / ${pts} points <small>(one point every level)</small></b></div><div class="perks">${Object.entries(PERKS).map(([k,p])=>{const on=(s.perks||[]).includes(k);
+    return`<button data-pk="${k}" class="${on?'on':''}" ${!on&&used>=pts?'disabled':''}><i>${p.ic}</i><b>${p.n}</b><small>${p.d}</small></button>`;}).join('')}</div>`;}
+(function(){const st=document.createElement('style');st.textContent=`.wup{display:flex;gap:6px;margin:4px 0 8px 0;flex-wrap:wrap}.wup span{flex:1;min-width:120px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);padding:5px 7px;border-radius:4px;display:flex;flex-direction:column;gap:2px}
+.wup b{font-size:12px;letter-spacing:.06em}.wup small{opacity:.65;font-size:10.5px}.wup i{font-style:normal;color:#ffd78a;letter-spacing:2px}#hqWeapons .wup button{margin-top:2px;font-size:11px;padding:3px 6px;background:#3a4a2a!important;color:#ffe7b0!important;border:1px solid #6a7a4a!important;border-radius:3px}#hqWeapons .wup button:disabled{opacity:.45}.wup em{color:#9fd28a;font-size:11px;font-style:normal}
+.perks{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:4px 0 8px}.perks button,#hqSolInfo .perks button{display:grid;grid-template-columns:22px 1fr;text-align:left;padding:5px 7px;font-size:11px;gap:0 6px;background:rgba(0,0,0,.35)!important;border:1px solid rgba(255,255,255,.12)!important;color:#cfc8b0!important;border-radius:4px;width:auto!important;margin:0!important}
+.perks button i{grid-row:span 2;font-style:normal;font-size:16px;color:#ffd78a}.perks button small{opacity:.65}#hqSolInfo .perks button.on{border-color:#ffd78a!important;background:rgba(255,215,138,.2)!important;color:#fff3d0!important;box-shadow:inset 3px 0 0 #ffd78a}#hqSolInfo .perks button:disabled{opacity:.38}`;document.head.appendChild(st);})();
 function hqWeaponsUI(){const team=HQPREF.team,L=team==='us'?SHOP_US:SHOP_DE;
   $('hqWeapons').innerHTML=`<div class="xp">★ ${BANK.usd.toLocaleString()} XP to spend · +5 XP for every kill · ${team==='us'?'American':'German'} weapons only</div>`+L.map((x,i)=>{const own=x.p===0||BANK.owned.includes(x.k),ban=MP_BAN[team].includes(x.k),prev=i?L[i-1]:null,prevOk=!prev||prev.p===0||BANK.owned.includes(prev.k),img=wPreview(x.k);
     return`<div class="wr ${own?'own':''}">${img?`<img src="${img}" alt="">`:''}<div><b>${WT[x.k].name}</b><small>${WNAT(x.k)} ${wCat(x.k).toLowerCase()}${ban?' · campaign only':''}</small><small>${x.d}</small></div>
-      ${own?'<em>OWNED</em>':`<button data-k="${x.k}" ${BANK.usd>=x.p&&prevOk?'':'disabled'}>${prevOk?'★ '+x.p+' XP':'🔒 '+WT[prev.k].name.split(' ')[0]+' first'}</button>`}</div>`;}).join('')+
+      ${own?'<em>OWNED</em>':`<button data-k="${x.k}" ${BANK.usd>=x.p&&prevOk?'':'disabled'}>${prevOk?'★ '+x.p+' XP':'🔒 '+WT[prev.k].name.split(' ')[0]+' first'}</button>`}</div>${own?wUpHTML(x.k):''}`;}).join('')+
     `<div class="xp" style="margin-top:10px">EQUIPMENT</div>`+EQUIP.filter(x=>x.k==='canteen'||x.k==='hammer').map(x=>`<div class="wr ${eqOwned(x.k)?'own':''}"><svg viewBox="0 0 210 130" width="110" height="68">${eqIcon(x.k)}</svg><div><b>${x.n}</b><small>${x.d}</small><small>${achLine(x.k)}</small></div>${eqOwned(x.k)?'<em>OWNED</em>':`<button data-e="${x.k}" ${BANK.usd>=x.p?'':'disabled'}>★ ${x.p} XP</button>`}</div>`).join('');
   for(const b of $('hqWeapons').querySelectorAll('button[data-k]'))b.onclick=()=>{const x=L.find(q=>q.k===b.dataset.k);if(!x||BANK.usd<x.p)return;BANK.usd-=x.p;BANK.owned.push(x.k);saveBank();sfx.pick();hqHeader();hqWeaponsUI();HQ.builtFor='';hqSquad();};
+  for(const b of $('hqWeapons').querySelectorAll('button[data-u]'))b.onclick=()=>{const[t,k]=b.dataset.u.split('|');if(wUpBuy(t,k)){sfx.pick();tone(660,.05,.05,'square');hqHeader();hqWeaponsUI();}};
   for(const b of $('hqWeapons').querySelectorAll('button[data-e]'))b.onclick=()=>{const x=EQUIP.find(q=>q.k===b.dataset.e);if(!x||BANK.usd<x.p)return;BANK.usd-=x.p;BANK.owned.push(x.k);saveBank();sfx.pick();hqHeader();hqWeaponsUI();};}
 // ---- campaigns, their maps, their battles
 const MAPINFO={dday:{n:'Omaha Beach',mode:'Assault · 3 stages',att:'us',def:'de',d:'Land on the beach, break the German line on the bluff, then push inland through A, B and C in order.'},
