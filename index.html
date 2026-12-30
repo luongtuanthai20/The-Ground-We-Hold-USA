@@ -8369,7 +8369,7 @@ const WCAL={kar:'7.92×57mm Mauser',g98:'7.92×57mm Mauser',kars:'7.92×57mm Mau
   carbine:'.30 Carbine',mp40:'9×19mm Parabellum',sten:'9×19mm Parabellum',thompson:'.45 ACP',m3:'.45 ACP',reising:'.45 ACP',m1911:'.45 ACP',ppsh:'7.62×25mm Tokarev',stg44:'7.92×33mm Kurz',shotgun:'12 gauge buckshot',enfield:'.303 British',bren:'.303 British',jlmg:'.30-06 Springfield'};
 function wCat(t){const d=WT[t]||{};if(t==='sniper'||t==='kars')return'Sniper rifle';if(t==='flamer'||t==='flamde')return'Flamethrower';if(t==='shotgun')return'Shotgun';if(PISTOLS.has(t))return'Pistol';
   if(t==='stg44')return'Assault rifle';if(t==='bar')return'Automatic rifle';if(t==='mg42'||t==='m1919'||t==='bren'||t==='jlmg')return'Machine gun';if(d.bolt)return'Bolt-action rifle';if(d.auto)return'Submachine gun';return'Semi-automatic rifle';}
-const WNAT=t=>['kar','kars','g43','mg42','mp40','stg44','flamde','pf'].includes(t)?'German':['enfield','sten','bren','piat'].includes(t)?'British':t==='ppsh'?'Soviet':'American';
+const WNAT=t=>['kar','kars','g98','g43','mg42','mp40','stg44','flamde','pf','luger','p38'].includes(t)?'German':['enfield','sten','bren','piat'].includes(t)?'British':t==='ppsh'?'Soviet':'American';
 let WPR=null;const WPIMG={};
 function wPreview(t){if(WPIMG[t])return WPIMG[t];try{
   if(!WPR){const c=document.createElement('canvas');c.width=360;c.height=130;const r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setClearColor(0,0);
