@@ -2208,11 +2208,11 @@ function wpnMat(){const m=new THREE.MeshPhongMaterial({vertexColors:true,map:WGR
     .replace('#include <lights_phong_fragment>','#include <lights_phong_fragment>\nmaterial.specularStrength*=mix(.22,1.25,wMetal);material.specularShininess=mix(16.,60.,wMetal);');};
   m.customProgramCacheKey=()=>'wpn';return m;}
 const WPNMAT=wpnMat();
-for(const k of WKEYS){const im=new THREE.InstancedMesh(WG[k],WPNMAT,({ppsh:34,stg44:44,g43:40,m3:60,shotgun:45,m1911:30,flamer:6,flamde:8,enfield:12,kar:220,g98:24,pf:4,thompson:160,sniper:34,piat:4,garand:700,carbine:90,bar:72,bazooka:56,sten:4,bren:4,mp40:120,mg42:30}[k]||60));im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<im.count;i++)im.setMatrixAt(i,ZERO);im.userData.used=0;scene.add(im);WI[k]=im;}
+for(const k of WKEYS){const im=new THREE.InstancedMesh(WG[k],WPNMAT,({ppsh:34,stg44:44,g43:40,m3:60,shotgun:45,m1911:30,flamer:6,flamde:8,enfield:12,kar:220,g98:24,pf:4,thompson:160,sniper:60,spring:240,kars:60,piat:4,garand:700,carbine:90,bar:72,bazooka:56,sten:4,bren:4,mp40:120,mg42:30}[k]||60));im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<im.count;i++)im.setMatrixAt(i,ZERO);im.userData.used=0;scene.add(im);WI[k]=im;}
 // small details (rifles, faces, badges, camo nets) skip the shadow pass: they barely show in the shadow but cost a lot
 for(const k of WKEYS){noShadow.add(WI[k]);WI[k].castShadow=false;}for(const F of[FCA_B,FDE_B])for(const k of['dec','net',...FKEYS])if(F[k]){noShadow.add(F[k]);F[k].castShadow=false;}for(const k in HOLES){noShadow.add(HOLES[k]);HOLES[k].castShadow=false;}
 function clearInstances(){for(const F of[FCA_R,FDE_R,FCA_B,FDE_B])for(const k of['leaf','med'])if(F[k]){for(let i=0;i<F[k].count;i++)F[k].setMatrixAt(i,ZERO);F[k].userData.used=0;F[k].instanceMatrix.needsUpdate=true;}for(const k in HOLES){const m=HOLES[k];for(let i=0;i<m.count;i++)m.setMatrixAt(i,ZERO);m.userData.n=0;m.userData.own=[];m.instanceMatrix.needsUpdate=true;}BURNING.length=0;FTANK.userData.used=0;for(let i=0;i<14;i++)FTANK.setMatrixAt(i,ZERO);FTANK.instanceMatrix.needsUpdate=true;for(const F of[FCA_R,FDE_R,FCA_B,FDE_B]){F.used=0;for(let v=0;v<NFACE;v++){F['f'+v].userData.used=0;F['f'+v].count=0;}for(const k of['hips','torso','head','net','dec',...FKEYS,'uarm','farm','thigh','shin']){const im=F[k];const c=im.userData.cap||im.count;if(!/^f\d/.test(k))im.count=c;for(let i=0;i<c;i++)im.setMatrixAt(i,ZERO);im.instanceMatrix.needsUpdate=true;}}
-  for(const k of WKEYS){const im=WI[k];im.userData.used=0;const c=im.userData.cap||im.count;im.count=c;for(let i=0;i<c;i++)im.setMatrixAt(i,ZERO);im.instanceMatrix.needsUpdate=true;}}
+  for(const k of WKEYS){const im=WI[k];im.userData.used=0;im.userData.free=[];const c=im.userData.cap||im.count;im.count=c;for(let i=0;i<c;i++)im.setMatrixAt(i,ZERO);im.instanceMatrix.needsUpdate=true;}}
 const _tone=new THREE.Color();
 function newRig(F,w,force){let fv=force!=null?force:(Math.random()*NRAND)|0;if(force==null)for(let k=0;k<NRAND&&F['f'+fv].userData.used>=F['f'+fv].userData.cap;k++)fv=(fv+1)%NRAND;const FM=F['f'+fv];const fi=FM.userData.used++;FM.count=FM.userData.used;
   const tv=rand(.8,1.07);_tone.setRGB(tv*rand(.99,1.04),tv,tv*rand(.92,1));FM.setColorAt(fi,_tone);FM.instanceColor.needsUpdate=true;
@@ -2222,8 +2222,8 @@ function newRig(F,w,force){let fv=force!=null?force:(Math.random()*NRAND)|0;if(f
 }
 function gWeap(){const q=Math.random();return q<.42?'kar':q<.56?'g43':q<.72?'mp40':q<.88?'stg44':'ppsh';}
 const GAUTO={mp40:1,stg44:1,ppsh:1};
-function giveWeapon(r,w){const im=WI[w];if(im.userData.used>=(im.userData.cap||im.count))return;r.w=w;r.wi=im.userData.used++;}
-function dropWeapon(r){if(!r.w)return;WI[r.w].setMatrixAt(r.wi,ZERO);WI[r.w].instanceMatrix.needsUpdate=true;r.w=null;}
+function giveWeapon(r,w){const im=WI[w];if(!im)return;const fr=im.userData.free;if(fr&&fr.length){r.w=w;r.wi=fr.pop();return;}if(im.userData.used>=(im.userData.cap||im.count))return;r.w=w;r.wi=im.userData.used++;}
+function dropWeapon(r){if(!r.w)return;const im=WI[r.w];if(im.setMatrixAt)im.setMatrixAt(r.wi,ZERO);if(im.instanceMatrix)im.instanceMatrix.needsUpdate=true;if(im.userData&&r.wi>=0)(im.userData.free||(im.userData.free=[])).push(r.wi);r.w=null;r.wi=-1;}
 const MR=new THREE.Matrix4(),MP=new THREE.Matrix4(),MT=new THREE.Matrix4(),MH=new THREE.Matrix4(),MA=new THREE.Matrix4(),MB=new THREE.Matrix4(),MW=new THREE.Matrix4(),_t=new THREE.Matrix4();
 const tr=(m,x,y,z)=>m.multiply(_t.makeTranslation(x,y,z));
 // ---- weapon holding: the gun is placed first, then both arms are solved (two-bone IK) so the right hand is on the grip and the left on the fore-end
@@ -3061,8 +3061,8 @@ function endGame(win,reason){
   const alive=allies.filter(a=>a.alive&&!a.crew).length,total=allies.filter(a=>!a.crew).length;
   const acc=stats.shots?Math.round(stats.hits/stats.shots*100):0;
   const m=Math.floor(gameTime/60),s=Math.floor(gameTime%60);
-  $('endTitle').textContent=win?(MISSION==='cobra'?(XM[OP]?XM[OP].title:'OPERATION COBRA'):'THE GROUND WE HOLD'):(reason==='crime'||P.crime)?'MISSION FAILED':'KILLED IN ACTION';
-  $('endSub').textContent=win?(MISSION==='cobra'?(XM[OP]?XM[OP].sub:'MARIGNY IS OURS · REST NOW'):'OLD GLORY FLIES OVER VIERVILLE'):reason==='crime'?'YOU ARE NOT ALLOWED TO SHOOT UNARMED SOLDIERS!':(P.death||(MISSION==='cobra'?'THE HEDGEROWS STILL NEED YOU':'THE BEACH STILL NEEDS YOU'));
+  $('endTitle').textContent=(OP==='mp'&&!win&&reason!=='crime')?'DEFEAT':win?(MISSION==='cobra'?(XM[OP]?XM[OP].title:'OPERATION COBRA'):'THE GROUND WE HOLD'):(reason==='crime'||P.crime)?'MISSION FAILED':'KILLED IN ACTION';
+  $('endSub').textContent=(OP==='mp'&&!win&&reason!=='crime')?XM.mp.sub:win?(MISSION==='cobra'?(XM[OP]?XM[OP].sub:'MARIGNY IS OURS · REST NOW'):'OLD GLORY FLIES OVER VIERVILLE'):reason==='crime'?'YOU ARE NOT ALLOWED TO SHOOT UNARMED SOLDIERS!':(P.death||(MISSION==='cobra'?'THE HEDGEROWS STILL NEED YOU':'THE BEACH STILL NEEDS YOU'));
   if(win){if(MISSION==='cobra'&&false){}if(MISSION==='cobra'){if(XM[OP])PROG[XM[OP].prog]=1;else PROG.cobra=1;}else PROG.dday=1;saveProg();}$('campBtn').classList.toggle('hidden',!win);
   $('endSub').style.color=(reason==='crime'||P.crime)?'#ff6a50':'';$('respBtn').classList.toggle('hidden',win||reason==='crime'||!P.dead);$('cpBtn').classList.toggle('hidden',win||!CP);if(CP)$('cpBtn').textContent='RETRY FROM CHECKPOINT: '+CP.name.toUpperCase();
   const medal=acc>=30&&stats.kills>=12?'Distinguished Service Cross':stats.kills>=6?'Silver Star':'Bronze Star';
@@ -7297,8 +7297,10 @@ function mpBuildWorld(mapK,seed){
   // capture points
   if(M.dday)M.pts=[[-130,-75],[45,-185],[-55,-300]];
   else if(M.town)M.pts=[[M.tc[0]-120,M.tc[1]+110],[M.tc[0],M.tc[1]],[M.tc[0]+120,M.tc[1]-110]];
-  else M.pts=[[rn(-150,-80),rn(80,150)],[rn(-30,30),rn(-30,30)],[rn(80,150),rn(-150,-80)]];
+  else{M.pts=[[rn(-150,-80),rn(80,150)],[rn(-30,30),rn(-30,30)],[rn(80,150),rn(-150,-80)]];const[a,m]=M.pts;M.pts[2]=[2*m[0]-a[0],2*m[1]-a[1]];}// C mirrors A through B
   M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'ABC'[i],own:M.dday?-1:0,p:M.dday?-1:0}));
+  // a fair fight: both spawns sit the same distance from B, mirrored through it, so neither side reaches the middle first
+  if(!M.dday){const m=M.pts[1],D=405-Math.abs(m.z),us=M.spawns[0];us[0]=m.x+us[0]*.6;us[1]=m.z+D;M.spawns[1][0]=2*m.x-us[0];M.spawns[1][1]=m.z-D;for(const q of M.spawns)q[2]=mpY0(q[0],q[1]);}
   // roads: one long road from spawn to spawn, a cross road
   {const a=[],b=[];for(let z=440;z>=-440;z-=40)a.push([M.spawns[0][0]*sstep(-440,440,z)+M.spawns[1][0]*(1-sstep(-440,440,z))+18*Math.sin(z*.012),z]);M.roads.push(a);
    for(let x=-260;x<=260;x+=40)b.push([x,M.pts[1].z+14+10*Math.sin(x*.02)]);if(!M.dday)M.roads.push(b);}
@@ -7493,6 +7495,7 @@ let MPG=null;
 const MP_BAN={us:['garand','carbine'],de:[]};
 const MPW={us:['spring','spring','spring','spring','spring','spring','spring','spring','sniper','spring','thompson','bar','sniper','spring'],de:['kar','kar','kar','kar','kar','kar','kar','kar','g43','mp40','stg44','mg42','kars','kar']};
 const MP_LOAD={get us(){return SHOP_US.filter(x=>(x.p===0||BANK.owned.includes(x.k))&&!MP_BAN.us.includes(x.k)).map(x=>x.k);},get de(){return SHOP_DE.filter(x=>x.p===0||BANK.owned.includes(x.k)).map(x=>x.k);}};
+const MPLONG={kar:1,g98:1,kars:1,g43:1,mg42:1,spring:1,sniper:1,garand:1,carbine:1,bar:1,m1919:1};// rifles and MGs open fire at long range, SMGs wait
 const MPAUTO={thompson:1,m3:1,mp40:1,stg44:1,mg42:1,bar:1,ppsh:1,m1919:1};
 const MPDMG={kar:100,g98:100,kars:100,sniper:100,spring:100,garand:44,g43:42,carbine:30,thompson:24,m3:24,mp40:24,ppsh:20,stg44:30,bar:34,mg42:30,shotgun:60,m1919:30};
 function mpFac(t){return t==='us'?FCA:FDE;}
@@ -7581,13 +7584,13 @@ function mpWave(team){const G=MPG,M=MPM,sg=mpSign(team),ready=G.S.filter(s=>!s.o
   ready.forEach((s,i)=>{let x,z;if(line){x=line[(Math.random()*line.length)|0]+rand(-9,9);z=mpDeLineZ(x)+rand(-.6,.6);}else{x=ax+(i/(n-1||1)-.5)*wide+rand(-1.5,1.5);z=az+back*rand(0,9);}
     mpRevive(s,x,z);if(!(M.dday&&team==='de'&&line)){s.obj=M.pts.indexOf(tgtP);s.tx=tgtP.x+rand(-14,14);s.tz=tgtP.z+rand(-14,14);s.charge=rand(20,30);s.thinkT=rand(.2,.6);}});}
 function mpAI(dt){const G=MPG;G.entT-=dt;if(G.entT<=0){G.entT=.25;mpEntities();}G.navB=3;navGrid(G);
-  G.wv=G.wv||{us:14,de:16};for(const t of['us','de']){G.wv[t]-=dt;if(G.wv[t]<=0){G.wv[t]=rand(16,22);mpWave(t);}}
+  G.wv=G.wv||{us:15,de:15};for(const t of['us','de']){G.wv[t]-=dt;if(G.wv[t]<=0){G.wv[t]=rand(16,22);mpWave(t);}}
   for(const s of G.S){if(s.off)continue;
     if(!s.alive){s.dT+=dt;deathAnim(s,dt);s.y=lerp(s.y,Math.min(s.y,mpY(s.x,s.z)),dt*2);writeRig(s);
       s.respT-=dt;continue;}
     s.thinkT-=dt;if(s.thinkT<=0){s.thinkT=rand(.45,.8);mpThink(s);}
     const tg=s.tgt;let eng=false;
-    if(tg&&s.los){const d=Math.hypot(tg.x-s.x,tg.z-s.z);eng=d<(s.w==='mg42'||s.w==='bar'||s.w==='kar'||s.w==='garand'?150:110);
+    if(tg&&s.los){const d=Math.hypot(tg.x-s.x,tg.z-s.z);eng=d<(MPLONG[s.w]?150:110);
       if(eng){s.yaw=angLerp(s.yaw,Math.atan2(-(tg.x-s.x),-(tg.z-s.z)),Math.min(1,dt*5));s.fireT-=dt;if(s.fireT<=0&&s.aim>.6)mpAIFire(s,tg,d);}}
     if(s.charge>0)s.charge-=dt;if(!eng&&Math.hypot(s.tx-s.x,s.tz-s.z)<1.5)aiIdle(s,dt,G);else if(s.idA){s.idA=null;s.wpitch=0;s.look=0;}if(s.run>.3&&!eng&&s.cr>.05)s.cr=lerp(s.cr,0,dt*5);
     if(eng&&s.hold>0&&!(s.charge>0)){s.hold-=dt;s.run=lerp(s.run,0,dt*8);s.cr=lerp(s.cr,s.crW||0,dt*5);s.aim=lerp(s.aim,1,dt*6);}
@@ -7631,7 +7634,11 @@ function navBFS(W,H,B,si,sj){const D=new Uint16Array(W*H).fill(65535),Q=new Int3
 // next waypoint along the route to objective i, a few metres ahead; false if no route from here
 function navFlow(s,i){const N=MPM&&MPM.nav;if(!N||!N.F[i])return false;const D=N.F[i],W=N.W;let x=Math.floor(s.x-N.X0),z=Math.floor(s.z-N.Z0);if(x<0||z<0||x>=W||z>=N.H)return false;
   if(D[z*W+x]===65535){let b=-1,bd=65535;for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=W||zz>=N.H)continue;const v=D[zz*W+xx];if(v<bd){bd=v;b=zz*W+xx;}}if(b<0)return false;x=b%W;z=(b/W)|0;}
-  for(let st=0;st<7;st++){let bd=D[z*W+x],bx=x,bz=z;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=W||zz>=N.H)continue;const v=D[zz*W+xx];if(v<bd){bd=v;bx=xx;bz=zz;}}if(bx===x&&bz===z)break;x=bx;z=bz;}
+  // walk down the distance field. Several neighbours are often equally good (diagonal and straight steps cost the same);
+  // the old code took the first one it checked, which was always on the west side, so every soldier drifted west.
+  // Ties now go to the step that points most directly at the objective.
+  const PT=MPM.pts[i],px=PT.x-N.X0,pz=PT.z-N.Z0;
+  for(let st=0;st<7;st++){let bd=D[z*W+x],bx=x,bz=z,be=1e9;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=W||zz>=N.H)continue;const v=D[zz*W+xx];if(v>bd)continue;const e=Math.hypot(px-xx,pz-zz);if(v<bd||e<be){if(v===bd&&v===D[z*W+x])continue;bd=v;bx=xx;bz=zz;be=e;}}if(bx===x&&bz===z)break;x=bx;z=bz;}
   s.tx=N.X0+x+.5;s.tz=N.Z0+z+.5;return true;}
 // ---- AI BEHAVIOUR
 // personalities: who stops to fight, how long they hold, how often they crouch or look for cover, how far they notice enemies.
