@@ -3127,7 +3127,7 @@ addEventListener('keydown',e=>{
   if(MISSION==='cobra'&&e.code==='KeyX'&&state==='play'&&!P.dead){if(canMount())mountTank();else if(canTruck())boardTruck();else if(canTankMG())toggleTankMG();return;}
   if(MPG&&e.code==='KeyO'){sqCmdKey();return;}
   if(e.code==='KeyC'||e.code==='ControlLeft'){if(P.mount&&P.mount.isVeh)vehStation(1);else P.crouch=!P.crouch;}
-  if(e.code==='Space'&&!e.repeat&&!(MPG&&SQUI)){doJump();}
+  if(e.code==='Space'&&!e.repeat&&!(MPG&&SQUI)){if(P.mount&&P.mount.isVeh)vehStand();else doJump();}
   if(e.code==='KeyR')startReload();
   if(MPG&&SQUI){const n=e.code.startsWith('Digit')?+e.code.slice(5):0;if(n>=1&&n<=4&&!SQUI.start){const al=sqAlive();if(al[n-1])sqTakeMember(al[n-1].mpId);return;}if(e.code==='Enter'||e.code==='Space'){sqDeployNew(SQUI.sel);return;}}
   if(MPG){if(e.code==='KeyT'){throwSmoke();return;}if(e.code==='KeyZ'){if(P.tool!=='hammer'&&!hammerOk()){hammerWhy();return;}mpSetTool(P.tool==='hammer'?null:'hammer');return;}if(e.code==='KeyY'){mpSetTool(P.tool==='shovel'?null:'shovel');return;}
@@ -3153,9 +3153,9 @@ cvs.addEventListener('mousedown',e=>{
   if(isTouch||state!=='play'||paused)return;
   if(!locked)requestLock();
   if(e.button===0){triggerHeld=true;firedPress=false;}
-  if(e.button===2)aiming=true;
+  if(e.button===2){if(P.mount&&P.mount.isVeh)aiming=!aiming;else aiming=true;}
 });
-addEventListener('mouseup',e=>{if(e.button===0)triggerHeld=false;if(e.button===2)aiming=false;});
+addEventListener('mouseup',e=>{if(e.button===0)triggerHeld=false;if(e.button===2&&!(P.mount&&P.mount.isVeh))aiming=false;});
 addEventListener('mousemove',e=>{
   if(isTouch)return;MS.x=e.clientX;MS.y=e.clientY;MS.out=0;
   if(state!=='play'||paused||(!locked&&!noLock))return;
@@ -3217,7 +3217,7 @@ function btnPress(id,t){
   if(id==='bNade')throwGrenade();
   if(id==='bReload'){if(MPG&&P.tool==='hammer'){P.bi=((P.bi||0)+1)%BLD_ORDER.length;}else startReload();}
   if(id==='bCrouch'){if(P.mount&&P.mount.isVeh)vehStation(1);else P.crouch=!P.crouch;}
-  if(id==='bJump')doJump();
+  if(id==='bJump'){if(P.mount&&P.mount.isVeh)vehStand();else doJump();}
   if(id==='bSwap'){if(MPG&&P.tool)mpSetTool(null);swapWeapon(1-invI);}
   if(id==='bSmoke')throwSmoke();
   if(id==='bTool'&&MPG)mpSetTool(P.tool==='hammer'?'shovel':P.tool==='shovel'?null:hammerOk()?'hammer':'shovel');
@@ -8047,8 +8047,12 @@ function vehPeriEl(){let e=document.getElementById('periSight');if(e)return e;e=
   e.innerHTML='<div style="position:absolute;left:8%;right:8%;top:30%;bottom:30%;border:6px solid #111;box-shadow:inset 0 0 40px rgba(0,0,0,.8)"></div><div style="position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font:11px monospace;color:#b8b4a0">DRIVER\'S PERISCOPE</div>';
   document.body.appendChild(e);return e;}
 // C (or CROUCH on a phone) moves you round the crew stations: outside view, commander, gunner, loader, driver
-function vehStation(d){const v=P.mount;if(!v||!v.isVeh)return;const i=VSTN.indexOf(v.stn||'out');v.stn=VSTN[(i+(d||1)+VSTN.length)%VSTN.length];aiming=false;
-  const H={out:'Outside view',commander:'Commander: look around inside. Right mouse: head out of the hatch (.50 / aim)',gunner:'Gunner: mouse traverses the turret, right mouse: gunsight, click: fire',loader:'Loader: watch the gun being served',driver:'Driver: W/S/A/D, right mouse: driver\'s periscope'};
+// Space in a tank: get out of the seat and stand in the compartment (nobody is driving or firing), Space again to sit back down
+function vehStand(){const v=P.mount;if(!v||!v.isVeh)return;if(v.stn==='walk'){v.stn=v.lastSeat||'commander';aiming=false;prompt(VSTNN[v.stn]+': back in your seat.');return;}
+  v.lastSeat=v.stn==='out'?'commander':v.stn;const C=VCREW[v.team],q=C.eye[v.lastSeat]||C.eye.commander;v.wk={x:clamp(q[0]==='h'?q[1]:q[1]*.6,-.8,.8),z:clamp(q[0]==='h'?q[3]:q[3]+v.T.tp[2],C.walk[1]+.4,C.walk[2]-.4)};v.stn='walk';aiming=false;vehInterior(v);
+  prompt('Standing in the '+v.T.n+': WASD walk round inside, nobody is driving. Space: sit back down, C: pick a seat, E: climb out.');}
+function vehStation(d){const v=P.mount;if(!v||!v.isVeh)return;const i=VSTN.indexOf(v.stn||'out');v.stn=VSTN[(i+(d||1)+VSTN.length)%VSTN.length];aiming=false;if(v.stn==='walk'){v.stn=v.lastSeat||'commander';vehStand();return;}
+  const H={walk:'Out of your seat: WASD walks round inside, nobody drives. Space: sit back down',out:'Outside view',commander:'Commander: look around inside. Right mouse: head out of the hatch (.50 / aim)',gunner:'Gunner: mouse traverses the turret, right mouse: gunsight, click: fire',loader:'Loader: watch the gun being served',driver:'Driver: W/S/A/D, right mouse: driver\'s periscope'};
   prompt(VSTNN[v.stn]+' — '+H[v.stn]+'  (C: next station)');if(v.stn!=='out')vehInterior(v);}
 function vehCrewHUD(v){const G=MPG;if(!G)return;const ids=MYSQ.ids||[];if(!ids.length){if(!v.crewMsg){v.crewMsg=1;prompt('No squad with you: you run the tank alone.');}return;}
   const S=ids.map(i=>G.S[i]).filter(s=>s&&s.alive&&!s.off),inn=G.host?S.filter(s=>s.inTank===v.i).length:S.filter(s=>s.f&16).length,brd=G.host?S.filter(s=>s.board&&s.board.v===v.i).length:0,want=Math.min(4,S.length);
@@ -8057,6 +8061,8 @@ function vehCrewHUD(v){const G=MPG;if(!G)return;const ids=MYSQ.ids||[];if(!ids.l
   else prompt('Your squad is climbing in: '+inn+'/'+want+(brd?' (on their way)':''));}
 function vehPlayer(dt){const v=P.mount,T=v.T;let thr=0,turn=0;if(gameTime-(v.drvT0||0)<32)vehCrewHUD(v);
   if(keys.KeyW||keys.ArrowUp)thr+=1;if(keys.KeyS||keys.ArrowDown)thr-=1;if(keys.KeyA||keys.ArrowLeft)turn-=1;if(keys.KeyD||keys.ArrowRight)turn+=1;thr+=-joy.y;turn+=joy.x;
+  if(v.stn==='walk'){const C=VCREW[v.team],ly=P.yaw-v.yaw,fw=-(keys.KeyW||keys.ArrowUp?1:0)+(keys.KeyS||keys.ArrowDown?1:0)-joy.y*0,rt=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;const fj=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;
+    const w=v.wk||(v.wk={x:0,z:0}),sp=1.7*dt;w.x+=(-Math.sin(ly)*fj+Math.cos(ly)*rt)*sp;w.z+=(-Math.cos(ly)*fj-Math.sin(ly)*rt)*sp;w.x=clamp(w.x,-C.walk[0],C.walk[0]);w.z=clamp(w.z,C.walk[1],C.walk[2]);w.mv=(fj||rt)?1:0;thr=0;turn=0;}
   thr=clamp(thr,-1,1);turn=clamp(turn,-1,1);v.thrIn=thr;v.turnIn=turn;vehDrive(v,dt,thr,turn);vehPlace(v);shake=Math.max(shake,Math.min(.25,Math.abs(v.v)*.025));P.x=v.x;P.z=v.z;P.y=v.y+1.3;P.moving=Math.abs(v.v)>.5;P.crouch=false;
   const st=v.stn||'out',ads=aiming,inside=st!=='out';P.pitch=clamp(P.pitch,inside?-.85:-.45,inside?.6:.32);
   const dir=new THREE.Vector3(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Math.cos(P.yaw)*Math.cos(P.pitch));
@@ -8067,7 +8073,8 @@ function vehPlayer(dt){const v=P.mount,T=v.T;let thr=0,turn=0;if(gameTime-(v.drv
   else if(st==='out'){if(ads){const gp=v.gun.localToWorld(new THREE.Vector3(.32,.16,v.mz+.15));cx=gp.x;cy=gp.y;cz=gp.z;sight=true;}else{cx=v.x-dir.x*10.5;cy=v.y+4.2-dir.y*6;cz=v.z-dir.z*10.5;cy=Math.max(cy,mpY(cx,cz)+1);}}
   else if(st==='gunner'){if(ads){const gp=v.gun.localToWorld(new THREE.Vector3(.32,.16,v.mz+.15));cx=gp.x;cy=gp.y;cz=gp.z;sight=true;}else{const e=vehEyeW(v,'gunner',new THREE.Vector3());cx=e.x;cy=e.y;cz=e.z;}}
   else if(st==='commander'){if(ads){const h=v.tur.localToWorld(new THREE.Vector3(E.hatch.c[0],E.hatch.c[1]+.62,E.hatch.c[2]));cx=h.x;cy=h.y;cz=h.z;peri=true;v.hatchW=gameTime+.4;}else{const e=vehEyeW(v,'commander',new THREE.Vector3());cx=e.x;cy=e.y;cz=e.z;free=true;}}
-  else if(st==='loader'){const e=vehEyeW(v,'loader',new THREE.Vector3());cx=e.x;cy=e.y;cz=e.z;free=true;}
+  else if(st==='loader'){if(ads){const h=v.tur.localToWorld(new THREE.Vector3(E.hatch.l[0],E.hatch.l[1]+.62,E.hatch.l[2]));cx=h.x;cy=h.y;cz=h.z;peri=true;v.hatchW=gameTime+.4;}else{const e=vehEyeW(v,'loader',new THREE.Vector3());cx=e.x;cy=e.y;cz=e.z;}free=true;}
+  else if(st==='walk'){const w=v.wk||{x:0,z:0},bob=w.mv?Math.sin(gameTime*9)*.03:0;if(ads){const h=v.tur.localToWorld(new THREE.Vector3(E.hatch.c[0],E.hatch.c[1]+.62,E.hatch.c[2]));cx=h.x;cy=h.y;cz=h.z;peri=true;v.hatchW=gameTime+.4;}else{const e=v.g.localToWorld(new THREE.Vector3(w.x,E.floor+1.6+bob,w.z));cx=e.x;cy=e.y;cz=e.z;}free=true;}
   else{if(ads){const q=E.hullHatch[0],h=v.g.localToWorld(new THREE.Vector3(q[0],q[1]+.12,q[2]-.25));cx=h.x;cy=h.y;cz=h.z;peri=true;}else{const e=vehEyeW(v,'driver',new THREE.Vector3());cx=e.x;cy=e.y;cz=e.z;}free=true;}
   v.peri=sight||peri;
   shake=Math.max(0,shake-dt*2);const sh=Math.min(shake,1)*(inside?.04:.15);camera.position.set(cx+rand(-sh,sh),cy+rand(-sh,sh),cz+rand(-sh,sh));camera.rotation.set(P.pitch,P.yaw,0,'YXZ');
@@ -8208,16 +8215,16 @@ function ddOnBoatY(x,z){for(const b of DDB.boats){if(Math.abs(x-b.x)<1.7&&Math.a
 const VCREW={
   us:{floor:.5,tfloor:-1.45,seats:{drv:['h',-.55,.5,-1.5],bow:['h',.55,.5,-1.5],gun:['t',.46,-1.45,-.25],ldr:['t',-.5,-1.45,.0],cmd:['t',.4,-1.45,.48]},
       eye:{commander:['t',.38,.78,.36],gunner:['t',.52,.5,-.3],loader:['t',-.5,.5,.12],driver:['h',-.55,1.5,-1.45]},
-      hatch:{c:[.38,1.115,.25,.3],l:[-.4,.915,.05,.26]},hullHatch:[[-.55,2.0,-1.45],[.55,2.0,-1.45]],deck:1.95,
-      shell:{hull:[2.08,1.48,4.5,0,1.2,-.4],tur:[.9,.98,.42]},breech:.62,rack:[-.72,-.95,.5],
+      hatch:{c:[.38,1.115,.25,.3],l:[-.4,.915,.05,.26]},hullHatch:[[-.55,2.0,-1.45],[.55,2.0,-1.45]],deck:1.95,walk:[1.12,-2.45,1.85],
+      shell:{hull:[2.7,2.1,5.1,0,1.5,-.35],tur:[1.15,1.15,.5]},breech:.62,rack:[-.72,-.95,.5],
       trk:{x:1.1,w:.58,pts:[[2.72,1.03],[-2.78,1.03],[-3.1,.72],[-2.95,.32],[-2.5,.06],[2.45,.06],[2.95,.22],[3.1,.6]]}},
   de:{floor:.85,tfloor:-1.0,seats:{drv:['h',-.6,.85,-1.7],bow:['h',.6,.85,-1.7],gun:['t',.5,-1.0,-.35],ldr:['t',-.5,-1.0,-.05],cmd:['t',.55,-1.0,.8]},
       eye:{commander:['t',.55,.88,.82],gunner:['t',.45,.48,-.6],loader:['t',-.5,.45,.0],driver:['h',-.6,1.6,-1.7]},
-      hatch:{c:[.55,1.13,.9,.3],l:[-.55,.92,.35,.26]},hullHatch:[[-.6,1.83,-1.9],[.6,1.83,-1.9]],deck:1.85,
-      shell:{hull:[2.9,1.05,5.2,0,1.3,0],tur:null,turBox:[2.15,.86,2.8,0,.45,.3]},breech:.7,rack:[-.85,-.55,.6],
+      hatch:{c:[.55,1.13,.9,.3],l:[-.55,.92,.35,.26]},hullHatch:[[-.6,1.83,-1.9],[.6,1.83,-1.9]],deck:1.85,walk:[1.25,-2.6,2.5],
+      shell:{hull:[3.0,2.0,5.8,0,1.82,0],tur:null,turBox:[2.4,1.1,3.0,0,.5,.3]},breech:.7,rack:[-.85,-.55,.6],
       trk:{x:1.5,w:.5,pts:[[3.3,.95],[-3.35,.95],[-3.6,.6],[-3.45,.25],[-3.1,.1],[3.1,.1],[3.45,.25],[3.6,.6]]}}};
 const VSEATK=['drv','gun','ldr','bow'];
-const VSTN=['out','commander','gunner','loader','driver'],VSTNN={out:'Outside',commander:'Commander',gunner:'Gunner',loader:'Loader',driver:'Driver'};
+const VSTN=['out','commander','gunner','loader','driver','walk'],VSTNN={out:'Outside',commander:'Commander',gunner:'Gunner',loader:'Loader',driver:'Driver',walk:'Standing'};
 // --- hatches that open and close (turret: commander's cupola lid and the loader's hatch)
 function vehHatches(v){const H=VCREW[v.team].hatch,c=v.team==='us'?0x41462a:0x9a8a58;v.hl=[];
   for(const k of['c','l']){const[x,y,z,r]=H[k],piv=new THREE.Group();piv.position.set(x,y,z+r);v.tur.add(piv);
@@ -8241,7 +8248,11 @@ function vehTrackFrame(v,dt){if(!v.trk)return;let sp=v.v;if(P.mount!==v&&!(MPG&&
 function vehInterior(v){if(v.intr)return;const C=VCREW[v.team],us=v.team==='us',W=us?0x9a978a:0x8e8a72,dk=0x2a2a26,ol=us?0x4b5230:0x6e6a4c,br=0xb08a3a;
   const back=new THREE.MeshLambertMaterial({color:W,side:THREE.BackSide});
   const hi=new THREE.Group(),ti=new THREE.Group();v.g.add(hi);v.tur.add(ti);v.intr=hi;v.intrT=ti;
-  {const[w,h,d,x,y,z]=C.shell.hull,b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),back);b.position.set(x,y,z);hi.add(b);}
+  {const[w,h,d,x,y,z]=C.shell.hull,g=new THREE.BoxGeometry(w,h,d),ix=g.index.array,keep=[];for(let i=0;i<ix.length;i++){if(i>=12&&i<18)continue;keep.push(ix[i]);}g.setIndex(keep);g.clearGroups();g.addGroup(0,keep.length,0);
+   const b=new THREE.Mesh(g,back);b.position.set(x,y,z);hi.add(b);
+   // the roof, with the turret ring cut out of it so you can look up into the turret from the hull
+   const top=y+h/2,tz=v.T.tp[2],hr=1.05,z0=z-d/2,z1=z+d/2,x0=x-w/2,x1=x+w/2;
+   for(const[a,b2,c,e]of[[x0,x1,z0,tz-hr],[x0,x1,tz+hr,z1],[x0,-hr,tz-hr,tz+hr],[hr,x1,tz-hr,tz+hr]]){if(b2-a<=0||e-c<=0)continue;const pg=new THREE.PlaneGeometry(b2-a,e-c);pg.rotateX(-Math.PI/2);const m=new THREE.Mesh(pg,back);m.position.set((a+b2)/2,top,(c+e)/2);hi.add(m);}}
   if(C.shell.tur){const[r,hh,y]=C.shell.tur,t=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.04,hh,18,1,true),back);t.position.y=y;ti.add(t);const cap=new THREE.Mesh(new THREE.CircleGeometry(r,18),back);cap.rotation.x=-Math.PI/2;cap.position.y=y+hh/2;ti.add(cap);}
   else{const[w,h,d,x,y,z]=C.shell.turBox,t=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),back);t.position.set(x,y,z);ti.add(t);}
   const L=[],fl=C.floor,hz=C.shell.hull;
