@@ -7933,7 +7933,7 @@ function vehSetup(){vehClear();const M=MPM,G=MPG;if(!M||!G||G.train||M.dday)retu
       if(SHADOWS)g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
       const v={i:VEH.length,team,T,g,tur,gun,gm,mz,home:[x,z],isVeh:true,x,z,y:mpY(x,z),yaw:team==='us'?0:Math.PI,ty:0,gp:0,hp:T.hp,dead:false,v:0,drv:null,fireT:rand(2,4),rlT:0,respT:0,
         stuck:0,rev:0,goal:null,goalT:0,tgt:null,tgtT:0,mgT:0,mgB:0,nx:x,nz:z,nyaw:0,nty:0,ngp:0,pitch:0,roll:0,fired:0,recoil:0};
-      v.nyaw=v.yaw;VEH.push(v);vehPlace(v,1);vehMGModel(v);vehHatches(v);vehTracks(v);v.stn='out';}}}
+      v.nyaw=v.yaw;v.holdT=gameTime+20;VEH.push(v);vehPlace(v,1);vehMGModel(v);vehHatches(v);vehTracks(v);v.stn='out';}}}
 // does the tank's footprint (three circles along its length) overlap a wall, house, hedge or another tank?
 // young trees go under the tracks and hedgerows only slow a tank down (it shoulders its way through, like the bocage-busting Shermans)
 // The hull is an oriented box. It is tested against every collider in the cells it covers: house walls, bunkers, walls, sandbags,
@@ -7993,7 +7993,7 @@ function vehDie(v,by){const G=MPG;if(v.dead)return;v.dead=true;v.hp=0;v.v=0;v.dr
   radio(v.team===(G&&G.me.team)?'We lost a tank!':'Enemy '+(v.team==='us'?'Sherman':'Panther')+' knocked out!',2.4);}
 function vehWreckFx(v){explode(v.x,v.y+2,v.z,{big:true,r:4,dmg:0});for(let i=0;i<3;i++)setTimeout(()=>{if(MPG)explode(v.x+rand(-1,1),v.y+2.5,v.z+rand(-1,1),{big:true,r:1,dmg:0});},350+i*380);
   v.g.traverse(o=>{if(o.isMesh){if(!o.userData.m0)o.userData.m0=o.material;o.material=VEHWRECK;}});v.tur.position.y=v.T.tp[1]+.25;v.tur.rotation.z=.15;v.burn=gameTime;}
-function vehRevive(v){v.dead=false;v.hp=v.T.hp;[v.x,v.z]=v.home;v.nx=v.x;v.nz=v.z;v.yaw=v.nyaw=v.team==='us'?0:Math.PI;v.ty=v.gp=0;v.v=0;v.goal=null;v.drv=null;v.burn=0;
+function vehRevive(v){v.holdT=gameTime+20;v.dead=false;v.hp=v.T.hp;[v.x,v.z]=v.home;v.nx=v.x;v.nz=v.z;v.yaw=v.nyaw=v.team==='us'?0:Math.PI;v.ty=v.gp=0;v.v=0;v.goal=null;v.drv=null;v.burn=0;
   v.g.traverse(o=>{if(o.isMesh&&o.userData.m0)o.material=o.userData.m0;});v.tur.position.y=v.T.tp[1];v.tur.rotation.z=0;vehPlace(v,1);}
 // turret and gun towards a world point; true when laid on
 function vehLay(v,tx,ty,tz,dt){const T=v.T;const want=Math.atan2(-(tx-v.x),-(tz-v.z))-v.yaw;let df=want-v.ty;while(df>Math.PI)df-=TAU;while(df<-Math.PI)df+=TAU;
@@ -8024,13 +8024,14 @@ function vehAI(v,dt){const G=MPG,M=MPM,sg=mpSign(v.team);
   else if(gd>5&&!(eng&&v.tgt.v&&Math.random()<.98)){let gx=g[0],gz=g[1];
     if(gd>20&&v.goalP!=null){const q=vehNav(v,v.goalP);if(q&&Math.hypot(q[0]-v.x,q[1]-v.z)>1){gx=q[0];gz=q[1];}}
     let df=Math.atan2(-(gx-v.x),-(gz-v.z))-v.yaw;while(df>Math.PI)df-=TAU;while(df<-Math.PI)df+=TAU;turn=clamp(-df*2,-1,1);thr=Math.abs(df)>1?.25:Math.abs(df)>.5?.6:1;if(eng)thr*=.55;}
+  if(gameTime<(v.holdT||0)){thr=0;turn=0;}
   const ox=v.x,oz=v.z;vehDrive(v,dt,thr,turn);
   if(thr>0&&Math.hypot(v.x-ox,v.z-oz)<dt*.4){v.stuck+=dt;if(v.stuck>1.6){v.stuck=0;v.rev=rand(1.2,2);v.revT=Math.random()<.5?1:-1;v.nst=(v.nst||0)+1;if(v.nst>3){v.nst=0;v.goal=null;}}}else v.stuck=Math.max(0,v.stuck-dt);}
 // ---- the player's tank
 function vehEnterAction(){if(!MPG||P.mount||P.dead||P.tool)return null;for(const v of VEH){if(v.dead||v.team!==MPG.me.team)continue;if(v.drv&&v.drv!=='ai'&&v.drv!==MPG.me.peer)continue;
     const c=Math.cos(v.yaw),s=Math.sin(v.yaw),lx=Math.abs((P.x-v.x)*c-(P.z-v.z)*s)-v.T.hx,lz=Math.abs((P.x-v.x)*s+(P.z-v.z)*c)-v.T.hz;if(Math.max(lx,lz)<1.8)
       return{label:'Drive the '+v.T.n+(isTouch?'':' (E)'),fn:()=>vehEnter(v)};}return null;}
-function vehEnter(v){if(P.tool)mpSetTool(null);P.bx=camera.position.clone();P.boardT=gameTime;v.hatchW=gameTime+3.5;v.stn='out';v.drv=MPG.me.peer;P.mount=v;v.wsel='gun';aiming=false;reloading=0;triggerHeld=false;P.yaw=v.yaw+v.ty;P.pitch=-.05;P.crouch=false;
+function vehEnter(v){if(P.tool)mpSetTool(null);P.bx=camera.position.clone();P.boardT=gameTime;v.drvT0=gameTime;v.crewK=null;v.crewMsg=0;radio(MPG.me.team==='us'?'Mount up! Everybody on the tank!':'Aufsitzen! Alle in den Panzer!',2);v.hatchW=gameTime+3.5;v.stn='out';v.drv=MPG.me.peer;P.mount=v;v.wsel='gun';aiming=false;reloading=0;triggerHeld=false;P.yaw=v.yaw+v.ty;P.pitch=-.05;P.crouch=false;
   v.rlT=Math.max(v.rlT,1);startTankSnd();prompt(v.T.n+': W/S drive, A/D steer, mouse aims, '+(isTouch?'FIRE':'click')+' to fire, '+(isTouch?'AIM':'right mouse')+' = gunner\'s sight, '+(isTouch?'SWAP':'1 / 2')+' = main gun / machine gun, '+(isTouch?'CROUCH':'C')+' = crew stations inside. Your squad climbs in with you.');}
 function vehExit(dead){const v=P.mount;if(!v||!v.isVeh)return;P.mount=null;P.boardT=0;v.hatchW=gameTime+3;vehInteriorShow(v,false);v.stn='out';try{vehPeriEl().style.display='none';}catch(e){}if(MPG&&!MPG.train)$('mpTool').classList.remove('hidden');try{vehSightEl().style.display='none';$('cross').style.visibility='';}catch(e){}v.drv=null;v.v=0;stopTankSnd();camera.fov=75;camera.updateProjectionMatrix();
   if(!dead){const c=Math.cos(v.yaw),s=Math.sin(v.yaw);let x=v.x+(v.T.hx+1.2)*c,z=v.z-(v.T.hx+1.2)*s;[x,z]=cobraCollide(x,z,x,z,.35);P.x=x;P.z=z;P.y=mpY(x,z);P.vy=0;}}
@@ -8049,7 +8050,12 @@ function vehPeriEl(){let e=document.getElementById('periSight');if(e)return e;e=
 function vehStation(d){const v=P.mount;if(!v||!v.isVeh)return;const i=VSTN.indexOf(v.stn||'out');v.stn=VSTN[(i+(d||1)+VSTN.length)%VSTN.length];aiming=false;
   const H={out:'Outside view',commander:'Commander: look around inside. Right mouse: head out of the hatch (.50 / aim)',gunner:'Gunner: mouse traverses the turret, right mouse: gunsight, click: fire',loader:'Loader: watch the gun being served',driver:'Driver: W/S/A/D, right mouse: driver\'s periscope'};
   prompt(VSTNN[v.stn]+' — '+H[v.stn]+'  (C: next station)');if(v.stn!=='out')vehInterior(v);}
-function vehPlayer(dt){const v=P.mount,T=v.T;let thr=0,turn=0;
+function vehCrewHUD(v){const G=MPG;if(!G)return;const ids=MYSQ.ids||[];if(!ids.length){if(!v.crewMsg){v.crewMsg=1;prompt('No squad with you: you run the tank alone.');}return;}
+  const S=ids.map(i=>G.S[i]).filter(s=>s&&s.alive&&!s.off),inn=G.host?S.filter(s=>s.inTank===v.i).length:S.filter(s=>s.f&16).length,brd=G.host?S.filter(s=>s.board&&s.board.v===v.i).length:0,want=Math.min(4,S.length);
+  const k=inn+'/'+want;if(k===v.crewK)return;v.crewK=k;
+  if(inn>=want&&want>0){prompt('Crew aboard ('+inn+'). Hatches closed. C: crew stations.');radio(['All aboard, Sarge!','Crew ready!','Buttoned up!'][(Math.random()*3)|0],1.8);}
+  else prompt('Your squad is climbing in: '+inn+'/'+want+(brd?' (on their way)':''));}
+function vehPlayer(dt){const v=P.mount,T=v.T;let thr=0,turn=0;if(gameTime-(v.drvT0||0)<32)vehCrewHUD(v);
   if(keys.KeyW||keys.ArrowUp)thr+=1;if(keys.KeyS||keys.ArrowDown)thr-=1;if(keys.KeyA||keys.ArrowLeft)turn-=1;if(keys.KeyD||keys.ArrowRight)turn+=1;thr+=-joy.y;turn+=joy.x;
   thr=clamp(thr,-1,1);turn=clamp(turn,-1,1);v.thrIn=thr;v.turnIn=turn;vehDrive(v,dt,thr,turn);vehPlace(v);shake=Math.max(shake,Math.min(.25,Math.abs(v.v)*.025));P.x=v.x;P.z=v.z;P.y=v.y+1.3;P.moving=Math.abs(v.v)>.5;P.crouch=false;
   const st=v.stn||'out',ads=aiming,inside=st!=='out';P.pitch=clamp(P.pitch,inside?-.85:-.45,inside?.6:.32);
@@ -8320,9 +8326,9 @@ function vehBoardHost(dt){const G=MPG;if(!G||!G.host)return;
   for(const s of G.S){if(!s.alive||s.off||!s.lead)continue;
     if(s.inTank!=null){const v=VEH[s.inTank];if(!v||v.dead||v.drv!==s.lead){vehUnboard(s,v);continue;}(taken.get(v)||taken.set(v,new Set()).get(v)).add(s.seat);continue;}
     if(s.board){const v=VEH[s.board.v];if(!v||v.dead||v.drv!==s.lead){s.board=null;continue;}(taken.get(v)||taken.set(v,new Set()).get(v)).add(s.board.seat);}}
-  for(const v of VEH){if(v.dead||!v.drv||v.drv==='ai'||gameTime-(v.drvT||0)>12)continue;const T=taken.get(v)||new Set();
-    for(const s of G.S){if(T.size>=4)break;if(!s.alive||s.off||s.lead!==v.drv||s.inTank!=null||s.board||s.unb)continue;if(Math.hypot(s.x-v.x,s.z-v.z)>50)continue;if(SQCMD.get(s.lead))continue;
-      const seat=VSEATK.find(k=>!T.has(k));T.add(seat);s.board={v:v.i,seat,ph:'go',t:gameTime+T.size*.45,side:(T.size%2?1:-1),k:T.size};s.fHold=false;}}}
+  for(const v of VEH){if(v.dead||!v.drv||v.drv==='ai'||gameTime-(v.drvT||0)>30)continue;const T=taken.get(v)||new Set();
+    for(const s of G.S){if(T.size>=4)break;if(!s.alive||s.off||s.lead!==v.drv||s.inTank!=null||s.board||s.unb)continue;if(Math.hypot(s.x-v.x,s.z-v.z)>150)continue;if(SQCMD.get(s.lead))continue;
+      const seat=VSEATK.find(k=>!T.has(k));T.add(seat);s.board={v:v.i,seat,ph:'go',t:gameTime+T.size*.45,side:(T.size%2?1:-1),k:T.size,d0:Math.hypot(s.x-v.x,s.z-v.z)/5+4};s.fHold=false;}}}
 function vehUnboard(s,v){s.inTank=null;s.seat=null;if(!v||v.dead){const a=rand(0,TAU);s.x=(v?v.x:s.x)+Math.sin(a)*3;s.z=(v?v.z:s.z)+Math.cos(a)*3;s.y=mpY(s.x,s.z);if(!s.w&&s.mpW)giveWeapon(s,s.mpW);return;}
   s.unb={v:v.i,ph:'up',t:gameTime+rand(0,.9),side:Math.random()<.5?1:-1,seatH:s.seat};v.hatchW=Math.max(v.hatchW||0,gameTime+3);}
 // host: one step of climbing in or out. Returns true while the soldier is busy with it.
@@ -8331,7 +8337,7 @@ function vehBoardStep(s,dt){const B=s.board||s.unb,v=VEH[B&&B.v];if(!v){s.board=
   const hullSeat=B.seat==='drv'||B.seat==='bow',hp=hullSeat?C.hullHatch[B.seat==='drv'?0:1]:null,hatch=hullSeat?v.g.localToWorld(_cw.set(hp[0],hp[1],hp[2])).clone():v.tur.localToWorld(_cw.set(...C.hatch[B.seat==='ldr'?'l':'c'].slice(0,3))).clone();
   if(gameTime<B.t){if(s.unb){s.x=v.x;s.z=v.z;s.y=-60;writeRig(s);}return true;}
   if(s.board){const b=s.board;
-    if(b.ph==='go'){const d=Math.hypot(sidePt.x-s.x,sidePt.z-s.z);if(d<.7||gameTime-b.t>9){b.ph='climb';b.t0=gameTime;b.p0=[s.x,s.z];}else{const sp=Math.min(d,5.2*dt);s.x+=(sidePt.x-s.x)/d*sp;s.z+=(sidePt.z-s.z)/d*sp;s.yaw=Math.atan2(-(sidePt.x-s.x),-(sidePt.z-s.z));s.run=1;s.ph+=dt*9;s.y=mpY(s.x,s.z);s.cr=0;s.pose=null;}}
+    if(b.ph==='go'){const d=Math.hypot(sidePt.x-s.x,sidePt.z-s.z);if(d<.7||gameTime-b.t>Math.max(9,b.d0||0)){b.ph='climb';b.t0=gameTime;b.p0=[s.x,s.z];}else{const sp=Math.min(d,(d>12?6.2:5.2)*dt);s.x+=(sidePt.x-s.x)/d*sp;s.z+=(sidePt.z-s.z)/d*sp;s.yaw=Math.atan2(-(sidePt.x-s.x),-(sidePt.z-s.z));s.run=1;s.ph+=dt*9;s.y=mpY(s.x,s.z);s.cr=0;s.pose=null;}}
     if(b.ph==='climb'){const u=clamp((gameTime-b.t0)/.8,0,1);s.x=lerp(b.p0[0],deck.x,u);s.z=lerp(b.p0[1],deck.z,u);s.y=lerp(mpY(b.p0[0],b.p0[1]),deck.y,Math.sqrt(u));s.pose='climb';s.ph+=dt*8;s.run=0;s.yaw=v.yaw+side*Math.PI/2;if(u>=1){b.ph='walk';b.t0=gameTime;}}
     if(b.ph==='walk'){const u=clamp((gameTime-b.t0)/.5,0,1);s.pose=null;s.x=lerp(deck.x,hatch.x,u);s.z=lerp(deck.z,hatch.z,u);s.y=lerp(deck.y,hatch.y,u);s.run=.6;s.ph+=dt*8;s.yaw=Math.atan2(-(hatch.x-deck.x),-(hatch.z-deck.z));if(u>=1){b.ph='in';b.t0=gameTime;if(!b.snd&&Math.hypot(P.x-s.x,P.z-s.z)<40){b.snd=1;mech('clack',.12);}}}
     if(b.ph==='in'){const u=clamp((gameTime-b.t0)/.45,0,1);s.x=hatch.x;s.z=hatch.z;s.y=hatch.y-u*1.6;s.cr=u*.9;s.run=0;if(u>=1){s.board=null;s.inTank=v.i;s.seat=b.seat;dropWeapon(s);s.y=-60;}}
