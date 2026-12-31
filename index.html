@@ -930,7 +930,9 @@ function boltRifle(o){const L=[],wd=o.wd,wd2=o.wd2,st=0x26272a,st2=0x313236,dk=0
   // one-piece stock: butt, wrist (pistol-grip swell on the Kar), forend
   const S=[[-0.425,-0.018,-0.158,.0205,3.2],[-0.39,-0.018,-0.15,.021,3],[-0.3,-0.02,-0.128,.0205,2.8],[-0.2,-0.022,-0.104,.0195,2.6],[-0.12,-0.022,-0.08,.0172,2.4],
     [-0.075,-0.016,pg?-0.092:-0.07,.0168,2.4],[-0.04,-0.01,pg?-0.088:-0.066,.0175,2.6],[0.0,-0.006,-0.062,.0185,3],[0.1,-0.006,-0.058,.0185,3],[0.2,0.004,-0.05,.0172,2.8],[0.4,0.008,-0.042,.0158,2.6],[0.56,0.008,-0.036,.0148,2.4],[0.6,0.006,-0.033,.0138,2.3]];
-  L.push(loft(S,wd));
+  L.push(loft(o.S||S,wd));
+  // finger grooves cut along both sides of the forend (Springfield)
+  if(o.grooves)for(const sx of[-1,1])L.push(loft([[o.grooves[0],-.012,-.022,.0012,2],[o.grooves[1],-.008,-.018,.0012,2]],0x3a1e0c,{x:sx*.0182,lin:true}));
   // butt plate, trigger guard / floor plate, guard bow and trigger
   L.push(loft([[-0.432,-0.015,-0.161,.022,3.4],[-0.424,-0.015,-0.161,.022,3.4]],st2,{lin:true}));
   L.push(loft([[-0.03,-0.054,-0.066,.0105,3],[0.105,-0.054,-0.066,.0105,3]],st,{lin:true}));
@@ -983,8 +985,16 @@ function buildKar(){return boltRifle({wd:0x5c2f17,wd2:0x522a14,pg:true,len:.77,h
     L.push(loft([[0.748,.0475,.016,.0016,3],[0.76,.0475,.016,.0016,3]],st,{lin:true}));
     L.push(part(new THREE.TorusGeometry(.0105,.0016,LOWW?3:6,LOWW?6:18,Math.PI),st,0,.03,-.754));
     if(!NOBOLT)L.push(xf(BOLTGEO('kar'),0,0,-0.06));}});}
-function buildSpring1903(){return boltRifle({wd:0x66361b,wd2:0x5a2f17,pg:false,len:.8,hg0:.12,hg1:.58,bands:[[0.3,.014],[0.56,.016]],bay:false,
-  sights(L,st,st2,dk){// receiver peep on the rear bridge, blade on a ramp at the muzzle
+// Springfield stock: straight wrist, butt with a good drop and a curved toe line, slim forend with the finger grooves
+const SPRING_S=[[-0.43,-0.022,-0.162,.0205,3.2],[-0.4,-0.021,-0.156,.021,3],[-0.32,-0.022,-0.134,.0205,2.8],[-0.22,-0.022,-0.106,.0192,2.6],[-0.14,-0.02,-0.084,.017,2.4],
+  [-0.1,-0.016,-0.074,.0162,2.4],[-0.06,-0.012,-0.07,.0168,2.4],[-0.03,-0.008,-0.068,.0176,2.6],[0.0,-0.006,-0.064,.0186,3],[0.1,-0.006,-0.058,.0186,3],[0.18,0.002,-0.05,.0176,2.8],[0.35,0.006,-0.043,.0162,2.6],[0.56,0.006,-0.036,.015,2.4],[0.6,0.005,-0.033,.0138,2.3]];
+function springBits(L,st,st2,dk){
+  // magazine cut-off on the left of the receiver, floor plate with its catch, stacking swivel on the upper band, butt plate checkering hint
+  L.push(part(RBX(.004,.008,.03,.0015),st2,-.0158,.004,.045),part(RBX(.0045,.006,.007,.0015),st2,-.0175,.006,.03));
+  L.push(loft([[-0.022,-.064,-.068,.0098,3],[0.1,-.064,-.068,.0098,3]],st2,{lin:true}),part(RBX(.006,.004,.008,.0012),st,0,-.069,-.095));
+  L.push(ring(.0072,.0015,st2,0,-.026,-0.315,0,Math.PI/2));}
+function buildSpring1903(){return boltRifle({wd:0x66361b,wd2:0x5a2f17,pg:false,len:.8,hg0:.12,hg1:.58,bands:[[0.3,.014],[0.56,.016]],bay:false,S:SPRING_S,grooves:[0.16,0.3],
+  sights(L,st,st2,dk){springBits(L,st,st2,dk);// receiver peep on the rear bridge, blade on a ramp at the muzzle
     L.push(loft([[-0.078,.024,.014,.012,4],[-0.05,.024,.014,.012,4]],st,{lin:true}));
     for(const sx of[-1,1])L.push(loft([[-0.072,.06,.022,.0028,3],[-0.058,.06,.022,.0028,3]],st2,{x:sx*.0125,lin:true}));
     L.push(ring(.0062,.0021,st,0,.0485,-0.065));
@@ -1127,16 +1137,20 @@ const swivel=()=>{};
 // ---- M1 Garand: walnut stock with the pistol-grip wrist, parkerized open-top receiver, op-rod on the right, gas cylinder under the muzzle
 function buildGarand(){const L=[],wd=0x7c3b1c,wd2=0x6c3218,wd3=0x55270f;
   // stock as in the Undead Frontline Garand: straight comb sloping gently to a slim butt, soft semi-pistol grip, long wood forend
-  L.push(loft([[-0.432,-.04,-.162,.021,3.2],[-0.33,-.034,-.136,.0205,3],[-0.2,-.029,-.104,.0195,2.8],[-0.125,-.026,-.094,.0178,2.6],[-0.085,-.025,-.1,.0172,2.6],[-0.05,-.024,-.09,.0176,2.8],[-0.02,-.023,-.068,.019,3],[0.14,-.022,-.06,.0195,3],[0.3,-.01,-.054,.018,2.8],[0.62,-.01,-.046,.0162,2.6],[0.655,-.012,-.04,.0152,2.4]],wd));
+  // stock: tall butt with the comb sloping down to the heel, a slim wrist, then the semi-pistol grip swelling down behind the trigger guard,
+  // and a deep, rounded forend under the receiver and rear handguard
+  L.push(loft([[-0.436,-.036,-.172,.0215,3.2],[-0.4,-.035,-.164,.022,3],[-0.32,-.033,-.142,.0215,2.9],[-0.22,-.03,-.114,.0202,2.7],[-0.165,-.028,-.094,.0182,2.5],
+    [-0.13,-.027,-.096,.0176,2.5],[-0.1,-.026,-.108,.0178,2.6],[-0.075,-.025,-.114,.018,2.7],[-0.055,-.024,-.106,.0185,2.8],[-0.035,-.023,-.082,.0195,3],[-0.01,-.022,-.068,.0205,3.2],
+    [0.14,-.021,-.064,.021,3.2],[0.2,-.012,-.06,.0198,3],[0.32,-.01,-.055,.0185,2.8],[0.62,-.01,-.047,.0168,2.6],[0.655,-.012,-.041,.0156,2.4]],wd));
   L.push(loft([[0.14,.024,.0,.0158,2.4],[0.15,.03,.0,.0162,2.4],[0.32,.03,.0,.0158,2.4],[0.326,.026,.0,.0152,2.4]],wd2),loft([[0.352,.024,.0,.0152,2.4],[0.36,.027,.0,.0155,2.4],[0.64,.027,.0,.0148,2.4],[0.645,.022,.0,.0142,2.4]],wd2));
   L.push(loft([[0.326,.034,-.06,.0205,3],[0.352,.034,-.06,.0205,3]],PK2,{lin:true}),loft([[0.645,.031,-.05,.019,3],[0.668,.031,-.05,.019,3]],PK2,{lin:true}));
   // receiver: rounded, open top with the follower slot showing, bolt, clip latch
-  L.push(loft([[-0.072,.012,-.026,.0165,3],[-0.065,.022,-.03,.0185,3.4],[0.14,.022,-.03,.0185,3.4],[0.146,.018,-.024,.017,3]],PK),loft([[-0.07,.026,.016,.017,3],[0.0,.026,.016,.017,3]],PK),loft([[0.08,.027,.016,.0175,3],[0.145,.027,.016,.0175,3]],PK));
+  L.push(loft([[-0.078,.01,-.026,.0172,3],[-0.07,.022,-.03,.0198,3.4],[0.14,.022,-.03,.0198,3.4],[0.146,.018,-.024,.0178,3]],PK),loft([[-0.07,.026,.016,.017,3],[0.0,.026,.016,.017,3]],PK),loft([[0.08,.027,.016,.0175,3],[0.145,.027,.016,.0175,3]],PK));
   L.push(boxUV(0.0,0.08,0.012,0.02,0.026,0x0c0c0c),boxUV(0.0,0.08,0.017,0.026,0.006,PK,0.0155),boxUV(0.0,0.08,0.017,0.026,0.006,PK,-0.0155));
   L.push(boxUV(-0.055,0.0,0.016,0.03,0.022,0x4a4c48),part(CY(.008,.008,.026,8),0x4a4c48,0,.023,0.05,0,0,Math.PI/2));
   L.push(boxUV(-0.07,-0.05,-0.034,0.017,0.03,PK2),part(BX(.008,.012,.012),PK2,-0.022,-0.004,-0.01));
   // rear sight: aperture between the windage and elevation knobs
-  L.push(boxUV(-0.085,-0.045,0.026,0.036,0.03,PK2),boxUV(-0.075,-0.06,0.036,0.058,0.004,PK2,0.0095),boxUV(-0.075,-0.06,0.036,0.058,0.004,PK2,-0.0095),part(new THREE.TorusGeometry(.0075,.0019,6,16),0x1d1e20,0,0.0485,0.067));
+  L.push(boxUV(-0.085,-0.045,0.026,0.036,0.03,PK2),loft([[-0.082,.06,.03,.0028,3],[-0.07,.062,.03,.0028,3],[-0.056,.05,.03,.0028,3]],PK2,{x:.0112}),loft([[-0.082,.06,.03,.0028,3],[-0.07,.062,.03,.0028,3],[-0.056,.05,.03,.0028,3]],PK2,{x:-.0112}),part(new THREE.TorusGeometry(.0075,.0019,6,16),0x1d1e20,0,0.0485,0.067));
   for(const sx of[-1,1])L.push(part(CY(.011,.011,.008,12),PK,sx*.024,.034,0.067,0,0,Math.PI/2),part(CY(.006,.006,.006,8),0x22231f,sx*.03,.034,0.067,0,0,Math.PI/2));
   // barrel, op-rod and its spring tube, gas cylinder with the front sight and bayonet lug, gas plug
   L.push(cylZ(.0098,.0092,PKd,0.145,0.8,0.006,0,10));L.push(cylZ(.0042,.0042,PK,0.14,0.62,-0.009,0.02,6));
@@ -1145,7 +1159,8 @@ function buildGarand(){const L=[],wd=0x7c3b1c,wd2=0x6c3218,wd3=0x55270f;
   swivel(L,0,-0.045,0.62);
   // trigger guard housing with the safety, butt plate with trapdoor, rear swivel
   L.push(boxUV(-0.065,0.0,-0.086,-0.08,0.008,PK),boxUV(-0.004,0.004,-0.086,-0.055,0.008,PK),boxUV(-0.07,-0.062,-0.086,-0.058,0.008,PK),boxUV(-0.038,-0.028,-0.078,-0.05,0.005,0x2a2a2a),boxUV(0.004,0.012,-0.06,-0.045,0.014,PK));
-  L.push(boxUV(-0.444,-0.43,-0.164,-0.039,0.046,PK2),boxUV(-0.443,-0.439,-0.12,-0.08,0.03,0x4a4c48));swivel(L,0,-0.135,0.32);
+  L.push(tube([[0,-0.086,-0.066],[0,-0.102,-0.05],[0,-0.105,-0.024],[0,-0.097,-0.002],[0,-0.084,0.004]],.0032,PK),tube([[0,-0.082,-0.03],[0,-0.094,-0.034],[0,-0.098,-0.04]],.0026,0x2a2a2a));
+  L.push(boxUV(-0.448,-0.434,-0.174,-0.035,0.047,PK2),boxUV(-0.443,-0.439,-0.12,-0.08,0.03,0x4a4c48));swivel(L,0,-0.135,0.32);
   for(let i=0;i<3;i++)L.push(boxUV(0.18+i*0.04,0.19+i*0.04,0.029,0.031,0.03,wd3));
   return merge(L);}
 // the op-rod handle (animated separately in the first-person view)
@@ -1220,16 +1235,19 @@ function buildShotgun(){const L=[],wd=0x5e3018,wd2=0x40200f,st=0x26272a,st2=0x31
   swivel(L,0,-0.024,0.43);swivel(L,0,-0.15,-0.3);
   return merge(L);}
 // ---- M1903A4 Springfield: sporter-free scant-grip stock, turned-down bolt, Weaver 330C scope in Redfield rings, no iron sights
-function buildSpringfield(){const L=[],wd=0x6e4426,wd2=0x5c381e,st=0x2b2c2e,sc=0x1a1b1c;
-  L.push(prof([[-0.41,-0.022],[-0.11,-0.026],[0.0,-0.022],[0.06,-0.032],[0.6,-0.012],[0.6,-0.044],[0.1,-0.058],[0.0,-0.058],[-0.05,-0.092],[-0.11,-0.082],[-0.41,-0.155]],0.04,wd));
-  L.push(boxUV(0.12,0.56,-0.012,0.018,0.034,wd2),boxUV(0.56,0.58,-0.046,0.02,0.038,PK));
-  L.push(boxUV(-0.06,0.12,-0.026,0.02,0.032,st),cylZ(.0095,.0092,st,0.12,0.8,0.005,0,10),cylZ(.012,.012,st,0.58,0.62,0.005,0,10));
-  L.push(part(CY(.0055,.0055,.06,6),st,0.034,-0.01,0.06,0,0,Math.PI/2+0.75),part(SP(.012,6,5),st,0.054,-0.03,0.06));
-  L.push(cylZ(.016,.016,sc,-0.15,0.2,0.08,0,14),cylZ(.022,.017,sc,0.2,0.26,0.08,0,14),cylZ(.019,.016,sc,-0.21,-0.15,0.08,0,14),part(CY(.009,.009,.026,8),sc,0,.104,-.03),part(CY(.009,.009,.026,8),sc,.024,.08,-.03,0,0,Math.PI/2));
-  L.push(boxUV(-0.07,-0.03,0.02,0.07,0.024,st),boxUV(0.14,0.18,0.02,0.07,0.024,st),boxUV(-0.075,-0.025,0.064,0.098,0.036,st),boxUV(0.135,0.185,0.064,0.098,0.036,st));
-  L.push(boxUV(-0.07,0.0,-0.078,-0.062,0.012,st),part(new THREE.TorusGeometry(.019,.003,5,10,Math.PI),st,0,-0.06,-0.02,0,Math.PI/2,Math.PI),boxUV(-0.42,-0.405,-0.16,-0.016,0.04,PK2));
-  swivel(L,0,-0.13,0.32);swivel(L,0,-0.05,-0.55);
-  return merge(L);}
+// ---- M1903A4 sniper: the Springfield A3 with no iron sights, a 2.5x scope on Redfield bases. The bolt is the separate animated one
+// (BOLTGEO 'spring'), so nothing here models a bolt handle.
+function buildSpringfield(){const sc=0x161718,st=0x2b2c2e,sc2=0x222326;
+  return boltRifle({wd:0x6a3c1e,wd2:0x5c3219,pg:false,len:.8,hg0:.12,hg1:.58,bands:[[0.3,.014],[0.56,.016]],bay:false,S:SPRING_S,grooves:[0.16,0.3],
+  sights(L,st0,st2,dk){springBits(L,st0,st2,dk);
+    // Redfield bases on the receiver bridge and ring, the rings, then the scope: eyepiece bell, tube, turret block, objective
+    L.push(loft([[-0.08,.026,.016,.011,3],[-0.04,.026,.016,.011,3]],st,{lin:true}),loft([[0.035,.028,.018,.012,3],[0.075,.028,.018,.012,3]],st,{lin:true}));
+    for(const u of[-0.06,0.055]){L.push(loft([[u-.012,.062,.026,.007,3],[u+.012,.062,.026,.007,3]],st,{lin:true}));L.push(ring(.0172,.0032,st,0,.08,u));}
+    L.push(rod([[-0.215,.0185],[-0.2,.0195],[-0.17,.0195],[-0.14,.0135],[-0.12,.0122],[0.18,.0122],[0.205,.0158],[0.255,.0168],[0.262,.0158]],sc,{y:.08,lin:false}));
+    L.push(rod([[-0.216,.0172],[-0.214,.0172]],0x0a0a0a,{y:.08}),rod([[0.262,.0148],[0.263,.0148]],0x0d1418,{y:.08}));
+    L.push(part(RBX(.022,.016,.026,.003),sc2,0,.094,-0.0),part(CY(.0085,.0085,.014,12),sc,0,.108,0),part(CY(.0085,.0085,.014,12),sc,.018,.08,0,0,0,Math.PI/2));
+    if(!NOBOLT)L.push(xf(BOLTGEO('spring'),0,0,-0.06));}});
+}
 // ---- M1A1 Bazooka: steel tube, wooden shoulder stock, front and rear grips, battery box, sight frame, contact rod
 // ---- M2-2 flamethrower gun: wand with the two grips, igniter cylinder and the fuel valve
 // ---- M2-2 flamethrower gun: the long fuel tube with the valve body at the back, the two grips, and the ignition cylinder (five cartridges) at the muzzle
@@ -2152,7 +2170,7 @@ function blockyGeos(ca,U){const HU=SOLSTYLE==='human',BX=(w,h,d)=>Math.min(w,h,d
                :helmStahl(.235,.19,hel,0x1a1714);
   const out={};if(!U)for(let v=0;v<NFACE;v++)out['f'+v]=blockyHeadGeo(ca,v);
   const net=ca?merge(helmM1Net(.208,.298)):merge([part(stahlShell(.242),0xffffff,0,.188,0,0,0,0,1,1,1.06)]);
-  if(HU){uarm.push(part(new THREE.SphereGeometry(.118,16,10),uni,-.006,-.05,0,0,0,0,1,.62,1.02));farm.push(part(new THREE.SphereGeometry(.112,12,8),uni,0,-.005,0,0,0,0,1,.6,1));thigh.push(part(new THREE.SphereGeometry(.14,12,8),pants,0,-.43,0,0,0,0,1,.55,1));}
+  if(HU){uarm.push(part(new THREE.SphereGeometry(.118,16,10),uni,-.006,-.05,0,0,0,0,1,.62,1.02));farm.push(part(new THREE.SphereGeometry(.112,12,8),uni,0,-.005,0,0,0,0,1,.6,1));thigh.push(part(new THREE.SphereGeometry(.118,12,8),pants,0,-.43,0,0,0,0,1,.55,1));}
   const R={...out,net,dec:ca?decalGeo(.208,.298):tinyGeo(),hips:merge(hips),torso:merge(torso),head:merge(head),uarm:merge(uarm),farm:merge(farm),thigh:merge(thigh),shin:merge(shin)};
   if(HU)humanize(R);return R;
 }
@@ -2177,8 +2195,10 @@ function humanize(R){
   const bul=(t,a,b)=>a+(b-a)*Math.sin(Math.PI*clamp(t,0,1));
   shapeGeo(R.uarm,(x,y,z)=>{const t=clamp(-y/.33,0,1),k=bul(t,.74,.8)-.06*t;return[x*k,y*1.02,z*(k+.05)];});
   shapeGeo(R.farm,(x,y,z)=>{const t=clamp(-y/.25,0,1),hand=y<-.25,k=hand?.52:bul(t*1.3,.7,.77)-.1*t;return[x*k,y*(hand?1:1.02)-(hand?.01:0),z*k];});
-  shapeGeo(R.thigh,(x,y,z)=>{const t=clamp(-y/.46,0,1),k=bul(t,.82,.88)-.12*t;return[x*k,y,z*(k+.06)];});
-  shapeGeo(R.shin,(x,y,z)=>{const boot=y<-.38,t=clamp(-y/.38,0,1),k=boot?.76:bul(t*1.25,.72,.8)-.06*t;return[x*k,y,z*(boot?.9:k+.06)];});
+  // legs: the thigh tapers from the hip to the knee (seat and quadriceps at the top), the calf swells just below the knee and the leg
+  // narrows to the ankle before the legging or boot
+  shapeGeo(R.thigh,(x,y,z)=>{const t=clamp(-y/.46,0,1),k=.74-.2*t+.035*Math.sin(Math.PI*t),zb=z>0?.07*(1-t)*(1-t):0;return[x*k,y,z*(k+.04+zb)+(z<0?-.006*Math.sin(Math.PI*t*.8):0)];});
+  shapeGeo(R.shin,(x,y,z)=>{const boot=y<-.38,t=clamp(-y/.38,0,1),k=boot?.68:.58+.09*Math.sin(Math.PI*Math.min(1,t*1.7))-.1*t,cf=z>0?.05*Math.sin(Math.PI*Math.min(1,t*1.8)):0;return[x*k,y,z*(boot?.86:k+.03+cf)];});
   for(const k of['head','net','dec'])if(R[k])R[k].scale(HSC,HSC,HSC);
   return R;}
 function styleJoints(F){const HU=SOLSTYLE==='human';Object.assign(F,HU?{shx:.285,shy:.53,hipx:.115,eye:.79,pro:.3,fl:.3,fa:.3,neck:.645,hy:.125}:{shx:.4,shy:.55,hipx:.15,eye:.79,pro:1,fl:.3,fa:.3,neck:.6,hy:.17});}
