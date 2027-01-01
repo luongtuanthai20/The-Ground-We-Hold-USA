@@ -41,6 +41,9 @@ canvas{display:block}
 #obj .lbl{font-family:'Stardos Stencil',sans-serif;font-weight:700;font-size:12px;letter-spacing:2px;color:#d8c27a}
 #obj .txt{font-size:16px;margin-top:2px}
 #counts{position:absolute;right:16px;top:14px;text-align:right;font-size:14px;line-height:1.5}
+#frBan{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;width:min(720px,90vw)}#frBan.on{opacity:1}
+#frBan b{display:block;font-family:'Stardos Stencil',sans-serif;font-size:42px;letter-spacing:4px;color:var(--c);text-shadow:0 2px 8px #000}#frBan span{display:block;font-size:16px;color:#f2e6c0;text-shadow:0 1px 4px #000;margin-top:4px}
+body.touchui #frBan b{font-size:26px}body.touchui #frBan span{font-size:12px}
 #mmap{position:absolute;right:14px;top:96px;width:150px;height:150px;display:none;opacity:.93;pointer-events:none}body.touchui #mmap{width:72px;height:72px;top:6px;right:100px}@media (max-width:760px){#mmap{width:96px;height:96px}}
 #counts b{font-weight:normal;color:#d8c27a}
 #radio{position:absolute;left:50%;top:13%;transform:translateX(-50%);font-size:19px;text-align:center;color:#f2e6c0;opacity:0;transition:opacity .3s;white-space:nowrap}
@@ -927,6 +930,38 @@ function buildM2(){const L=[],k=0x2b2c2d;
   L.push(part(BX(.1,.13,.22),0x4a5a3a,-0.13,-0.06,0.0));L.push(boxUV(-0.15,-0.12,0.07,0.11,0.012,k));L.push(boxUV(0.95,0.96,0.02,0.07,0.006,k));
   for(let i=0;i<8;i++)L.push(part(BX(.012,.04,.012),C.brass,-0.08-i*0.006,-0.02-i*0.012,0.02+i*0.004));
   return merge(L);}
+// ---- Browning M2HB .50: slab-sided receiver with its top cover, spade grips and butterfly trigger on the back plate, the leaf rear
+// sight with its aperture on the top cover, the front blade between two guards on the front of the receiver, the perforated barrel
+// support, the long heavy barrel with its carrying handle and the cone flash hider, the belt coming in from an ammo can on the left.
+// o.tripod: on the low M3 tripod (for dug-in positions). Origin = the pintle; forward is -z; the sight line is y=.165.
+function buildM2HB(o){o=o||{};const L=[],bk=0x1f2020,bk2=0x2a2b2a,dk=0x0a0a0a,od=0x46502e,br=0xb08a3a,wd=0x3a2a1a;
+  L.push(part(BX(.118,.15,.52),bk,0,.03,.04),part(BX(.124,.032,.43),bk2,0,.118,.06),part(BX(.126,.012,.06),bk2,0,.138,.25));// receiver, top cover, latch
+  for(const sx of[-1,1])for(let i=0;i<3;i++)L.push(part(BX(.004,.012,.012),dk,sx*.06,.0+i*.045,.22-i*.15));// rivets on the side plates
+  // back plate, spade grips, butterfly trigger
+  L.push(part(BX(.13,.13,.04),bk2,0,.03,.32));for(const sx of[-1,1])L.push(part(CY(.018,.016,.13,10),wd,sx*.072,-.0,.375,0,0,0),part(BX(.03,.02,.05),bk2,sx*.06,.07,.35),part(BX(.03,.02,.05),bk2,sx*.06,-.07,.35));
+  L.push(part(BX(.08,.03,.01),0x5a5a56,0,.03,.352),part(BX(.03,.04,.02),bk2,0,.03,.345));
+  // rear leaf sight with its aperture (the sight you look through), windage knob; front blade between guards
+  L.push(part(BX(.036,.018,.05),bk2,0,.143,.2),part(BX(.006,.028,.005),bk2,.0115,.16,.2),part(BX(.006,.028,.005),bk2,-.0115,.16,.2),part(BX(.029,.006,.005),bk2,0,.1545,.2),part(new THREE.TorusGeometry(.0072,.0028,6,16),bk2,0,.165,.2),part(CY(.007,.007,.012,8),bk2,.024,.146,.2,0,0,Math.PI/2));
+  L.push(part(BX(.03,.012,.03),bk2,0,.141,-.19),part(BX(.005,.022,.004),bk2,0,.154,-.19));for(const sx of[-1,1])L.push(part(BX(.004,.03,.022),bk2,sx*.013,.157,-.19));
+  // cocking handle on the right, feed tray and belt guide on the left
+  L.push(part(BX(.03,.022,.05),bk2,.072,.03,-.04),part(SP(.013,8,6),bk2,.09,.03,-.04),part(BX(.03,.05,.12),bk2,-.073,.07,-.02));
+  // barrel support with its cooling holes, the barrel, carrying handle, flash hider
+  L.push(part(CY(.04,.04,.24,14),bk,0,.03,-.32,Math.PI/2,0,0));for(let i=0;i<4;i++)for(let k=0;k<6;k++){const a=k/6*TAU;L.push(part(CY(.009,.009,.006,8),dk,Math.sin(a)*.039,.03+Math.cos(a)*.039,-.25-i*.05,0,0,-a));}
+  L.push(part(CY(.021,.019,.9,12),bk,0,.03,-.89,Math.PI/2,0,0),part(CY(.026,.026,.03,12),bk2,0,.03,-.47,Math.PI/2,0,0));
+  L.push(part(CY(.022,.03,.07,12),bk2,0,.03,-1.37,Math.PI/2,0,0),part(CY(.012,.012,.072,10),dk,0,.03,-1.375,Math.PI/2,0,0));
+  L.push(part(BX(.03,.02,.03),bk2,0,.06,-.6),tube([[0,.065,.56],[0,.11,.58],[0,.11,.68],[0,.065,.7]],.006,bk2));
+  // the belt: rounds in their links from the can up into the feed tray
+  if(!o.noBelt){const cx=-.2,cy=o.tripod?-.2:-.24;L.push(part(BX(.11,.17,.28),od,cx,cy,-.02),part(BX(.115,.02,.285),0x3a4226,cx,cy+.09,-.02),part(BX(.03,.03,.06),0x3a4226,cx,cy+.11,-.02));
+    for(let i=0;i<7;i++){const u=i/6,x=cx+.02+u*.1,y=cy+.1+Math.sin(u*Math.PI*.5)*(.13-cy*0);L.push(part(CY(.0065,.0065,.1,8),br,x,Math.min(.07,y),-.02,Math.PI/2,0,0),part(BX(.012,.01,.03),0x3a3a36,x,Math.min(.07,y)-.006,-.02));}}
+  // cradle and pintle; on the ground the low M3 tripod
+  L.push(part(BX(.08,.04,.16),bk2,0,-.06,.0),part(CY(.02,.02,.1,8),bk2,0,-.11,.0));
+  if(o.tripod)L.push(buildM3Tripod(o.h||1));
+  return merge(L.filter(g=>g&&g.isBufferGeometry));}
+function buildM3Tripod(H){const L=[],bk2=0x2a2b2a,hd=-.16;L.push(part(CY(.05,.05,.04,10),bk2,0,hd,0));
+    L.push(tube([[0,hd,0.02],[0,hd-(H-.16)*.5,.45],[0,-H+.03,.9]],.016,bk2),part(BX(.06,.02,.08),bk2,0,-H+.02,-.9));
+    for(const sx of[-1,1])L.push(tube([[sx*.03,hd,-.02],[sx*.25,hd-(H-.16)*.55,-.28],[sx*.45,-H+.03,-.52]],.016,bk2),part(BX(.09,.02,.05),bk2,sx*.45,-H+.02,.52));
+    L.push(tube([[-.3,-H*.62,-.35],[0,-H*.5,-.3],[.3,-H*.62,-.35]],.008,bk2),part(BX(.04,.08,.04),bk2,0,-H*.52,.32));// traversing bar and elevating screw
+  return merge(L);}
 function mauserDetail(L,wd){const st=0x2b2c2e,st2=0x3b3d40;
   L.push(boxUV(-0.075,-0.06,-0.004,0.03,0.022,st2),part(BX(.006,.014,.006),st,0.012,.033,0.068));
   L.push(boxUV(-0.02,0.1,-0.06,-0.052,0.026,st),boxUV(-0.07,0.0,-0.075,-0.06,0.012,st));
@@ -964,6 +999,10 @@ function boltRifle(o){const L=[],wd=o.wd,wd2=o.wd2,st=0x26272a,st2=0x313236,dk=0
     L.push(loft([[0.62,-.02,-.036,.009,3],[0.662,-.02,-.036,.009,3]],st2,{lin:true}));}
   // sling swivel
   L.push(ring(.0085,.0016,st2,0,-0.05,0.36,0,Math.PI/2));
+  if(o.karButt){// the steel bolt-disassembly disc let into the right of the butt, the sling slot through it with its steel eyelets, a cupped butt plate
+    L.push(part(CY(.0115,.0115,.003,LOWW?8:18),0x3a3b3e,.0205,-.062,.275,0,0,Math.PI/2),part(CY(.004,.004,.004,8),0x18181a,.0215,-.062,.275,0,0,Math.PI/2));
+    for(const sx of[-1,1])L.push(part(RBX(.002,.011,.026,.004),0x18181a,sx*.0205,-.098,.33),part(RBX(.002,.015,.032,.005),0x3a3b3e,sx*.0202,-.098,.33));
+    L.push(loft([[-0.434,-0.012,-0.16,.0215,3.4],[-0.427,-0.012,-0.16,.0215,3.4]],0x2a2b2e,{lin:true}));}
   o.sights(L,st,st2,dk);
   return merge(L);}
 // ---- Gewehr 98 (1898-1918): the long infantry rifle the Karabiner was cut down from. Longer barrel and stock, straight bolt handle,
@@ -984,7 +1023,10 @@ function buildKarS(){const sc=0x161718,st=0x2b2c2e,L=[buildKar()];
   L.push(part(CY(.009,.009,.024,10),sc,0,.108,-.0),part(CY(.009,.009,.022,10),sc,.023,.085,0,0,0,Math.PI/2));
   L.push(boxUV(-0.11,-0.075,0.018,0.07,0.026,st),boxUV(0.09,0.125,0.018,0.07,0.026,st),boxUV(-0.115,-0.07,0.062,0.1,0.038,st),boxUV(0.085,0.13,0.062,0.1,0.038,st));
   return merge(L);}
-function buildKar(){return boltRifle({wd:0x5c2f17,wd2:0x522a14,pg:true,len:.77,hg0:.16,hg1:.55,bands:[[0.43,.012]],bay:true,
+// Kar98k stock: the semi-pistol grip drops well below the wrist, then the lower line curves back up behind it and sweeps down to the toe
+const KAR_S=[[-0.425,-0.014,-0.156,.0208,3.2],[-0.39,-0.014,-0.148,.021,3],[-0.3,-0.016,-0.124,.0206,2.8],[-0.22,-0.018,-0.104,.0196,2.6],[-0.16,-0.02,-0.088,.0182,2.4],[-0.12,-0.021,-0.078,.0172,2.4],
+  [-0.09,-0.018,-0.092,.0168,2.4],[-0.06,-0.013,-0.104,.0172,2.5],[-0.035,-0.009,-0.098,.0178,2.6],[-0.012,-0.006,-0.07,.0185,3],[0.1,-0.006,-0.058,.0185,3],[0.2,0.004,-0.05,.0172,2.8],[0.4,0.008,-0.042,.0158,2.6],[0.56,0.008,-0.036,.0148,2.4],[0.6,0.006,-0.033,.0138,2.3]];
+function buildKar(){return boltRifle({wd:0x5c2f17,wd2:0x522a14,pg:true,len:.77,hg0:.16,hg1:.55,bands:[[0.43,.012]],bay:true,S:KAR_S,karButt:true,
   sights(L,st,st2,dk){// tangent rear sight with the V notch, hooded front blade
     L.push(loft([[0.21,.022,.006,.0105,3],[0.31,.022,.006,.0105,3]],st,{lin:true}));
     L.push(loft([[0.24,.031,.02,.0082,4],[0.302,.042,.034,.0082,4]],st2,{lin:true}));
@@ -1003,10 +1045,12 @@ function springBits(L,st,st2,dk){
   L.push(ring(.0072,.0015,st2,0,-.026,-0.315,0,Math.PI/2));}
 function buildSpring1903(){return boltRifle({wd:0x66361b,wd2:0x5a2f17,pg:false,len:.8,hg0:.12,hg1:.58,bands:[[0.3,.014],[0.56,.016]],bay:false,S:SPRING_S,grooves:[0.16,0.3],
   sights(L,st,st2,dk){springBits(L,st,st2,dk);// receiver peep on the rear bridge, blade on a ramp at the muzzle
-    L.push(loft([[-0.078,.024,.014,.012,4],[-0.05,.024,.014,.012,4]],st,{lin:true}));
-    for(const sx of[-1,1])L.push(loft([[-0.072,.06,.022,.0028,3],[-0.058,.06,.022,.0028,3]],st2,{x:sx*.0125,lin:true}));
-    L.push(ring(.0062,.0021,st,0,.0485,-0.065));
-    L.push(loft([[0.765,.018,.008,.0075,3],[0.8,.016,.008,.0075,3]],st,{lin:true}),loft([[0.778,.0485,.016,.0016,3],[0.79,.0485,.016,.0016,3]],st,{lin:true}));
+    // M1903A3 rear sight: a block on the receiver bridge with two tall protective ears, the aperture slide between them, the windage knob on the right
+    L.push(loft([[-0.08,.03,.014,.0125,4],[-0.05,.03,.014,.0125,4]],st,{lin:true}));
+    for(const sx of[-1,1])L.push(loft([[-0.076,.064,.024,.0034,3],[-0.071,.066,.024,.0034,3],[-0.059,.066,.024,.0034,3],[-0.054,.062,.024,.0034,3]],st2,{x:sx*.0132}));
+    L.push(part(RBX(.017,.02,.004,.0015),st,0,.0395,.065),part(new THREE.TorusGeometry(.0052,.003,LOWW?4:8,LOWW?10:20),st,0,.0485,.065),part(CY(.0055,.0055,.009,10),st2,.0182,.033,.065,0,0,Math.PI/2));
+    for(let i=0;i<4;i++)L.push(part(BX(.0015,.0008,.006),0x9a9a94,.0168,.03+i*.006,.065));// elevation marks on the ear
+    L.push(loft([[0.765,.018,.008,.0075,3],[0.8,.016,.008,.0075,3]],st,{lin:true}),loft([[0.776,.0485,.016,.0024,3],[0.79,.0485,.016,.0024,3]],st,{lin:true}));
     if(!NOBOLT)L.push(xf(BOLTGEO('spring'),0,0,-0.06));}});}
 // the bolt: body along the bore, a handle that bends down and back, a round knob (Kar) or pear knob (Springfield)
 function BOLTGEO(k){const st=0x3c3e42,st2=0x2a2b2e,K=k==='spring';if(k==='g98')return merge([rod([[-0.034,.0062],[-0.03,.0088],[0.125,.0088],[0.13,.007]],st,{lin:true}),
@@ -1589,7 +1633,7 @@ function ammoBelt(L,x0,v0,u0,n,dir,len,drop,ru,col,pitch){pitch=pitch||.0125;con
   return pts;}
 // ---- MG 42: stamped receiver with the hinged feed cover, square-holed barrel jacket with the long side slot, muzzle booster,
 // bakelite butt and grip, folding front post and rear leaf sight standing clear above the cover, bipod at the front, belt from the left
-function buildMG42(o){o=o||{};const L=[],bk=0x1b1c1e,bk2=0x252629,dk=0x08080a,bake=0x2e211a;
+function buildMG42(o){o=o||{};const L=[],bk=0x1b1c1e,bk2=0x252629,dk=0x08080a,bake=0x5a3420,grip=0x3a2618;
   // receiver and feed cover
   L.push(boxUV(-0.13,0.15,-0.046,0.028,0.056,bk),boxUV(-0.125,0.145,-0.05,-0.044,0.05,bk2));
   if(!o.vm)L.push(boxUV(-0.06,0.14,0.028,0.046,0.054,bk2),boxUV(0.09,0.14,0.046,0.05,0.04,bk2));
@@ -1602,23 +1646,30 @@ function buildMG42(o){o=o||{};const L=[],bk=0x1b1c1e,bk2=0x252629,dk=0x08080a,ba
   L.push(prof([[-0.2,0.012],[-0.5,-0.006],[-0.515,-0.012],[-0.52,-0.138],[-0.495,-0.145],[-0.4,-0.112],[-0.3,-0.07],[-0.2,-0.044]],0.04,bake));
   L.push(boxUV(-0.53,-0.517,-0.145,-0.002,0.046,bk));
   // trigger housing, pistol grip, guard
-  L.push(boxUV(-0.105,0.0,-0.068,-0.046,0.04,bk),prof([[-0.076,-0.06],[-0.034,-0.06],[-0.05,-0.168],[-0.093,-0.168]],0.034,bake));
+  L.push(boxUV(-0.105,0.0,-0.068,-0.046,0.04,bk),prof([[-0.076,-0.06],[-0.034,-0.06],[-0.05,-0.168],[-0.093,-0.168]],0.034,grip));
+  for(let i=0;i<5;i++)L.push(boxUV(-0.092+i*0.0015,-0.05+i*0.0015,-0.08-i*0.018,-0.076-i*0.018,0.0175,0x24160e));// grip grooves
+  // the stock joins the receiver through a steel collar; a sling swivel under the butt
   L.push(part(new THREE.TorusGeometry(.024,.0035,5,14,Math.PI),bk,0,-0.068,0.02,0,Math.PI/2,Math.PI),part(BX(.006,.03,.008),C.met,0,-0.077,0.02,.3,0,0));
   // barrel jacket: rounded square tube with rows of cooling holes and the long slot on the right
   L.push(part(RBX(.058,.058,.44,.014,2),bk,0,-0.002,-0.37));
-  for(let i=0;i<7;i++){const u=0.172+i*0.055;L.push(part(BX(.03,.004,.03),dk,0,.027,-(u+.015)),part(BX(.03,.004,.03),dk,0,-.031,-(u+.015)));
-    if(i<6)L.push(boxUV(u,u+0.03,-0.014,0.01,0.004,dk,-0.029));}
+  // the jacket's cooling holes: long ovals down the sides, rounder ones on top and underneath
+  for(let i=0;i<7;i++){const u=0.178+i*0.056;L.push(part(RBX(.018,.004,.032,.008),dk,0,.0272,-(u+.016)),part(RBX(.018,.004,.032,.008),dk,0,-.0312,-(u+.016)));
+    if(i<7)L.push(part(RBX(.004,.017,.042,.0075),dk,-.0292,-.002,-(u+.016)));if(i>=3)L.push(part(RBX(.004,.017,.042,.0075),dk,.0292,-.002,-(u+.016)));}
   L.push(boxUV(0.17,0.33,-0.024,0.02,0.004,dk,0.0295));
   L.push(cylZ(.011,.011,0x2a2a2a,0.15,0.6,-0.002,0,12));
   // muzzle booster and the front of the jacket
   L.push(cylZ(.031,.031,bk2,0.59,0.62,-0.002,0,16),cylZ(.022,.034,bk,0.62,0.69,-0.002,0,16),cylZ(.01,.01,dk,0.689,0.692,-0.002,0,10));
   // sights: folding front post at the front of the jacket, rear leaf on the jacket just ahead of the receiver; sight line v=.07
   L.push(boxUV(0.56,0.58,0.027,0.036,0.026,bk2),boxUV(0.566,0.574,0.036,0.07,0.004,bk2),boxUV(0.563,0.577,0.036,0.064,0.003,bk2,0.012),boxUV(0.563,0.577,0.036,0.064,0.003,bk2,-0.012));
-  L.push(boxUV(0.16,0.2,0.027,0.04,0.036,bk2),boxUV(0.175,0.183,0.04,0.066,0.03,bk2),boxUV(0.175,0.183,0.066,0.08,0.011,bk2,0.0095),boxUV(0.175,0.183,0.066,0.08,0.011,bk2,-0.0095));
+  L.push(boxUV(0.16,0.2,0.027,0.04,0.036,bk2),boxUV(0.175,0.183,0.04,0.066,0.034,bk2),boxUV(0.175,0.183,0.066,0.082,0.009,bk2,0.0115),boxUV(0.175,0.183,0.066,0.082,0.009,bk2,-0.0115),boxUV(0.171,0.187,0.03,0.045,0.03,bk2));
   // folding carry handle on the right of the barrel jacket
   L.push(part(BX(.012,.02,.03),bk2,.034,.004,-.3),tube([[.036,.0,-.27],[.056,-.02,-.28],[.058,-.022,-.34],[.036,0,-.35]],.004,bk2),part(CY(.0085,.0085,.05,10),bk,.058,-.022,-.31,Math.PI/2,0,0));
   // bipod folded forward under the jacket
-  L.push(cylZ(.033,.033,bk2,0.5,0.53,-0.002,0,14));for(const sx of[-1,1])L.push(part(CY(.0065,.0065,.3,8),bk,sx*.035,-0.04,-0.66,Math.PI/2-.12,0,0),part(BX(.03,.008,.04),bk,sx*.035,-0.058,-0.81));
+  L.push(cylZ(.033,.033,bk2,0.5,0.53,-0.002,0,14),part(BX(.08,.014,.03),bk2,0,-.036,-.515));
+  for(const sx of[-1,1])L.push(tube([[sx*.03,-.038,.52],[sx*.034,-.042,.6],[sx*.036,-.046,.7],[sx*.036,-.05,.79]],.0062,bk),part(RBX(.018,.008,.05,.003),bk,sx*.036,-.056,-.815),part(BX(.014,.02,.012),bk2,sx*.036,-.044,-.79));
+  if(!o.vm){// canvas sling from the front of the jacket to the butt
+    L.push(tube([[-.035,-.02,.46],[-.04,-.1,.25],[-.04,-.13,.0],[-.04,-.12,-.22],[-.036,-.1,-.42]],.005,0x5a4a32,{segs:24}));
+    L.push(ring(.009,.002,bk2,-.033,-.03,.46,0,Math.PI/2),ring(.009,.002,bk2,-.033,-.09,-.42,0,Math.PI/2));}
   // the belt: comes out of the feed tray on the left and hangs down in a curve
   if(o.drum){if(!NOMAG)L.push(...mgDrum());}else if(!o.noBelt)ammoBelt(L,-0.055,0.012,0.035,o.vm?7:11,-1,o.vm?.08:.16,o.vm?.06:.2,.057);
   return merge(L);}
@@ -2923,7 +2974,7 @@ function boatFloor(b){return b.g.position.y+0.33;}
 // ================= GAME STATE =================
 let state='menu',paused=false,gameTime=0,phase=0;
 let tanks=[],rockets=[],shells=[],art=null,mounts=[];
-const M2GEO=buildM2();
+const M2GEO=buildM2();let M2HB_G=null,M3TRI_G=null;try{M2HB_G=buildM2HB({});M3TRI_G=buildM3Tripod(1.02);}catch(e){console.warn(e);}
 const TRIPOD=merge([part(CY(.018,.018,.75,6),0x2b2c2d,0,-.22,-.3,-1.0,0,0),part(CY(.018,.018,.7,6),0x2b2c2d,.22,-.22,.2,.7,0,-.5),part(CY(.018,.018,.7,6),0x2b2c2d,-.22,-.22,.2,.7,0,.5),part(CY(.04,.05,.12,8),0x2b2c2d,0,-.05,0)]);
 let DST=1;
 let P={x:0,y:0,z:30,eye:1.6,hp:100,dead:true,nades:0,inv:[]},boats=[],pBoat=null,allies=[],germans=[],bunkers=[],grenades=[],mines=[],mortars=[];
@@ -3660,8 +3711,9 @@ function updateMount(dt){
   P.eye=lerp(P.eye,m.atg?2.2:(m.eye||1.05),Math.min(1,dt*8));
   shake=Math.max(0,shake-dt*2.2);const sh=Math.min(shake,1.2)*.1*(SET.shake==null?1:SET.shake);
   camera.position.set(P.x+rand(-sh,sh),P.y+P.eye+rand(-sh,sh),P.z+rand(-sh,sh));camera.rotation.set(P.pitch,P.yaw,0);
+  if(m.sight){m.adsK=lerp(m.adsK||0,aiming?1:0,Math.min(1,dt*10));if(m.adsK>.02){m.piv.updateMatrixWorld(true);const sv=m.piv.localToWorld(new THREE.Vector3(0,m.sight[0],m.sight[1]));camera.position.lerp(sv.add(new THREE.Vector3(rand(-sh,sh)*.3,rand(-sh,sh)*.3,0)),m.adsK);}}
   if(gameTime-P.lastHurt>4.5&&P.hp<100)P.hp=Math.min(100,P.hp+14*dt);
-  const f=lerp(75,48,aiming?1:0);if(Math.abs(camera.fov-f)>.5){camera.fov=lerp(camera.fov,f,Math.min(1,dt*10));camera.updateProjectionMatrix();}
+  const f=lerp(75,m.sight?40:48,aiming?1:0);if(Math.abs(camera.fov-f)>.5){camera.fov=lerp(camera.fov,f,Math.min(1,dt*10));camera.updateProjectionMatrix();}
   m.cd-=dt;if(m.atg){if(triggerHeld&&m.cd<=0){m.cd=m.rate;atgFire(m);}return;}
   if(m.rl>0){m.rl-=dt;if(m.rl<=0){m.cur=m.belt||100;if(!m.mg42)tone(500,.09,.05,'square');}}
   if(m.mg42){m.rlT=6.5;mountReloadAnim(m);}
@@ -3680,7 +3732,7 @@ function m2Fire(m){
   if(hitG){stats.hits++;showHit(hp===0);blood(end.x,end.y,end.z,6,1.3);killGerman(hitG,true,'shot');}
   else if(hitB){stats.hits++;showHit(false);hitB.hp-=45;if(hitB.hp<=0)bunkerDown(hitB,false,true);}
   else if(wh.length)puff(end.x,end.y,end.z,end.y>3?0x9a978c:0x9b8a6c,5,1);
-  m.grp.updateMatrixWorld(true);const mz=m.piv.localToWorld(v3.set(0,0,-1.2)).clone();
+  m.grp.updateMatrixWorld(true);const mz=m.piv.localToWorld(v3.set(0,m.mzY||0,-(m.mz||1.2))).clone();
   tracer(mz,end,0xffc070);spawn(firePool,mz.x,mz.y,mz.z,{c:0xffc060,life:.05,s0:.8,s1:1.2});
   if(m.mg42){noise(.32,2400,.09);tone(95,.35,.07,'sine',40);shake+=.035;P.pitch+=.003;P.yaw+=rand(-.002,.002);}else{noise(.75,1300,.22);tone(65,.5,.15,'sine',30);shake+=.06;P.pitch+=.006;}
 }
@@ -7465,7 +7517,8 @@ const MPMAPS=[
   {k:'hurtgen',n:'Hürtgen Forest',d:'Dark pine forest, firebreaks and West Wall bunkers',amp:12,ground:'forest',trees:'pine',ntree:4200,bunkers:7,tr:[-280]},
   {k:'carentan',n:'Carentan',d:'A Norman market town on the marshes, hedgerows outside it',amp:2,ground:'grass',trees:'oak',ntree:450,town:'town',nh:58,hedges:1,tr:[-300]},
   {k:'stlo',n:'Saint-Lô',d:'The capital of the ruins: a bombed town on its hill',amp:8,ground:'mud',trees:'dead',ntree:300,town:'ruins',nh:70,tr:[-300,260]},
-  {k:'aachen',n:'Aachen',d:'The first German city: blocks of tall ruined houses',amp:3,ground:'city',trees:'dead',ntree:160,town:'city',nh:118,tr:[-320]}];
+  {k:'aachen',n:'Aachen',d:'The first German city: blocks of tall ruined houses',amp:3,ground:'city',trees:'dead',ntree:160,town:'city',nh:118,tr:[-320]},
+  {k:'front',base:'normandy',n:'Frontline · Normandy',d:'Six objectives in a line. The Americans attack, the Germans hold their trenches; whoever stalls falls back and defends',amp:6,ground:'grass',trees:'oak',ntree:700,hedges:1,farms:4,tr:[-46,-161,-273,273],front:1}];
 function mpRng(s){let x=(s>>>0)||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
 function mpPts(){return MPM.pts;}
 // ---- terrain
@@ -7513,18 +7566,22 @@ function mpLetterTex(n,own,kind){const k=n+own+kind;if(MPLT[k])return MPLT[k];co
 function mpBuildWorld(mapK,seed){
   mpClearWorld();mpDigReset();const R=mpRng(seed),rn=(a,b)=>a+(b-a)*R();const def=MPMAPS.find(m=>m.k===mapK)||MPMAPS[0];
   const M=MPM=Object.assign({},def,{ph:[rn(0,6),rn(0,6),rn(0,6),rn(0,6)],roads:[],streets:[],houses:[],tc:[rn(-30,30),rn(-40,40)],trad:0,draw:rn(-80,80)});
+  if(M.front){M.mk='front';M.k=M.base;}
   // spawns: US in the south, Germans in the north
   if(M.dday){M.spawns=[[0,330,.9],[0,36,0,1]];}else M.spawns=[[rn(-60,60),405,0],[rn(-60,60),-405,0]];
   M.spawns.forEach(s=>{s[2]=0;});if(M.dday)M.spawns[1][3]=1;{const save=M.spawns;M.spawns=[];for(const s of save)s[2]=mpY0(s[0],s[1]);M.spawns=save;}
   // capture points
-  if(M.dday)M.pts=[[-60,20],[25,-150],[-50,-330]];// A the trench on the bluff, B the village, C the hedgerow fields
+  if(M.front)M.pts=[300,185,70,-70,-185,-300].map((z,i)=>[rn(-40,40)+(i%2?18:-18),z]);
+  else if(M.dday)M.pts=[[-60,20],[25,-150],[-50,-330]];// A the trench on the bluff, B the village, C the hedgerow fields
   else if(M.town)M.pts=[[M.tc[0]-120,M.tc[1]+110],[M.tc[0],M.tc[1]],[M.tc[0]+120,M.tc[1]-110]];
   else{M.pts=[[rn(-150,-80),rn(80,150)],[rn(-30,30),rn(-30,30)],[rn(80,150),rn(-150,-80)]];const[a,m]=M.pts;M.pts[2]=[2*m[0]-a[0],2*m[1]-a[1]];}// C mirrors A through B
   {const PN={normandy:['the farmstead','the chapel crossroads','the château gate'],dday:['the beach exit','Vierville village','the farm'],bulge:['the log bunker','the village church','the sawmill'],hurtgen:['the West Wall pillbox','the forester\'s lodge','the ruined chapel'],
     carentan:['the causeway bridge','the town square','the railway station'],stlo:['the cathedral ruins','the burnt-out corner','the station'],aachen:['the cathedral','the tram depot','the Hochbunker']}[M.k]||[];
-  M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'ABC'[i],nm:PN[i]||'',own:M.dday?-1:0,p:M.dday?-1:0}));}
+  if(M.front){const FN=['the American command post','the farm','the crossroads village','the forward trench','the château','the German command bunker'];
+    M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'FEDABC'[i],nm:FN[i],own:i<3?1:-1,p:i<3?1:-1,r:i===0||i===5?20:16,final:i===0||i===5}));}
+  else M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'ABC'[i],nm:PN[i]||'',own:M.dday?-1:0,p:M.dday?-1:0}));}
   // a fair fight: both spawns sit the same distance from B, mirrored through it, so neither side reaches the middle first
-  if(!M.dday){const m=M.pts[1],D=405-Math.abs(m.z),us=M.spawns[0];us[0]=m.x+us[0]*.6;us[1]=m.z+D;M.spawns[1][0]=2*m.x-us[0];M.spawns[1][1]=m.z-D;for(const q of M.spawns)q[2]=mpY0(q[0],q[1]);}
+  if(!M.dday&&!M.front){const m=M.pts[1],D=405-Math.abs(m.z),us=M.spawns[0];us[0]=m.x+us[0]*.6;us[1]=m.z+D;M.spawns[1][0]=2*m.x-us[0];M.spawns[1][1]=m.z-D;for(const q of M.spawns)q[2]=mpY0(q[0],q[1]);}
   // roads: one long road from spawn to spawn, a cross road
   {const a=[],b=[];for(let z=M.dday?100:440;z>=-440;z-=40)a.push([M.spawns[0][0]*sstep(-440,440,z)+M.spawns[1][0]*(1-sstep(-440,440,z))+18*Math.sin(z*.012),z]);M.roads.push(a);
    for(let x=-260;x<=260;x+=40)b.push([x,M.pts[1].z+14+10*Math.sin(x*.02)]);if(!M.dday)M.roads.push(b);}
@@ -7649,11 +7706,14 @@ function mpBuildWorld(mapK,seed){
          const mid=Math.abs(a-a0)<.17;bag(x,z,a,mid?3:4);if(i%2===0){box(x-.42,x+.42,z-.42,z+.42);C[C.length-1].low=mid?.68:.88;}}
        // the MG nest: tripod MG 42 just inside the wall, pointing out
        const mx=p.x+Math.sin(a0)*(r-1),mz=p.z+Math.cos(a0)*(r-1),gy=mpY(mx,mz),yaw0=a0+Math.PI;if(!freeOf(mx,mz,.6))continue;
+       if(M.front&&M.pts.indexOf(p)<3){const grp=new THREE.Group();grp.position.set(mx,gy,mz);const tm=new THREE.Mesh(M3TRI_G,VC);tm.position.y=1.02;tm.rotation.y=yaw0;grp.add(tm);
+         const piv=new THREE.Group();piv.rotation.order='YXZ';piv.position.set(0,1.02,0);piv.rotation.y=yaw0;grp.add(piv);piv.add(new THREE.Mesh(M2HB_G,VC));grp.traverse(o=>{o.userData.m2=true;});MPWG.add(grp);
+         M.mounts.push({x:mx,z:mz,grp,piv,yaw0,cd:0,rl:0,cur:100,belt:100,rate:.085,rlT:6,name:'M2 BROWNING .50',bk:.85,eye:1.2,sight:[.165,.5],mz:1.42,mzY:.03});continue;}
        const tri=merge([part(CY(.02,.02,.95,6),0x2a2b2c,0,.48,-.32,.62,0,0),part(CY(.02,.02,.95,6),0x2a2b2c,-.3,.42,.2,-.5,0,.55),part(CY(.02,.02,.95,6),0x2a2b2c,.3,.42,.2,-.5,0,-.55),part(RBX(.16,.1,.34,.02),0x2a2b2c,0,.93,0)]);
        const grp=new THREE.Group();grp.position.set(mx,gy,mz);const tm=new THREE.Mesh(tri,VC);tm.rotation.y=yaw0;grp.add(tm);
        const piv=new THREE.Group();piv.rotation.order='YXZ';piv.position.set(0,1.02,0);piv.rotation.y=yaw0;grp.add(piv);const gm=new THREE.Mesh(WG.mg42,VC);gm.position.set(0,-.06,.25);piv.add(gm);
        grp.traverse(o=>{o.userData.m2=true;});MPWG.add(grp);
-       M.mounts.push({x:mx,z:mz,grp,piv,yaw0,cd:0,rl:0,cur:250,belt:250,rate:.05,rlT:5,mg42:true,name:'MG 42'});}
+       M.mounts.push({x:mx,z:mz,grp,piv,yaw0,cd:0,rl:0,cur:250,belt:250,rate:.05,rlT:5,mg42:true,name:'MG 42',sight:[.01,.36]});}
      // ammo crates and a low sandbag traverse inside
      for(const[a,d]of[[.8,4.6],[3.9,4.3]]){const x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d,y=mpY(x,z);if(!freeOf(x,z,1))continue;
        L.push(part(BX(1.1,.55,.7),0x5b4a2e,x,y+.28,z,0,a,0),part(BX(1.1,.55,.7),0x67542f,x+.1,y+.83,z,0,a+.2,0),part(BX(.9,.45,.6),0x4e5a3a,x-.9*Math.cos(a),y+.23,z+.9*Math.sin(a),0,a,0));box(x-1,x+1,z-1,z+1);}
@@ -7739,15 +7799,32 @@ function mpBuildWorld(mapK,seed){
      for(let i=0;i<6;i++)put(BX(.06,.9,1),DK,1.42,2.2,-2.6+i*1.45,0,.08,.14);put(BX(2.6,.2,9.8),0x3a3a3a,.2,3.1,1,0,.08,.14);put(BX(.08,1,.08),0x2a2a2a,.2,3.7,1,.3,.08,0);col(.2,1,1.5,5);
      for(let i=0;i<4;i++){put(CY(.1,.13,7,6),0x2a2d2e,-4,3.5,-18+i*12);put(BX(4.5,.08,.08),0x2a2d2e,-2,6.6,-18+i*12);}put(BX(.02,.02,48),0x1a1a1a,-.1,6.2,0);
      put(BX(6,1.2,1.4),0x8a7c64,-3,.6,-9,0,.2,.1);put(BX(2.6,1.1,1.2),0x5a4430,3.2,.55,-6,0,.6,0);col(-3,-9,3,.8,1.1);};
-   const B={normandy:[barn,o=>chapel(o,false,true),dovecote],bulge:[logBunker,o=>chapel(o,false,true),sawmill],hurtgen:[pillbox,cabin,o=>chapel(o,true)],
+   const SB=snow?0x9c9888:0x8a7d5c,SB2=snow?0x8f8b7c:0x7f7354,LOG=0x4a3826;
+   const courses=(put,w,h,d,y0,x,z)=>{for(let i=1;i*.42<h;i++)put(BX(w+.04,.05,d+.04),SB2,x||0,y0+i*.42,z||0);};
+   // the American command post: a sandbagged dugout with a log roof, blast wall at the door, radio mast, supply crates and the flag
+   const usCP=(o)=>{const{put,col}=o;put(BX(7,2.4,6),SB,0,1.2,0);courses(put,7,2.4,6,0);for(let i=0;i<9;i++)put(CY(.18,.18,7.4,7),LOG,0,2.55,-2.6+i*.65,0,0,Math.PI/2);put(BX(6.6,.35,5.6),SB2,0,2.9,0);
+     put(BX(1.3,1.9,.1),DK,0,.95,-3.02);put(BX(3.2,1.3,.7),SB,0,.65,-4.4);col(0,0,3.5,3);col(0,-4.4,1.6,.35);
+     put(CY(.04,.06,7.5,6),0x3a3a36,2.8,6.2,2.3);put(BX(1.2,.04,.04),0x3a3a36,2.8,9.2,2.3);put(BX(.5,.35,.35),0x4e5a3a,2.2,3.25,2.3);
+     for(let i=0;i<3;i++)put(BX(1,.6,.7),[0x4e5a3a,0x5b4a2e,0x4e5a3a][i],-4.3,.3+i*.62,1-i*.1,0,i*.2,0);col(-4.3,1,.6,.5);
+     put(CY(.04,.04,6,6),0x9a9a96,-3.6,3,-3.6);for(let k=0;k<7;k++)put(BX(1.5,.1,.02),k%2?0xeeeeee:0xb22234,-2.8,5.6-k*.1,-3.6);put(BX(.62,.4,.03),0x3c3b6e,-3.3,5.44,-3.6);};
+   const usBunker=(o)=>{const{put,col}=o;put(BX(4.6,1.5,3.6),SB,0,.75,0);courses(put,4.6,1.5,3.6,0);for(let i=0;i<6;i++)put(CY(.16,.16,4.9,7),LOG,0,1.66,-1.5+i*.6,0,0,Math.PI/2);put(BX(4.2,.32,3.2),SB2,0,1.98,0);
+     put(BX(2.6,.36,.1),DK,0,1.12,-1.82);put(BX(1,1.3,.1),DK,1.2,.65,1.82);col(0,0,2.3,1.8);};
+   // the German command bunker: thick reinforced concrete, a steel door in a recess, an observation slit, periscope and aerial, a Tobruk MG pit in front
+   const deHQ=(o)=>{const{put,col}=o;put(BX(11,3.4,8),CON,0,1.7,0);put(BX(11.8,.7,8.8),CON2,0,3.75,0);for(const[x,z,w,d]of[[-3,1,3,2.5],[2.5,-1.5,2.6,2],[3.5,2.2,2.2,1.8]])put(BX(w,.04,d),0x5a6a40,x,4.12,z);
+     put(BX(2,2.5,.5),CON2,-2.6,1.25,-4.2);put(BX(1.4,2.1,.1),0x3a3d36,-2.6,1.05,-4.47);put(BX(3.2,.38,.1),DK,2.2,2.6,-4.02);put(CY(.08,.08,1.3,8),0x3a3a36,3.2,4.75,1);put(CY(.03,.04,6,6),0x3a3a36,-4.5,7,2.6);
+     put(CY(.22,.22,1,8),CON2,0,4.5,2.5);put(CY(1,1.1,.5,12),CON,4,.25,-6.5);put(CY(.7,.7,.52,12),DK,4,.27,-6.5);col(0,0,5.5,4);col(-2.6,-4.2,1,.25);col(4,-6.5,1.1,1.1,.55);};
+   const B=M.front?[usCP,barn,o=>chapel(o,false,true),logBunker,dovecote,deHQ]:{normandy:[barn,o=>chapel(o,false,true),dovecote],bulge:[logBunker,o=>chapel(o,false,true),sawmill],hurtgen:[pillbox,cabin,o=>chapel(o,true)],
      carentan:[bridge,fountain,o=>station(o,false)],stlo:[o=>facade(o,true),o=>facade(o,false),o=>station(o,true)],aachen:[octagon,tram,hochbunker]}[M.k];
-   const SZ={normandy:[9,8,8],bulge:[6,8,7],hurtgen:[5,6,8],carentan:[7,4,12],stlo:[10,9,12],aachen:[16,7,10]}[M.k];
+   const SZ=M.front?[8,9,8,6,8,10]:{normandy:[9,8,8],bulge:[6,8,7],hurtgen:[5,6,8],carentan:[7,4,12],stlo:[10,9,12],aachen:[16,7,10]}[M.k];
    if(B)M.pts.forEach((p,i)=>{const r=SZ[i];let best=null;
      for(const d of[r+13,r+16,r+20,r+25,r+31])for(let k=0;k<16&&!best;k++){const an=k*TAU/16+(i*.7),x=p.x+Math.sin(an)*d,z=p.z+Math.cos(an)*d;
        if(Math.abs(x)>235-r||Math.abs(z)>410-r)continue;if(M.spawns.some(s=>Math.hypot(s[0]-x,s[1]-z)<r+30))continue;if(mpTrench(x,z)>0)continue;
        let okk=true;for(let j=0;j<8&&okk;j++){const a2=j*TAU/8,qx=x+Math.sin(a2)*r,qz=z+Math.cos(a2)*r;if(!freeOf(qx,qz,1.2)||mpTrench(qx,qz)>0)okk=false;}if(!okk||!freeOf(x,z,r*.7))continue;
        if(M.roads.some(rd=>plDist(rd,x,z)<r*.8+3))continue;best=[x,z,Math.round(Math.atan2(p.x-x,p.z-z)/(Math.PI/2))*(Math.PI/2)+Math.PI];}
      if(!best)return;p.lm=best;B[i](mk(best[0],best[1],best[2]));});
+   // the strongholds get more: two bunkers each side of the command post, guns facing the way the enemy comes
+   if(M.front){const addAt=(p,dx,dz,a,fn,r)=>{const x=p.x+dx,z=p.z+dz;if(Math.abs(x)>235||mpTrench(x,z)>0)return false;for(let j=0;j<8;j++){const a2=j*TAU/8;if(!freeOf(x+Math.sin(a2)*r,z+Math.cos(a2)*r,1)||mpTrench(x+Math.sin(a2)*r,z+Math.cos(a2)*r)>0)return false;}if(Math.hypot(p.lm?p.lm[0]-x:99,p.lm?p.lm[1]-z:99)<r+11)return false;if(M.roads.some(rd=>plDist(rd,x,z)<r+2))return false;fn(mk(x,z,a));(M.frB||(M.frB=[])).push([x,z]);return true;};
+     const G5=M.pts[5],U0=M.pts[0];for(const sx of[-1,1]){for(const[dx,dz]of[[27,6],[30,0],[24,-6],[33,10]])if(addAt(G5,sx*dx,dz,Math.PI,pillbox,5))break;for(const[dx,dz]of[[27,-6],[30,0],[24,6],[33,-10]])if(addAt(U0,sx*dx,dz,0,usBunker,4))break;}}
    for(let i=0;i<LM.length;i+=900)mpMesh(merge(LM.slice(i,i+900)),VC,{cover:true,solid:true});}
   // ---- scattered cover: crates, low walls, wrecked trucks, hay, logs, rubble, shell craters (denser around the objectives)
   {const L=[],PRC=[],PRD=[];lpPRC=PRC;lpPRD=PRD;const city=M.k==='aachen'||M.k==='stlo'||M.k==='carentan',forest=M.k==='hurtgen'||M.k==='bulge',farm=M.k==='normandy'||M.k==='carentan',snow=M.snow;
@@ -7856,6 +7933,7 @@ function angLerp(a,b,t){let d=b-a;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU
 function mpSign(t){return t==='us'?1:-1;}
 function mpDeLineZ(x){const L=MPM.deLine;if(!L)return 36;for(let i=0;i<L.length-1;i++){const[ax,az]=L[i],[bx,bz]=L[i+1];if(az===bz&&x>=Math.min(ax,bx)&&x<=Math.max(ax,bx))return az;}return 36;}
 function mpSpawnPt(team){const M=MPM,s=M.spawns[team==='us'?0:1],sg=mpSign(team);const own=M.pts.filter(p=>p.own===sg&&!p.cont);
+  if(M.front&&MPG&&MPG.fr){const f=frSpawn(team);if(f)return f;return[s[0]+rand(-38,38),s[1]+rand(-10,10)];}
   if(M.dday&&team==='de'&&!(own.length&&Math.random()<.35)){for(let k=0;k<12;k++){const x=rand(-226,226),z=mpDeLineZ(x);if(mpSafe(x,z,team,55))return[x,z+rand(-.6,.6)];}return[rand(-60,60),-390];}
   const safe=own.filter(p=>mpSafe(p.x,p.z,team,95));if(safe.length&&Math.random()<.55){const p=safe[(Math.random()*safe.length)|0];return[p.x+rand(-12,12),p.z+sg*rand(18,28)];}
   return[s[0]+rand(-38,38),s[1]+rand(-10,10)];}
@@ -7867,6 +7945,13 @@ function mpDeadY(s){const g=mpY(s.x,s.z);if(MPM&&MPM.dday&&s.z>280){return Math.
 // where it fell and the living man is given a fresh slot; when the pool is full the oldest body is cleared to make room.
 function mpSolName(s){if(s.lead&&MPG&&s.lead===MPG.me.peer&&typeof sqName==='function')return sqName(s);const t=s.team==='de'?'de':'us',h=(s.mpId*7919+(s.life||0)*104729)>>>0;
   return RANKN[t][(h>>3)%3]+' '+FIRST[t][h%FIRST[t].length]+' '+LAST[t][(h>>5)%LAST[t].length];}
+// the men who fell here before the battle began: real soldiers of both sides, in the poses a man falls in, without blood
+function mpDecorBodies(){const G=MPG;if(!G||G.train||!MPFALLEN.length)return;const bd=bloodDecal;bloodDecal=function(){};let n=0;
+  try{for(const[x,z,team,sd]of MPFALLEN){const F=mpFac(team),FM=F['f'+(sd%NRAND)];if(F.used>=F.cap-60)continue;const L=MPW[team],w=L[sd%L.length];
+    const r=newRig(F,w);Object.assign(r,{x,z,y:mpY(x,z),yaw:(sd%628)/100,team,mpId:-1-n,life:sd,mpW:w,alive:true,hs:null,st:'mp'});
+    r.lastHit={t:gameTime,p:sd%4,front:sd%3>0};killRig(r,'shot');for(let k=0;k<240&&!(r.settled||r.landed);k++){r.dT+=.05;deathAnim(r,.05);}
+    r.y=mpDeadY(r);r.sleep=false;writeRig(r);MPCORPSE.push({F,i:r.i,fv:r.fv,fi:r.fi,x:r.x,y:r.y,z:r.z,team,name:mpSolName(r),t0:-1e6,r:Object.assign({},r),decor:1});n++;}}
+  finally{bloodDecal=bd;}try{for(let k=0;k<90;k++)updateHelm(.05);}catch(e){}}
 function mpLeaveCorpse(s){if(s.alive||s.off||s.y<-20||!(s.dT>1)||!MPG||MPG.train)return;const F=s.F;
   let ni,nfv=s.fv,nfi;const FM=F['f'+s.fv],fresh=F.used<F.cap-2&&FM.userData.used<FM.userData.cap,k=fresh?-1:(()=>{const h=MPCORPSE.findIndex(c=>c.F===F&&c.hid);return h>=0?h:MPCORPSE.findIndex(c=>c.F===F);})();
   if(!fresh&&k<0)return;
@@ -7914,6 +7999,7 @@ function mpThink(s){if(s.inTank!=null||s.board||s.unb)return;const G=MPG,M=MPM,f
   if(M.dday&&s.team==='us'&&s.z>100&&ddBeach(s))return;
   if(M.dday&&s.team==='de'){if(s.guard==null){const tz=mpDeLineZ(s.x);s.guard=Math.abs(s.z-tz)<4&&Math.random()<.55;if(s.guard){s.gx=s.x;s.gz=tz;}}
     if(s.guard){const lost=M.pts.every(p=>p.own===1);if(!lost){if(Math.hypot(s.tx-s.x,s.tz-s.z)<1.5||Math.hypot(s.tx-s.gx,s.tz-s.gz)>6){s.tx=s.gx+rand(-2.5,2.5);s.tz=s.gz+rand(-.5,.5);}if(s.tgt)s.crW=Math.random()<.6?0:.9;return;}s.guard=false;}}
+  if(M.front&&G.fr){frThink(s);return;}
   const arrived=Math.hypot(s.tx-s.x,s.tz-s.z)<3;
   if(s.obj==null||arrived&&Math.random()<.25||Math.random()<.02){const sg=mpSign(s.team);
     const att=M.pts.filter(p=>(p.own!==sg||p.cont)&&!(M.dday&&(p.lock||p.own===1))),def=M.pts.filter(p=>p.own===sg&&!(M.dday&&p.lock));let p;
@@ -7955,7 +8041,7 @@ function mpSafe(x,z,team,r){const G=MPG;if(!G||!G.E)return true;const E=G.E[team
 // reinforcements come in waves: everyone who is ready spawns together, well away from the enemy, and charges the same objective as one horde
 function mpWave(team){const G=MPG,M=MPM,sg=mpSign(team),ready=G.S.filter(s=>!s.off&&!s.alive&&s.team===team&&s.respT<=0);if(!ready.length||G.tk[team]<=0)return;
   const base=M.spawns[team==='us'?0:1],ebase=M.spawns[team==='us'?1:0];
-  const att=M.pts.filter(p=>p.own!==sg||p.cont);const tgtP=att.length?att.sort((a,b)=>Math.hypot(a.x-base[0],a.z-base[1])-Math.hypot(b.x-base[0],b.z-base[1]))[0]:M.pts[(Math.random()*3)|0];
+  const att=M.pts.filter(p=>p.own!==sg||p.cont);const tgtP=M.front&&G.fr?M.pts[G.fr.tgt]:att.length?att.sort((a,b)=>Math.hypot(a.x-base[0],a.z-base[1])-Math.hypot(b.x-base[0],b.z-base[1]))[0]:M.pts[(Math.random()*3)|0];
   let ax=base[0],az=base[1],line=null;
   if(M.dday&&team==='de'){const xs=[];for(let x=-220;x<=220;x+=20){const z=mpDeLineZ(x);if(mpSafe(x,z,team,55))xs.push(x);}if(xs.length)line=xs;else{ax=0;az=-390;}}
   else{const fw=M.pts.filter(p=>p.own===sg&&!p.cont&&mpSafe(p.x,p.z,team,M.dday?40:95));if(fw.length){fw.sort((a,b)=>Math.hypot(a.x-tgtP.x,a.z-tgtP.z)-Math.hypot(b.x-tgtP.x,b.z-tgtP.z));const p=fw[0];ax=p.x;az=p.z+(base[1]>ebase[1]?1:-1)*rand(16,24);}}
@@ -7964,7 +8050,7 @@ function mpWave(team){const G=MPG,M=MPM,sg=mpSign(team),ready=G.S.filter(s=>!s.o
     mpRevive(s,x,z);if(!(M.dday&&team==='de'&&line)){s.obj=M.pts.indexOf(tgtP);s.tx=tgtP.x+rand(-14,14);s.tz=tgtP.z+rand(-14,14);s.charge=rand(20,30);s.thinkT=rand(.2,.6);}});
   if(M.dday&&team==='us'&&ax===base[0]&&az===base[1])ddEmbark(ready);}
 function mpAI(dt){const G=MPG;G.entT-=dt;if(G.entT<=0){G.entT=.25;mpEntities();}G.navB=3;navGrid(G);
-  G.wv=G.wv||{us:15,de:15};for(const t of['us','de']){G.wv[t]-=dt;if(G.wv[t]<=0){G.wv[t]=rand(16,22);mpWave(t);}}
+  G.wv=G.wv||{us:15,de:15};for(const t of['us','de']){G.wv[t]-=dt;if(G.wv[t]<=0){G.wv[t]=G.fr?(t===G.fr.att?rand(11,15):rand(20,26)):rand(16,22);mpWave(t);}}
   for(const s of G.S){if(s.off)continue;
     if(s.ddDieAt&&s.alive&&gameTime>=s.ddDieAt&&!s.ride)ddCutDown(s);
     if(!s.alive){s.dT+=dt;deathAnim(s,dt);s.y=lerp(s.y,mpDeadY(s),dt*2);writeRig(s);
@@ -7994,6 +8080,7 @@ function mpAI(dt){const G=MPG;G.entT-=dt;if(G.entT<=0){G.entT=.25;mpEntities();}
     s.y=mpY(s.x,s.z);if(s.hopT>0){s.hopT-=dt;s.y+=Math.sin(clamp(1-s.hopT/.5,0,1)*Math.PI)*s.hopH;}writeRig(s);}
   // capture points
   G.capT-=dt;if(G.capT<=0){const ct=.5;G.capT=ct;const all=[...G.E.us.map(e=>['us',e]),...G.E.de.map(e=>['de',e])];
+    if(MPM.front){frTick(ct,all);return;}
     if(MPM.dday)MPM.pts.forEach((p,i)=>{p.lock=i>0&&MPM.pts[i-1].own!==1;});
     for(const p of MPM.pts){if(MPM.dday&&(p.lock||p.own===1)){p.cont=false;if(p.own===1)p.p=1;continue;}let u=0,dd=0;for(const[t,e]of all)if(Math.abs(e.x-p.x)<14&&Math.abs(e.z-p.z)<14&&Math.hypot(e.x-p.x,e.z-p.z)<14){if(t==='us')u++;else dd++;}
       p.cont=u>0&&dd>0;const n=u-dd;if(!p.cont&&n!==0){const r=(.05+.025*Math.min(Math.abs(n),6))*ct*Math.sign(n)*(MPM.dday?.45:1);const before=p.own;p.p=clamp(p.p+r,-1,1);
@@ -8111,7 +8198,7 @@ function vehLay(v,tx,ty,tz,dt){const T=v.T;const want=Math.atan2(-(tx-v.x),-(tz-
 // ---- AI crew (host only)
 function vehAI(v,dt){const G=MPG,M=MPM,sg=mpSign(v.team);
   v.goalT-=dt;if(!v.goal||v.goalT<=0){v.goalT=rand(14,22);const att=M.pts.filter(p=>p.own!==sg||p.cont),def=M.pts.filter(p=>p.own===sg);
-    const L=att.length?att:def;L.sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));const p=L[Math.random()<.7?0:(Math.random()*L.length)|0]||M.pts[1];
+    const L=att.length?att:def;L.sort((a,b)=>Math.hypot(a.x-v.x,a.z-v.z)-Math.hypot(b.x-v.x,b.z-v.z));const p=M.front&&G.fr?M.pts[G.fr.tgt]:L[Math.random()<.7?0:(Math.random()*L.length)|0]||M.pts[1];
     const home=M.spawns[v.team==='us'?0:1],dx=home[0]-p.x,dz=home[1]-p.z,dl=Math.hypot(dx,dz)||1,st=rand(26,42),lat=rand(-16,16);
     v.goal=[p.x+dx/dl*st-dz/dl*lat,p.z+dz/dl*st+dx/dl*lat];v.goalP=M.pts.indexOf(p);}
   // gunnery: tanks first, then infantry in the open
@@ -8474,15 +8561,8 @@ function vehBoardStep(s,dt){const B=s.board||s.unb,v=VEH[B&&B.v];if(!v){s.board=
   writeRig(s);return true;}
 function vehMGModel(v){v.g.updateMatrixWorld(true);const tm=v.tur.children[0];tm.geometry.computeBoundingBox();const bb=tm.geometry.boundingBox;
   const us=v.team==='us',g=new THREE.Group(),dk=0x1c1d1a,ol=us?0x3a3d32:0x3a3a34;
-  if(us){// Browning M2 .50 on the turret-roof pintle behind the cupola: heavy receiver with its top cover, perforated barrel support,
-    // the long barrel with the flash hider, spade grips and the butterfly trigger, the ammo box on the left of the cradle
-    const L=[part(BX(.11,.13,.48),dk,0,0,.04),part(BX(.115,.03,.4),0x262722,0,.08,.02),part(BX(.03,.03,.06),dk,0,.11,-.14),
-      part(CY(.038,.038,.24,10),0x232420,0,.0,-.32,Math.PI/2,0,0)];
-    for(let i=0;i<5;i++)L.push(part(CY(.041,.041,.012,10),0x141412,0,0,-.22-i*.045,Math.PI/2,0,0));
-    L.push(part(CY(.019,.019,.9,8),dk,0,0,-.88,Math.PI/2,0,0),part(CY(.026,.022,.1,8),0x141412,0,0,-1.36,Math.PI/2,0,0),part(BX(.012,.05,.012),dk,0,.045,-1.28));
-    L.push(part(BX(.12,.05,.05),dk,0,0,.31),part(CY(.016,.016,.12,6),0x3a2a1a,-.07,-.04,.34,0,0,0),part(CY(.016,.016,.12,6),0x3a2a1a,.07,-.04,.34,0,0,0),part(BX(.06,.03,.02),0x2a2a24,0,-.02,.36));
-    L.push(part(BX(.1,.14,.26),0x4a5034,-.13,-.04,.02),part(BX(.11,.02,.27),0x3a3f2a,-.13,.04,.02),part(BX(.04,.06,.1),0x8a7a4a,-.075,.02,.0));// ammo can and belt
-    L.push(part(BX(.16,.06,.24),0x2c2d28,0,-.1,.02),part(CY(.03,.034,.62,8),ol,0,-.42,.02),part(CY(.07,.08,.06,10),ol,0,-.75,.02));// cradle, pintle post, base
+  if(us){// Browning M2HB .50 on the turret-roof pintle behind the cupola, the same gun as the dug-in one, with a pintle post down to the roof
+    const L=[buildM2HB({}),part(CY(.03,.034,.62,8),ol,0,-.42,.02),part(CY(.07,.08,.06,10),ol,0,-.75,.02)];
     g.add(new THREE.Mesh(merge(L),VC));g.position.set(-.02,1.6,.52);}
   else{g.add(new THREE.Mesh(merge([part(BX(.12,.12,.34),dk,0,0,.05),part(CY(.022,.022,.7,8),dk,0,.01,-.45,Math.PI/2,0,0),part(CY(.032,.032,.4,8),0x2a2a26,0,.01,-.28,Math.PI/2,0,0),
       part(BX(.05,.1,.05),dk,0,-.1,.12),part(CY(.025,.03,.3,6),ol,0,-.25,.05),part(BX(.2,.05,.03),dk,0,.02,.24),part(CY(.06,.06,.06,10),0x2a2a26,-.08,-.03,-.04,0,0,Math.PI/2)]),VC));
@@ -8671,7 +8751,7 @@ function mpLitter(M,L,ok,rn,R){MPFALLEN.length=0;const put=(g,x,z,a,y)=>{const q
     else if(k===3)L.push(part(BX(.34,.46,.16),us?0x3e4a2c:0x5a5a48,x,y+.23,z,0,a,rn(-.1,.1)),part(BX(.1,.05,.06),0x2a2a2a,x,y+.48,z,0,a,0));
     else if(k===4)L.push(part(BX(.3,.18,.14),us?0x3e4a2e:0x4a4a40,x,y+.09,z,0,a,0),part(BX(.32,.18,.14),us?0x3a452a:0x46463c,x+.1,y+.27,z+.05,0,a+.3,0));
     else L.push(part(BX(1.9,.06,.55),0x5a5040,x,y+.18,z,0,a,.05),part(BX(.05,.05,2.1),0x4a3a28,x+.26*Math.cos(a),y+.15,z-.26*Math.sin(a),0,a,0),part(BX(.05,.05,2.1),0x4a3a28,x-.26*Math.cos(a),y+.15,z+.26*Math.sin(a),0,a,0));};
-  const man=(x,z)=>{if(!free(x,z,1.4))return;spots.push([x,z]);MPFALLEN.push([x,z]);const us=R()<.5,y=mpY0(x,z),a=rn(0,TAU);put(fallenGeo(us?'us':'de',(R()*3)|0),x,z,a,y);
+  const man=(x,z)=>{if(!free(x,z,1.4))return;spots.push([x,z]);const us=R()<.5,y=mpY0(x,z),a=rn(0,TAU);MPFALLEN.push([x,z,us?'us':'de',(R()*1e6)|0]);
     if(R()<.7){const b=a+rn(-1.5,1.5),d=rn(1,2.2);gear(x+Math.sin(b)*d,z+Math.cos(b)*d,mpY0(x+Math.sin(b)*d,z+Math.cos(b)*d),rn(0,TAU),us);}};
   // a few men near each fought-over point, fewer in the open, none on the roads or inside the rings
   for(const p of M.pts){const n=2+((R()*3)|0);for(let k=0;k<n*3&&n>0;k++){const a=rn(0,TAU),d=rn(18,48);man(p.x+Math.sin(a)*d,p.z+Math.cos(a)*d);}}
@@ -8680,6 +8760,71 @@ function mpLitter(M,L,ok,rn,R){MPFALLEN.length=0;const put=(g,x,z,a,y)=>{const q
   for(const rd of M.roads)for(let i=1;i<rd.length;i++)if(R()<.55){const[ax,az]=rd[i-1],[bx,bz]=rd[i],t=R(),x=ax+(bx-ax)*t,z=az+(bz-az)*t,l=Math.hypot(bx-ax,bz-az)||1,s=R()<.5?-1:1,o=rn(4.5,7);
     const gx=x+(-(bz-az)/l)*o*s,gz=z+((bx-ax)/l)*o*s;if(free(gx,gz,.5)){spots.push([gx,gz]);gear(gx,gz,mpY0(gx,gz),rn(0,TAU),R()<.5);}}
   for(const p of M.pts)for(let k=0;k<8;k++){const a=rn(0,TAU),d=rn(15,40),x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;if(free(x,z,.5)){spots.push([x,z]);gear(x,z,mpY0(x,z),rn(0,TAU),R()<.5);}}}
+// ===== FRONTLINE (Play Online): six objectives in a line, attack and defence in turns =====
+// pts[0..5] run from the American base (south, +z) to the German base (north, -z):
+//   0 F the American command post (US stronghold) · 1 E · 2 D   |   3 A · 4 B · 5 C the German command bunker (German stronghold)
+// The Americans attack first: A, then B, then C. If the attackers run out of reinforcements, or of time for the objective in front of
+// them, they fall back and become the defenders, and the other side counter-attacks, starting with the last objective it lost.
+// Taking the enemy stronghold wins the battle; holding out until the battle clock runs down wins it for whoever is defending then.
+const FR_T=[360,270,270,270,270,360],FR_TK=200,FR_BONUS=80,FR_HOLD=15;
+function frInit(G){G.tk={us:FR_TK,de:9999};G.fr={att:'us',tgt:3,hold:25,tEnd:25+FR_T[3],go:0,min:0,swaps:0};}
+function frNextTgt(att){const Q=MPM.pts;if(att==='us'){for(let i=0;i<6;i++)if(Q[i].own!==1)return i;}else{for(let i=5;i>=0;i--)if(Q[i].own!==-1)return i;}return -1;}
+function frLocks(){const F=MPG&&MPG.fr;if(!F)return;MPM.pts.forEach((p,i)=>{p.lock=i!==F.tgt||gameTime<F.hold;});}
+function frEvent(m){frShow(m);if(MPG&&MPG.host)NET.broadcast(Object.assign({t:'frev'},m));}
+function frTick(ct,all){const G=MPG,M=MPM,F=G.fr;if(!F||G.over)return;const att=F.att,def=att==='us'?'de':'us',sa=att==='us'?1:-1;frLocks();
+  for(const q of M.pts)if(q.lock){q.cont=false;q.p=q.own;}
+  const p=M.pts[F.tgt];
+  if(gameTime>=F.hold){if(!F.go){F.go=1;frEvent({ev:'go',att,i:F.tgt});}
+    let a=0,d=0;const r=p.r;for(const[t,e]of all)if(Math.abs(e.x-p.x)<r&&Math.abs(e.z-p.z)<r&&Math.hypot(e.x-p.x,e.z-p.z)<r){if(t===att)a++;else d++;}
+    // the side with more men in the circle moves the flag; equal numbers hold it where it is
+    p.cont=a>0&&d>0;const n=clamp(a-d,-6,6);if(n){const rate=(.03+.016*Math.abs(n))*ct*(p.final?.75:1);p.p=clamp(p.p+Math.sign(n)*sa*rate,-1,1);}
+    if(p.p*sa>=1){frCapture(F.tgt);return;}
+    if(!F.min&&F.tEnd-gameTime<60){F.min=1;frEvent({ev:'min',att,i:F.tgt});}
+    if(G.tk[att]<=0||gameTime>F.tEnd){frSwap(G.tk[att]<=0?'cas':'time');return;}}
+  if(gameTime>G.limit){G.over=true;frEvent({ev:'clock',att});NET.broadcast({t:'end',win:def});setTimeout(()=>mpEnd(def),3000);}}
+function frCapture(i){const G=MPG,M=MPM,F=G.fr,att=F.att,sa=att==='us'?1:-1,p=M.pts[i];p.own=sa;p.p=sa;p.cont=false;
+  if((att==='us'&&i===5)||(att==='de'&&i===0)){G.over=true;frEvent({ev:'win',att,i});NET.broadcast({t:'end',win:att});setTimeout(()=>mpEnd(att),3500);return;}
+  F.tgt=att==='us'?i+1:i-1;F.hold=gameTime+FR_HOLD;F.tEnd=F.hold+FR_T[F.tgt];F.go=0;F.min=0;G.tk[att]+=FR_BONUS;frLocks();
+  frEvent({ev:'cap',att,i,nx:F.tgt});frReassign();}
+function frSwap(why){const G=MPG,M=MPM,F=G.fr,old=F.att;F.att=old==='us'?'de':'us';F.tgt=frNextTgt(F.att);F.hold=gameTime+FR_HOLD;F.tEnd=F.hold+FR_T[F.tgt];F.go=0;F.min=0;F.swaps++;
+  G.tk[F.att]=FR_TK;G.tk[old]=9999;for(const q of M.pts){q.p=q.own;q.cont=false;}frLocks();frEvent({ev:'swap',att:F.att,why,i:F.tgt});frReassign();}
+// every soldier thinks again at once: the new attackers regroup, the new defenders run for the line they must hold
+function frReassign(){for(const s of MPG.S){s.frP=null;s.obj=null;s.thinkT=Math.random()*.8;s.hold=0;}for(const v of VEH)v.goalT=0;}
+// where an AI soldier goes in Frontline
+function frThink(s){const G=MPG,M=MPM,F=G.fr,isAtt=s.team===F.att,hold=gameTime<F.hold,tp=M.pts[F.tgt];let p=tp;
+  const back=F.att==='us'?F.tgt-1:F.tgt+1,deep=F.att==='us'?F.tgt+1:F.tgt-1;
+  if(isAtt&&hold)p=M.pts[back]||tp;// dig in on the objective just taken until the next one opens
+  else if(!isAtt&&s.mpId%6===0&&M.pts[deep])p=M.pts[deep];// a reserve on the next line back
+  const arrived=Math.hypot(s.tx-s.x,s.tz-s.z)<3;
+  if(s.frP!==p||arrived&&Math.random()<.2||Math.random()<.01){s.frP=p;s.obj=M.pts.indexOf(p);const r=(isAtt&&!hold?.75:1.05)*p.r;
+    // defenders lean to the side the enemy comes from, where the trenches and the MGs are
+    const ez=F.att==='us'?1:-1,lean=!isAtt?ez*rand(0,p.r*.6):0;s.tx=p.x+rand(-r,r);s.tz=p.z+rand(-r,r)*.8+lean;if(!isAtt)s.crW=Math.random()<.5?.9:0;}}
+function frSpawn(team){const M=MPM,F=MPG.fr,sg=team==='us'?1:-1,tp=M.pts[F.tgt],isAtt=team===F.att;
+  const own=M.pts.filter(p=>p.own===sg&&!p.cont&&(!isAtt||p!==tp)&&mpSafe(p.x,p.z,team,70)).sort((a,b)=>Math.hypot(a.x-tp.x,a.z-tp.z)-Math.hypot(b.x-tp.x,b.z-tp.z));
+  if(!own.length)return null;const p=own[0],d=p===tp?rand(8,18):rand(18,34);return[p.x+rand(-14,14),p.z+sg*d];}
+// what each side is told
+function frBanner(t1,t2,col){let el=$('frBan');if(!el){el=document.createElement('div');el.id='frBan';el.innerHTML='<b></b><span></span>';$('hud').appendChild(el);}
+  el.children[0].textContent=t1;el.children[1].textContent=t2||'';el.style.setProperty('--c',col||'#e8d9a8');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),5200);}
+function frShow(m){const G=MPG;if(!G||!MPM)return;const mine=G.me.team,me=mine===m.att,pt=MPM.pts[m.i],L=q=>q?`${q.n} (${q.nm})`:'',nx=MPM.pts[m.nx];
+  const good='#9cd37a',bad='#ff8a70';
+  if(m.ev==='start'){if(me){frBanner('ATTACK','Take objective '+L(pt)+'!',good);radio('Move out! Take '+L(pt)+'!',3.4);}else{frBanner('DEFEND','Hold objective '+L(pt)+'. Man the trenches!',good);radio('Man the trenches! Hold '+L(pt)+'!',3.4);}}
+  else if(m.ev==='go'){if(me){radio('Advance! Take '+L(pt)+'!',3);}else radio('Here they come! Hold '+L(pt)+'!',3);}
+  else if(m.ev==='min'){radio(me?'One minute left to take '+pt.n+'! Push!':'One more minute! Hold '+pt.n+'!',2.6);}
+  else if(m.ev==='cap'){if(me){frBanner('OBJECTIVE CAPTURED','Enemy objective '+L(pt)+' captured successfully! Dig in and defend it. Next: '+L(nx),good);radio('Enemy objective captured successfully! Dig in, hold '+pt.n+'. We go for '+nx.n+' in '+FR_HOLD+' seconds.',4);}
+    else{frBanner('DEFENCE UNSUCCESSFUL','We lost '+L(pt)+'. Retreat! Fall back to '+L(nx)+' and hold it!',bad);radio('Defence unsuccessful! Retreat to '+L(nx)+'!',3.6);}}
+  else if(m.ev==='swap'){const why=m.why==='cas'?"We're taking too many casualties!":'The attack has stalled, we are out of time!';
+    if(me){frBanner('DEFENCE SUCCESSFUL','The enemy is falling back. COUNTER-ATTACK! Take '+L(pt)+'!',good);radio('Defence successful! They are running! Counter-attack, take '+pt.n+'!',4);}
+    else{frBanner('RETREAT!',why+' Fall back and defend '+L(pt)+'!',bad);radio(why+' Retreat! Fall back and defend '+pt.n+'!',4);}}
+  else if(m.ev==='win'){frBanner(me?'STRONGHOLD CAPTURED':'STRONGHOLD LOST',me?'The enemy command post is ours!':'Our command post has fallen!',me?good:bad);}
+  else if(m.ev==='clock'){frBanner(me?'TIME UP':'HELD!',me?'We could not break through in time.':'We held the line until the end!',me?bad:good);}}
+// the objectives strip and the state of the attack for the HUD
+function frHud(){const G=MPG,F=G.fr,M=MPM,t=Math.max(0,G.limit-(G.host?gameTime:G.tm||0)),mine=G.me.team,me=mine===F.att,tp=M.pts[F.tgt];
+  const chip=(p,i)=>{const c=p.own===1?'#6f9cff':p.own===-1?'#ff6a5a':'#eee',on=i===F.tgt;return`<b style="color:${c};${on?'text-decoration:underline;':'opacity:.78;'}">${on&&p.cont?'⚔':''}${on?'['+p.n+']':p.n}</b>`;};
+  const row=M.pts.slice(0,3).map((p,i)=>chip(p,i)).join(' ')+' ║ '+M.pts.slice(3).map((p,i)=>chip(p,i+3)).join(' ');
+  const hold=F.hold-gameTime,left=Math.max(0,F.tEnd-gameTime),fm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const attN=F.att==='us'?'USA':'GERMANY',rein=G.tk[F.att];
+  const l2=hold>0?`${attN} ${me?'regroup':'regroups'} · ${me?'attack':'attack on'} ${tp.n} (${tp.nm}) in ${Math.ceil(hold)} s`:`<span style="color:${me?'#9cd37a':'#ffcf7a'}">${me?'ATTACK':'DEFEND'} ${tp.n} · ${tp.nm}</span> · ${fm(left)} left · ${attN} reinforcements ${rein}`;
+  return`<span style="color:#9cc0ff">USA</span> &nbsp; ${row} &nbsp; <span style="color:#ff9a8a">GERMANY</span> · ${fm(t)}<div style="font-size:12px;margin-top:2px">${l2}</div>`;}
 // ---- minimap (Play Online): the ground, roads, buildings and woods drawn once per match; points in their owners' colours with a
 // capture ring, your side's soldiers and tanks, you in the middle. It turns with you, forward is up.
 let MMBG=null,MMT=0;
@@ -8700,7 +8845,7 @@ function mmFrame(dt){const G=MPG,el=mmEl();if(!G||!MMBG||P.dead&&!G.train){el.st
   g.save();g.beginPath();g.arc(R,R,R-3,0,TAU);g.clip();
   const mine=G.me.team,mc=mine==='us'?'#7fa8ff':'#ff7a6a';
   // capture rings on the ground
-  for(const p of MPM.pts){const[x,y]=pos(p.x,p.z);g.beginPath();g.arc(x,y,14*k,0,TAU);g.fillStyle=p.own===1?'rgba(63,111,216,.28)':p.own===-1?'rgba(200,48,42,.28)':'rgba(230,230,230,.18)';g.fill();}
+  for(const p of MPM.pts){const[x,y]=pos(p.x,p.z);g.beginPath();g.arc(x,y,(p.r||14)*k,0,TAU);g.fillStyle=p.own===1?'rgba(63,111,216,.28)':p.own===-1?'rgba(200,48,42,.28)':'rgba(230,230,230,.18)';g.fill();}
   for(const v of VEH){if(v.dead)continue;const fr=v.team===mine;if(!fr&&Math.hypot(v.x-P.x,v.z-P.z)>90)continue;const[x,y]=pos(v.x,v.z);g.save();g.translate(x,y);g.rotate(P.yaw-v.yaw);g.fillStyle=fr?mc:'#ff5040';g.strokeStyle='#111';g.lineWidth=1.5;g.fillRect(-5,-8,10,16);g.strokeRect(-5,-8,10,16);g.fillRect(-1,-13,2,6);g.restore();}
   for(const s of G.S){if(s.off||!s.alive||s.team!==mine)continue;const[x,y]=pos(s.x,s.z);if(Math.hypot(x-R,y-R)>R)continue;const sq=MYSQ&&MYSQ.ids&&MYSQ.ids.includes(s.mpId);g.fillStyle=sq?'#8dff7a':mc;g.beginPath();g.arc(x,y,sq?3.6:2.6,0,TAU);g.fill();}
   if(G.H)for(const[id,h]of G.H){if(id===G.me.peer||!h.al||h.team!==mine||h.x==null)continue;const[x,y]=pos(h.x,h.z);g.fillStyle='#fff';g.strokeStyle=mc;g.lineWidth=2;g.beginPath();g.arc(x,y,4.2,0,TAU);g.fill();g.stroke();}
@@ -8797,7 +8942,7 @@ function navSteer(s,dt,G){const gx=s.tx,gz=s.tz,d=Math.hypot(gx-s.x,gz-s.z);
   if(s.navN>2)navGiveUp(s);}
 // the goal can't be reached from here: drop it and let the soldier choose again (another spot round the point, or another point)
 function navGiveUp(s){s.wp=null;s.navN=0;if(s.lead){s.defRot=(s.defRot||0)+1.3;return;}const a=rand(0,TAU),r=rand(8,16);s.tx=s.x+Math.sin(a)*r;s.tz=s.z+Math.cos(a)*r;s.obj=null;s.ng=[s.tx,s.tz];}
-function mpPointMsg(p,before){const me=mpSign(MPG.me.team),nm=p.nm?' ('+p.nm+')':'';if(p.own===me)radio(`Point ${p.n}${nm} captured!`,2.4);else if(p.own===-me)radio(`We've lost point ${p.n}${nm}!`,2.4);else if(before===me)radio(`Point ${p.n}${nm} is being taken!`,2.4);}
+function mpPointMsg(p,before){if(MPM&&MPM.front)return;const me=mpSign(MPG.me.team),nm=p.nm?' ('+p.nm+')':'';if(p.own===me)radio(`Point ${p.n}${nm} captured!`,2.4);else if(p.own===-me)radio(`We've lost point ${p.n}${nm}!`,2.4);else if(before===me)radio(`Point ${p.n}${nm} is being taken!`,2.4);}
 // ---- clients: follow the host's snapshots
 function mpClientSoldier(s,dt){if(s.f&16){if(!s.cTank){s.cTank=1;dropWeapon(s);}if(!(P.mount&&P.mount.isVeh&&(MYSQ.ids||[]).includes(s.mpId))&&s.y>-50){s.y=-60;writeRig(s);}return;}if(s.cTank){s.cTank=0;if(!s.w&&s.mpW)giveWeapon(s,s.mpW);}const k=Math.min(1,dt*9);s.x=lerp(s.x,s.nx,k);s.z=lerp(s.z,s.nz,k);s.yaw=angLerp(s.yaw,s.nyaw,k);s.y=mpY(s.x,s.z);if(DDB.boats.length&&s.z>290){const by=ddOnBoatY(s.x,s.z);if(by!=null)s.y=by;}
   s.run=lerp(s.run,s.f&2?1:0,dt*8);s.cr=lerp(s.cr,s.f&4?.9:0,dt*6);s.aim=lerp(s.aim,s.f&8?1:0,dt*6);if(s.run>.3)s.ph+=dt*9;writeRig(s);}
@@ -8809,11 +8954,12 @@ function mpApplySnap(m){const G=MPG;if(!G)return;const A=m.a;
     else if(s.alive){s.x=x;s.z=z;killRig(s,'shot');s.respT=99;}}
   if(m.fx)for(const[id,tx,ty,tz]of m.fx){const s=G.S[id];if(s&&s.alive&&s.hs)mpShotFx(s.hs[0].x-Math.sin(s.yaw)*.6,s.hs[0].y,s.hs[0].z-Math.cos(s.yaw)*.6,tx/10,ty/10,tz/10,s.w);}
   if(m.pts)m.pts.forEach((q,i)=>{const p=MPM.pts[i];if(!p)return;const before=p.own;p.own=q[0];p.p=q[1]/100;p.cont=!!q[2];if(p.own!==before&&G.started)mpPointMsg(p,before);});
+  if(m.fr&&G.fr){G.fr.att=m.fr[0]?'us':'de';G.fr.tgt=m.fr[1];G.fr.tEnd=gameTime+m.fr[2]/10;G.fr.hold=gameTime+m.fr[3]/10;frLocks();}
   if(m.tk)G.tk=m.tk;if(m.tm!=null)G.tm=m.tm;if(m.vh)vehApply(m.vh);
   if(m.h)mpApplyHumans(m.h);}
 function mpSnap(){const G=MPG,a=[];for(const s of G.S){const f=(s.alive?1:0)|(s.run>.3?2:0)|(s.cr>.5?4:0)|(s.aim>.5?8:0)|(s.off?32:0)|(s.inTank!=null||(s.board&&s.board.ph==='in')?16:0);a.push(Math.round(s.x*10),Math.round(s.z*10),Math.round(s.yaw*100),f);}
   const h=[];for(const x of G.H.values())h.push([x.peer,x.n,x.team,x.k||0,x.d||0,Math.round((x.x||0)*10),Math.round((x.y||0)*10),Math.round((x.z||0)*10),Math.round((x.yaw||0)*100),x.al?1:0,x.w||'garand',x.cr?1:0,x.key||'']);
-  const m={t:'s',a,fx:G.fx,pts:MPM.pts.map(p=>[p.own,Math.round(p.p*100),p.cont?1:0]),tk:G.tk,tm:gameTime,h,vh:vehSnap()};G.fx=[];return m;}
+  const m={t:'s',a,fx:G.fx,pts:MPM.pts.map(p=>[p.own,Math.round(p.p*100),p.cont?1:0]),tk:G.tk,tm:gameTime,h,vh:vehSnap()};if(G.fr)m.fr=[G.fr.att==='us'?1:0,G.fr.tgt,Math.round((G.fr.tEnd-gameTime)*10),Math.round((G.fr.hold-gameTime)*10)];G.fx=[];return m;}
 // ---- other players: puppets with name tags (friends in cyan)
 function mpTag(name,col){const c=document.createElement('canvas');c.width=256;c.height=48;const g=c.getContext('2d');g.font='bold 30px "Stardos Stencil",Arial,sans-serif';g.textAlign='center';g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(name,128,34);g.fillStyle=col;g.fillText(name,128,34);
   const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.scale.set(2.4,.45,1);s.renderOrder=999;scene.add(s);return s;}
@@ -8846,7 +8992,7 @@ function mpStartMatch(o){// o: {map,seed,host,me:{peer,n,team,w}}
   for(const id of['menu','brief','end','pause','camp','home'])$(id)&&$(id).classList.add('hidden');for(const m of document.querySelectorAll('.hmodal'))m.classList.add('hidden');
   if(XM[OP])xLeave();OP='mp';MISSION='cobra';mpBuildWorld(o.map,o.seed);setWorld(true);useXWorld(MP_LIST,MPB);MMBG=null;try{mmBuild();}catch(e){console.warn('minimap',e);}atmApply(MPM.k);navBuild(MPM,MP_LIST);
   if(MPM.snow){scene.fog.color&&scene.fog.color.setHex(0xd8dde2);}
-  clearFlyHelms();nadeT=-1;kitT=-1;gnCD=14;clearDyn();clearInstances();
+  clearFlyHelms();nadeT=-1;kitT=-1;gnCD=14;clearDyn();clearInstances();MPCORPSE.length=0;
   for(const pl of[smokePool,firePool,farSmoke,farFire,flakPool])for(const p of pl.arr){p.life=0;p.s.visible=false;}
   emitters=[];intro=null;try{$('cross').style.visibility='';}catch(e){}
   for(const p of FPL)p.g.parent&&p.g.parent.remove(p.g);FPL=[];
@@ -8861,15 +9007,17 @@ function mpStartMatch(o){// o: {map,seed,host,me:{peer,n,team,w}}
   mounts=(MPM.mounts||[]).slice();for(const m of mounts){m.cur=m.belt;m.rl=0;}
   COL={s:0,v:0,go:1e9,target:0,spd:0};surrStarted=true;qte=null;qteCD=0;$('qte').classList.add('hidden');CST=1;cYellT=3;cOut=null;stopTankSnd();cintro=null;
   const G=MPG={host:!!o.host,me:Object.assign({k:0,d:0},me),S:[],H:new Map(),E:{us:[],de:[]},entT:0,capT:0,bleedT:6,tk:{us:500,de:500},limit:25*60,fx:[],over:false,started:true,tm:0,snapT:0,sendT:0,map:o.map,lobby:o.lobby};
+  if(MPM.front&&!o.train){G.limit=35*60;frInit(G);frLocks();}
   // 100 a side; the weapons follow the seed so every browser builds the same soldiers
   const R=mpRng(o.seed*7+3);for(let i=0;i<200;i++){const team=i<100?'us':'de',L=MPW[team],wp=L[(R()*L.length)|0];const s=mpNewSoldier(i,team,wp);G.S.push(s);(team===me.team?allies:germans).push(s);}
   if(o.humans)for(const h of o.humans)G.H.set(h.peer,Object.assign({},h));
   G.H.set(me.peer,{peer:me.peer,n:me.n,team:me.team,key:me.key,w,k:0,d:0,al:true});
   mpSeats();
+  try{mpDecorBodies();}catch(e){console.warn('bodies',e);}
   setVM();mpArms(me.team);
   for(const s of G.S)writeRig(s);applyShadows();
   state='play';paused=false;$('hud').classList.remove('hidden');if(isTouch)$('touch').classList.remove('hidden');$('bars').classList.add('hidden');$('skipBtn').classList.add('hidden');
-  supInit();if(!o.train)radio(MPM.dday?(me.team==='us'?'Off the boats! Over the seawall, take the trench (A), the village (B), the fields (C)!':'Hold the bluff! Stop them on the beach, then hold the village and the fields.'):me.team==='us'?`${MPM.n}: take and hold the three points! 500 tickets each.`:`${MPM.n}: hold the line! Take and keep the three points.`,5);
+  supInit();if(MPM.front&&!o.train)setTimeout(()=>{if(MPG===G)frShow({ev:'start',att:'us',i:3});},600);else if(!o.train)radio(MPM.dday?(me.team==='us'?'Off the boats! Over the seawall, take the trench (A), the village (B), the fields (C)!':'Hold the bluff! Stop them on the beach, then hold the village and the fields.'):me.team==='us'?`${MPM.n}: take and hold the three points! 500 tickets each.`:`${MPM.n}: hold the line! Take and keep the three points.`,5);
   hqClose();{const tm=o.me.team;MYSQ={type:HQPREF.squad[tm]||sqTypeOf(w),ids:[],me:HQPREF.sol[tm]||0};}SQUI=null;$('sqDeath').classList.add('hidden');sqCmdReset();sqDeploy(MYSQ.type,w);sqShowDeath(true);
   dobBuild();
   if(o.train)vehClear();else vehSetup();
@@ -8903,8 +9051,9 @@ function mpFrame(dt){const G=MPG;gameTime+=dt;{let ind=false;if(MPM.hollow)for(c
   G.sendT-=dt;if(G.sendT<=0){G.sendT=G.host?.125:.1;
     if(G.host){const me=G.H.get(G.me.peer);if(me)Object.assign(me,{x:P.x,y:P.y,z:P.z,yaw:P.yaw,al:!P.dead,w:curW()?curW().t:'garand',cr:P.crouch});NET.broadcast(mpSnap());}
     else NET.toHost({t:'p',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2),al:P.dead?0:1,w:curW()?curW().t:'garand',cr:P.crouch?1:0,vt:vehMine()});}
-  if(G.train)trainFrame(dt);else if(!P.dead){const pt=MPM.pts.map(p=>`<b style="color:${p.own===1?'#6f9cff':p.own===-1?'#ff6a5a':'#eee'}">${p.lock?'🔒':''}${p.cont?'⚔':''}${p.n}</b>`).join(MPM.dday?' › ':' ');const t=Math.max(0,G.limit-(G.host?gameTime:G.tm||0));
-    $('objTxt').innerHTML=`<span style="color:#9cc0ff">USA ${G.tk.us}</span> &nbsp; ${pt} &nbsp; <span style="color:#ff9a8a">${G.tk.de} GERMANY</span> · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`+(()=>{const c=MPM.pts.find(p=>!p.lock&&Math.hypot(p.x-P.x,p.z-P.z)<14);if(c)return mpCapBar(c);const q=MPM.pts.find(p=>p.nm&&Math.hypot(p.x-P.x,p.z-P.z)<40);return q?`<div style="font-size:11px;opacity:.85;margin-top:2px">${q.n} · ${q.nm}</div>`:'';})();}
+  if(G.train)trainFrame(dt);else if(!P.dead&&G.fr){$('objTxt').innerHTML=frHud()+(()=>{const c=MPM.pts.find(p=>!p.lock&&Math.hypot(p.x-P.x,p.z-P.z)<(p.r||14));return c?mpCapBar(c):'';})();}
+  else if(!P.dead){const pt=MPM.pts.map(p=>`<b style="color:${p.own===1?'#6f9cff':p.own===-1?'#ff6a5a':'#eee'}">${p.lock?'🔒':''}${p.cont?'⚔':''}${p.n}</b>`).join(MPM.dday?' › ':' ');const t=Math.max(0,G.limit-(G.host?gameTime:G.tm||0));
+    $('objTxt').innerHTML=`<span style="color:#9cc0ff">USA ${G.tk.us}</span> &nbsp; ${pt} &nbsp; <span style="color:#ff9a8a">${G.tk.de} GERMANY</span> · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`+(()=>{const c=MPM.pts.find(p=>!p.lock&&Math.hypot(p.x-P.x,p.z-P.z)<(p.r||14));if(c)return mpCapBar(c);const q=MPM.pts.find(p=>p.nm&&Math.hypot(p.x-P.x,p.z-P.z)<40);return q?`<div style="font-size:11px;opacity:.85;margin-top:2px">${q.n} · ${q.nm}</div>`:'';})();}
   action=findAction();wpCard(action);{const el=$('act');if(action){$('actTxt').textContent=action.label;if(isTouch){$('bAct').style.display='flex';$('bAct').textContent=action.label.toUpperCase();el.style.display='none';}else el.style.display='block';}else{el.style.display='none';$('bAct').style.display='none';}}
   mpBoard();flushRigs();}
 function mpBoard(){const b=$('mpBoard');if(!b)return;const show=mpTab&&MPG;b.classList.toggle('hidden',!show);if(!show)return;
@@ -8973,7 +9122,7 @@ function mpLobbyGone(){if(!MPL)return;clearInterval(MPL.ann);if(MPL.host)DIR.pat
 function mpLeaveLobby(){if(MPG)return;mpLobbyGone();mpShow('lob');mpRefresh();}
 function mpSetMine(team,w){if(!MPL)return;const me=MPL.me;if(team)me.team=team;if(w)me.w=w;
   if(MPL.host){MPL.players.set(me.peer,me);mpRoomBroadcast();mpAnnounce();}else NET.toHost({t:'set',team:me.team,w:me.w});mpWeapons();}
-function mpStartBattle(){if(!MPL||!MPL.host)return;const m=(MPL.preset&&MPMAPS.find(q=>q.k===MPL.preset))||(L=>L[(Math.random()*L.length)|0])(MPMAPS.filter(q=>!q.train)),seed=(Math.random()*1e9)|0;MPL.state='play';MPL.map=m.k;MPL.seed=seed;
+function mpStartBattle(){if(!MPL||!MPL.host)return;const m=(MPL.preset&&MPMAPS.find(q=>q.k===MPL.preset))||(L=>L[(Math.random()*L.length)|0])(MPMAPS.filter(q=>!q.train&&!q.front)),seed=(Math.random()*1e9)|0;MPL.state='play';MPL.map=m.k;MPL.seed=seed;
   const humans=mpRoomList();NET.broadcast({t:'start',map:m.k,seed,humans});mpAnnounce();hqClose();mpLoadShow(m.k);
   setTimeout(()=>{mpStartMatch({map:m.k,seed,host:true,me:MPL.me,humans,lobby:MPL.id});mpLoadHide();},150);}
 function mpHostMsg(from,d){if(!MPL)return;
@@ -9003,6 +9152,7 @@ function mpClientMsg(from,d){if(!MPL)return;
   if(d.t==='bt'){if(MPG)ddBoat(d.x,d.id,true);return;}
   if(d.t==='dc'){if(MPG)dobCrush(DOB[d.i],true);return;}
   if(d.t==='lp'){if(MPG)lpApply(d);return;}
+  if(d.t==='frev'){if(MPG)frShow(d);return;}
   if(d.t==='lps'){if(MPG){lpLoad(d.s);for(const i of d.dc||[])dobCrush(DOB[i],true);}return;}
   if(d.t==='dsts'){if(MPG)for(const id of d.L)mpDestroy(id);return;}
   if(d.t==='pkd'||d.t==='pkok'||d.t==='pkno'){if(MPG)mpPickMsg(d);return;}
@@ -9810,17 +9960,17 @@ function hqWeaponsUI(){const team=HQPREF.team,L=team==='us'?SHOP_US:SHOP_DE;
   for(const b of $('hqWeapons').querySelectorAll('button[data-u]'))b.onclick=()=>{const[t,k]=b.dataset.u.split('|');if(wUpBuy(t,k)){sfx.pick();tone(660,.05,.05,'square');hqHeader();hqWeaponsUI();}};
   for(const b of $('hqWeapons').querySelectorAll('button[data-e]'))b.onclick=()=>{const x=EQUIP.find(q=>q.k===b.dataset.e);if(!x||BANK.usd<x.p)return;BANK.usd-=x.p;BANK.owned.push(x.k);saveBank();sfx.pick();hqHeader();hqWeaponsUI();};}
 // ---- campaigns, their maps, their battles
-const MAPINFO={dday:{n:'Omaha Beach',mode:'Assault · 3 stages',att:'us',def:'de',d:'Come in on the Higgins boats, cross the beach to the seawall, climb the bluff and take the trench line (A), clear the village (B), then fight into the hedgerow fields (C).'},
+const MAPINFO={front:{n:'Frontline',mode:'Breakthrough · 6 objectives',att:'us',def:'de',d:'Three German objectives and three American ones in a line. The USA attacks A, B and the German command bunker C. If the attack runs out of men or time, the Americans fall back and the Germans counter-attack D, E and the American command post F.'},dday:{n:'Omaha Beach',mode:'Assault · 3 stages',att:'us',def:'de',d:'Come in on the Higgins boats, cross the beach to the seawall, climb the bluff and take the trench line (A), clear the village (B), then fight into the hedgerow fields (C).'},
   normandy:{n:'Bocage Fields',mode:'Conquest',att:'us',def:'de',d:'Hedgerows, sunken lanes, farms and a village among the fields.'},carentan:{n:'Carentan',mode:'Conquest',att:'us',def:'de',d:'The market town on the causeway between Utah and Omaha.'},
   stlo:{n:'Saint-Lô',mode:'Conquest',att:'us',def:'de',d:'The bombed crossroads town: ruins, rubble and cellars.'},hurtgen:{n:'Hürtgen Forest',mode:'Conquest',att:'us',def:'de',d:'Dense pine forest, bunkers of the Westwall and mud.'},
   aachen:{n:'Aachen',mode:'Conquest',att:'us',def:'de',d:'The first German city to fall: street fighting house by house.'},bulge:{n:'Ardennes Forest',mode:'Conquest',att:'de',def:'us',d:'Snow, pines and a frozen village in the German winter offensive.'}};
 const CAMPS=[
- {k:'normandy',n:'NORMANDY',y:'June – July 1944',att:'us',def:'de',maps:['dday','normandy','carentan','stlo'],story:true,
+ {k:'normandy',n:'NORMANDY',y:'June – July 1944',att:'us',def:'de',maps:['dday','normandy','carentan','stlo','front'],story:true,
   bg:'On 6 June 1944 the Allies landed on the coast of Normandy. At Omaha Beach the American 1st and 29th Infantry Divisions fought their way up the bluffs under fire. Weeks of fighting through the bocage followed: Carentan fell to the paratroopers in June, Saint-Lô to the infantry in July, opening the way for the breakout.',
   svg:{vb:'0 0 600 360',sea:'M0,0 H600 V92 C540,96 500,120 470,118 C430,116 400,98 360,100 C330,102 300,120 262,116 C240,112 230,80 214,60 C204,46 196,22 180,10 C166,2 150,6 140,20 C128,40 132,74 120,100 C108,124 80,132 50,130 C30,128 12,120 0,118 Z',
    rivers:['M300,118 C310,150 318,190 324,240 C330,290 340,330 350,360','M214,120 C214,150 220,190 214,230'],
    towns:[['Cherbourg',156,40],['Carentan',224,140],['Bayeux',362,140],['Caen',470,160],['Saint-Lô',262,238],['Coutances',150,236],['Vire',300,320]],
-   marks:{dday:[312,112,'Omaha Beach'],carentan:[224,140],stlo:[262,238],normandy:[300,190,'Bocage']},extra:[['Utah Beach',222,104],['Gold',402,120],['Juno',432,124],['Sword',462,128]]}},
+   marks:{dday:[312,112,'Omaha Beach'],carentan:[224,140],stlo:[262,238],front:[330,260,'Frontline'],normandy:[300,190,'Bocage']},extra:[['Utah Beach',222,104],['Gold',402,120],['Juno',432,124],['Sword',462,128]]}},
  {k:'westwall',n:'THE WESTWALL',y:'September – November 1944',att:'us',def:'de',maps:['hurtgen','aachen'],
   bg:'By autumn 1944 the Allies reached the German border and the fortifications of the Westwall. Aachen became the first German city to fall after a week of street fighting in October. South of it, in the Hürtgen Forest, the U.S. Army fought one of its longest and costliest battles among bunkers, mines and dark pines.',
   svg:{vb:'0 0 600 360',border:'M120,0 C150,60 190,90 220,130 C250,170 260,220 290,260 C320,300 330,330 340,360',rivers:['M380,0 C390,80 420,160 470,220 C500,260 540,300 600,320','M60,120 C120,140 160,180 180,240'],
