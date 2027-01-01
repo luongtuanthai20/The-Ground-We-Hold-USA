@@ -7516,7 +7516,9 @@ function mpBuildWorld(mapK,seed){
   if(M.dday)M.pts=[[-60,20],[25,-150],[-50,-330]];// A the trench on the bluff, B the village, C the hedgerow fields
   else if(M.town)M.pts=[[M.tc[0]-120,M.tc[1]+110],[M.tc[0],M.tc[1]],[M.tc[0]+120,M.tc[1]-110]];
   else{M.pts=[[rn(-150,-80),rn(80,150)],[rn(-30,30),rn(-30,30)],[rn(80,150),rn(-150,-80)]];const[a,m]=M.pts;M.pts[2]=[2*m[0]-a[0],2*m[1]-a[1]];}// C mirrors A through B
-  M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'ABC'[i],own:M.dday?-1:0,p:M.dday?-1:0}));
+  {const PN={normandy:['the farmstead','the chapel crossroads','the château gate'],dday:['the bluff trench','the village','the hedgerows'],bulge:['the log bunker','the village church','the sawmill'],hurtgen:['the West Wall pillbox','the forester\'s lodge','the ruined chapel'],
+    carentan:['the causeway bridge','the town square','the railway station'],stlo:['the cathedral ruins','the burnt-out corner','the station'],aachen:['the cathedral','the tram depot','the Hochbunker']}[M.k]||[];
+  M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'ABC'[i],nm:PN[i]||'',own:M.dday?-1:0,p:M.dday?-1:0}));}
   // a fair fight: both spawns sit the same distance from B, mirrored through it, so neither side reaches the middle first
   if(!M.dday){const m=M.pts[1],D=405-Math.abs(m.z),us=M.spawns[0];us[0]=m.x+us[0]*.6;us[1]=m.z+D;M.spawns[1][0]=2*m.x-us[0];M.spawns[1][1]=m.z-D;for(const q of M.spawns)q[2]=mpY0(q[0],q[1]);}
   // roads: one long road from spawn to spawn, a cross road
@@ -7656,6 +7658,92 @@ function mpBuildWorld(mapK,seed){
        const c={t:'b',x0:x-.6,x1:x+.6,z0:z-.6,z1:z+.6};C.push(c);dobAdd('hog',x,y,z,a,.9,c);}
    }
    if(L.length)for(let i=0;i<L.length;i+=1200)mpMesh(merge(L.slice(i,i+1200)),VC,{cover:true,solid:true});}
+  // ---- landmarks: every objective is a place with a name, built a little way off its sandbag ring
+  {const LM=[],snow=M.snow,S1=snow?0x9e9a90:0x9a9488,S2=snow?0x8e8a80:0x857f72,ROOF=0x4a4b52,TILE=0x8a4a34,WD=0x5a4430,CON=0x8c8a82,CON2=0x7a7870,SNW=0xe8ecee,DK=0x16161a;
+   const mk=(X,Z,a)=>{const y=Math.min(mpY0(X,Z),mpY0(X+4,Z),mpY0(X-4,Z),mpY0(X,Z+4),mpY0(X,Z-4)),c=Math.cos(a),s=Math.sin(a);
+     const w=(lx,lz)=>[X+lx*c+lz*s,Z-lx*s+lz*c];
+     return{y,put:(g,col,lx,ly,lz,rx,ry,rz)=>{const[x,z]=w(lx,lz);if(rx||rz){g=g.clone();if(rz)g.rotateZ(rz);if(rx)g.rotateX(rx);}LM.push(part(g,col,x,y+ly,z,0,(ry||0)+a,0));},
+       col:(lx,lz,hw,hd,low)=>{const q=Math.abs(Math.round(a/(Math.PI/2)))%2,[x,z]=w(lx,lz),ex=q?hd:hw,ez=q?hw:hd;box(x-ex,x+ex,z-ez,z+ez);if(low)C[C.length-1].low=low;}};};
+   // a stone church: nave, pitched roof, west tower with a spire or a bell-cote; ruined = roofless, broken walls you can walk into
+   const chapel=(o,ruin,spire)=>{const{put,col}=o,W=6.2,D=11,H=4.6;put(BX(W+.6,.9,D+.6),S2,0,-.3,0);
+     if(!ruin){put(BX(W,H,D),S1,0,H/2,0);for(const sx of[-1,1]){put(BX(W*.62,.22,D+.6),snow?SNW:ROOF,sx*W*.27,H+1.15,0,0,0,sx*.72);for(let i=0;i<3;i++)put(BX(.06,1.5,.8),DK,sx*(W/2+.01),2.6,-3+i*3);}
+       put(BX(.4,.3,D+.7),snow?SNW:0x3a3a40,0,H+2.3,0);col(0,0,W/2,D/2);}
+     else{for(const sx of[-1,1])for(let i=0;i<5;i++){const h=2+((i*7+(sx>0?3:0))%5)*.6;put(BX(.6,h,2.1),S1,sx*W/2,h/2,-4.4+i*2.2);}col(-W/2,0,.35,D/2);col(W/2,0,.35,D/2);
+       put(BX(W,3.4,.6),S1,0,1.7,D/2);col(0,D/2,W/2,.35);for(let i=0;i<8;i++)put(BX(.5+((i*3)%4)*.2,.35,.6),S2,((i*5)%7-3)*.7,.15,((i*3)%9-4)*1.1,0,i,0);
+       for(const sx of[-1,1])put(BX(.35,.35,D*.8),0x231b14,sx*1.2,3.4,0,.25*sx,0,.2);}
+     // tower at the west end
+     const tz=-D/2-1.3,th=ruin?7.5:9.5;put(BX(2.9,th,2.9),S1,0,th/2,tz);col(0,tz,1.45,1.45);put(BX(1.1,1.9,.1),DK,0,.95,tz-1.46);put(BX(.5,1.1,.1),DK,0,th-1.5,tz-1.46);for(const sx of[-1,1])put(BX(.1,1.1,.5),DK,sx*1.46,th-1.5,tz);
+     if(!ruin){if(spire){put(new THREE.ConeGeometry(2.15,5.5,4),snow?SNW:ROOF,0,th+2.75,tz,0,Math.PI/4,0);put(CY(.05,.05,1.2,6),0x3a3a30,0,th+6,tz);put(BX(.5,.06,.06),0x3a3a30,0,th+6.2,tz);}else put(BX(3.2,.4,3.2),S2,0,th+.2,tz);}
+     else{for(let i=0;i<4;i++)put(BX(.7,1+i%2*.8,.7),S1,(i%2?1:-1)*1.1,th+.4,tz+(i<2?-1.1:1.1));}};
+   const barn=(o)=>{const{put,col}=o,W=7,D=15,H=4;put(BX(W+.4,.7,D+.4),S2,0,-.2,0);put(BX(W,H,D),0x9a8f78,0,H/2,0);col(0,0,W/2,D/2);
+     for(const sx of[-1,1])put(BX(W*.64,.25,D+.8),snow?SNW:TILE,sx*W*.28,H+1.25,0,0,0,sx*.72);put(BX(.35,.3,D+.9),0x6a3a28,0,H+2.5,0);
+     put(BX(.1,3,3.2),0x3a2a1c,W/2+.02,1.5,0);put(BX(.12,.2,3.4),0x5a4430,W/2+.05,3.05,0);for(let i=0;i<4;i++)put(BX(.06,.8,.5),DK,-W/2-.01,2.6,-5+i*3.3);
+     // haystack, a farm cart
+     put(CY(1.6,1.8,2.2,12),0xc8a850,W/2+4,1.1,-4);put(new THREE.ConeGeometry(1.7,1.6,12),0xb8984a,W/2+4,2.95,-4);col(W/2+4,-4,1.7,1.7);
+     put(BX(1.5,.5,2.6),0x6a5434,W/2+3.5,.9,3.5);for(const sx of[-1,1])put(CY(.55,.55,.1,12),0x4a3826,W/2+3.5+sx*.85,.55,3.2,0,0,Math.PI/2);put(BX(.08,.08,2),0x5a4430,W/2+3.5,.75,5.3,.4,0,0);col(W/2+3.5,3.5,.9,1.4);};
+   const dovecote=(o)=>{const{put,col}=o;put(CY(2.4,2.6,6.5,16),0xa69e8c,0,3.25,0);put(new THREE.ConeGeometry(2.9,2.6,16),snow?SNW:TILE,0,7.8,0);col(0,0,2.5,2.5);
+     for(let i=0;i<8;i++){const a2=i/8*TAU;put(BX(.3,.3,.1),DK,Math.sin(a2)*2.45,5.2,Math.cos(a2)*2.45,0,a2,0);}put(BX(1,1.9,.1),DK,0,.95,-2.55);
+     // château gateway: two piers with ball finials, the iron gate, a length of park wall
+     for(const sx of[-1,1]){put(BX(1,3.2,1),S1,sx*2.6,1.6,-7);put(SP(.4,10,8),S2,sx*2.6,3.55,-7);col(sx*2.6,-7,.5,.5);put(BX(7,2.1,.5),S2,sx*7.6,1.05,-7);col(sx*7.6,-7,3.5,.25,2.2);}
+     for(let i=0;i<14;i++)put(BX(.04,2.2,.04),0x222222,-1.95+i*.3,1.1,-7);put(BX(4.2,.08,.06),0x222222,0,2.1,-7);put(BX(4.2,.08,.06),0x222222,0,.3,-7);};
+   const logBunker=(o)=>{const{put,col}=o;put(BX(8,1.2,7),snow?0xdde2e4:0x5a4a34,0,.3,0);put(BX(6.6,.6,5.6),snow?0xe4e8ea:0x5e4e36,0,1.2,0);
+     for(let i=0;i<9;i++)put(CY(.18,.2,6,7),0x4a3826,-2.9+i*.72,1.7,0,Math.PI/2,0,0);put(BX(6.8,.35,6),snow?SNW:0x4e4030,0,2.05,0);col(0,0,4,3.5);
+     put(BX(3,.35,.2),DK,0,1.15,-3.51);put(BX(1,1.3,1.5),0x3a3024,2.6,.5,3.6);for(let i=0;i<5;i++)put(CY(.12,.12,1.6,6),0x4a3826,-1+i*.5,.2,-4.2,0,0,Math.PI/2);};
+   const sawmill=(o)=>{const{put,col}=o;for(const[x,z]of[[-3,-4.5],[3,-4.5],[-3,4.5],[3,4.5],[-3,0],[3,0]]){put(BX(.3,3.4,.3),WD,x,1.7,z);}
+     for(const sx of[-1,1])put(BX(3.8,.2,10.4),snow?SNW:0x5a5550,sx*1.75,3.7,0,0,0,sx*.35);put(BX(1.2,.9,6),0x6a5434,0,.45,0);put(CY(.5,.5,.05,20),0xb0b0b0,0,1.2,1,0,0,Math.PI/2);col(0,0,.6,3);
+     for(let r=0;r<3;r++)for(let i=0;i<5-r;i++)put(CY(.3,.3,6,8),0x6a5034,-5.5,.32+r*.52,-3+i*.62+r*.31,Math.PI/2,0,Math.PI/2);col(-5.5,-1.8,3,1.7,.95);
+     for(let i=0;i<6;i++)put(BX(.3,.08,4),0xb09060,5.2,.1+i*.09,-1,0,.05*i,0);};
+   const pillbox=(o)=>{const{put,col}=o;put(BX(7,2.8,6),CON,0,1.4,0);put(BX(7.6,.5,6.6),CON2,0,2.9,0);col(0,0,3.8,3.3);put(BX(2.4,.45,.2),DK,0,1.7,-3.02);put(BX(1.2,.2,.9),0x3a3a36,0,1.45,-3.4);
+     put(BX(1.2,2.1,.2),DK,2.6,1.05,3.02);put(BX(8.6,.15,7.6),0x4a5a3a,0,3.3,0);for(let i=0;i<10;i++)put(BX(.9,.12,.9),i%2?0x5a6a44:0x3e4e30,-3+i*.7,3.42,((i*3)%5-2)*1.1,0,i,0);
+     for(let i=0;i<4;i++)put(BX(1.3,1.1,1.3),0x7a7a72,-5+i*.1,.55,-4+i*2.7,0,.6,0);};
+   const cabin=(o)=>{const{put,col}=o,W=5.5,D=7.5;for(let r=0;r<9;r++)for(const sx of[-1,1]){put(CY(.18,.18,D+.6,7),0x6a4e30,sx*W/2,.2+r*.34,0,Math.PI/2,0,0);put(CY(.18,.18,W+.6,7),0x5e4428,0,.37+r*.34,sx*D/2,0,0,Math.PI/2);}
+     col(0,0,W/2+.2,D/2+.2);for(const sx of[-1,1])put(BX(W*.66,.2,D+1),0x4a4030,sx*W*.27,3.9,0,0,0,sx*.62);put(BX(1,2,.1),0x3a2a1c,0,1,-D/2-.2);put(BX(.8,.7,.1),DK,-1.6,1.9,-D/2-.2);
+     put(BX(.8,5,.8),0x6e6658,W/2-.8,2.5,D/2-1);for(let i=0;i<4;i++)for(let j=0;j<6;j++)put(CY(.14,.14,.9,6),0x7a5a38,W/2+1.2,.15+i*.28,-2+j*.3,0,0,Math.PI/2);put(BX(.9,.4,.45),0x6a5434,-W/2-1.2,.35,1);};
+   const bridge=(o)=>{const{put,col}=o,y=o.y;const wg=new THREE.PlaneGeometry(6,60);wg.rotateX(-Math.PI/2);put(wg,0x4a5a58,0,-.55,0);
+     for(const sx of[-1,1]){put(BX(1.2,1.6,60),0x6a6248,sx*3.6,-.3,0);put(BX(8,1.2,.6),S1,0,1.05,sx*2.4);col(0,sx*2.4,4,.3,1.1);}put(BX(8,.4,4.4),S2,0,.2,0);put(BX(8,1.4,.8),S2,0,-.5,0);
+     for(const sx of[-1,1])for(const sz of[-1,1])put(BX(.7,1.6,.7),S1,sx*4.2,.8,sz*2.4);for(let i=0;i<30;i++)put(BX(.06,.9+((i*7)%5)*.15,.06),0x6a7a40,((i%2)?1:-1)*(3.2+((i*3)%4)*.15),-.1,-28+i*1.9,0,0,((i%3)-1)*.2);};
+   const fountain=(o)=>{const{put,col}=o;put(CY(2.6,2.8,.8,8),S1,0,.4,0);put(CY(2.3,2.3,.1,8),0x4a5a5a,0,.72,0);put(CY(.5,.6,2.2,8),S2,0,1.5,0);put(CY(1,1,.3,8),S1,0,2.5,0);put(CY(.2,.3,1.6,8),S2,0,3.4,0);put(SP(.35,8,6),S1,0,4.3,0);col(0,0,2.7,2.7,.85);
+     for(const[x,z,a2]of[[-5,0,Math.PI/2],[5,0,-Math.PI/2],[0,5,0]]){put(BX(2,.1,.5),WD,x,.5,z,0,a2,0);put(BX(.1,.5,.4),0x2a2a2a,x-.8*Math.cos(a2),.25,z+.8*Math.sin(a2),0,a2,0);put(BX(.1,.5,.4),0x2a2a2a,x+.8*Math.cos(a2),.25,z-.8*Math.sin(a2),0,a2,0);}
+     for(const sx of[-1,1]){put(CY(.08,.1,3.6,8),0x23272a,sx*7,1.8,-3);put(BX(.3,.36,.3),0x3a3a30,sx*7,3.6,-3);}};
+   const station=(o,ruin)=>{const{put,col}=o,W=14,D=6;put(BX(W,ruin?4:6.4,D),0xb0a48a,0,ruin?2:3.2,0);col(0,0,W/2,D/2);
+     if(!ruin){for(const sx of[-1,1])put(BX(W+.6,.22,D*.62),TILE,0,6.4+1,sx*D*.26,sx*.62,0,0);put(BX(2,1.3,.2),0x2a2a2a,0,5,-D/2-.05);put(CY(.5,.5,.08,16),0xe8e4d4,0,5,-D/2-.12,Math.PI/2,0,0);}
+     else for(let i=0;i<5;i++)put(BX(2.8,1+((i*3)%4)*.8,D),0xb0a48a,-5.6+i*2.8,4.5,0);
+     for(let i=0;i<5;i++)put(BX(1,1.6,.1),DK,-5.6+i*2.8,2.2,D/2+.03);put(BX(W+8,.9,3.5),CON2,0,.45,D/2+1.8);col(0,D/2+1.8,W/2+4,1.75,.95);
+     if(!ruin){put(BX(W+6,.15,3.6),0x5a4a3a,0,3.6,D/2+1.8);for(let i=0;i<6;i++)put(CY(.08,.08,3.2,6),0x3a3a36,-9+i*3.6,2,D/2+3.3);}
+     for(const rz of[D/2+5,D/2+7.2]){for(const sx of[-1,1])put(BX(60,.12,.08),0x5a5a5a,0,.1,rz+sx*.72);for(let i=0;i<60;i++)put(BX(.25,.1,2),0x4a3a2a,-30+i,.04,rz);}
+     // water tower for the engines
+     const wx=W/2+6;for(const[x,z]of[[-1,-1],[1,-1],[-1,1],[1,1]])put(BX(.3,6,.3),0x3a3a36,wx+x*1.3,3,z*1.3-3);put(CY(2,2,2.4,14),0x5a4a3a,wx,7.2,-3);put(new THREE.ConeGeometry(2.2,.8,14),0x3a3a40,wx,8.8,-3);col(wx,-3,1.5,1.5);};
+   const facade=(o,twin)=>{const{put,col}=o;if(twin){// the twin west towers of a cathedral, spires gone, the gable between them broken open
+       for(const sx of[-1,1]){const h=16+sx*1.8;put(BX(4.6,h,4.6),S1,sx*5.6,h/2,0);col(sx*5.6,0,2.3,2.3);for(let r=0;r<4;r++)put(BX(1,1.8,.1),DK,sx*5.6,3+r*3.6,-2.33);for(let i=0;i<3;i++)put(BX(1,1+i*.6,1),S1,sx*5.6+(i-1)*1.3,h+.5,-1.6+i*1.5);}
+       put(BX(6.6,10,1.2),S1,0,5,0);col(0,0,3.3,.6);put(CY(1.8,1.8,1.3,14),DK,0,7,-.1,Math.PI/2,0,0);put(BX(2.2,4,1.3),DK,0,2,0);put(BX(6.6,1.6,1.2),S1,-1.5,10.6,0,0,0,.3);
+       for(let i=0;i<14;i++)put(BX(1+((i*5)%4)*.4,.5+((i*3)%3)*.3,1+((i*7)%3)*.4),S2,((i*7)%13-6)*1.2,.3,-3-((i*5)%6),0,i,0);col(0,-5,6,2.5,.95);}
+     else{// a corner of burnt-out town houses: three storeys of front wall, window holes, the floors fallen in
+       for(const[ax,az,len,ry]of[[0,0,12,0],[-6,5,10,Math.PI/2]]){for(let i=0;i<4;i++){const h=5+((i*7)%4)*2.2,u=-len/2+len/8+i*len/4;const[lx,lz]=ry?[ax,az-u]:[ax+u,az];put(BX(len/4-.02,h,.6),0xa89a80,lx,h/2,lz,0,ry,0);
+         for(let r=0;r<Math.floor(h/3);r++){const[px,pz]=ry?[ax-.31,az-u]:[ax+u,az-.31];put(BX(.9,1.4,.05),DK,px,1.8+r*3,pz,0,ry,0);}}
+         if(ry)col(ax,az,.35,len/2);else col(ax,az,len/2,.35);}
+       for(let i=0;i<10;i++)put(BX(1.2,.6,1),0x8a7c64,((i*5)%9-4)*1.1-1,.3,3+((i*3)%4),0,i,.2);col(-1,4.5,4.5,2,.95);put(BX(2.2,1.7,4.8),0x2a2824,6,.85,6,0,.5,.12);col(6,6,1.8,2.6);}};
+   const octagon=(o)=>{const{put,col}=o;// the Palatine Chapel: octagon, sixteen-sided ambulatory, dome and lantern, the tall Gothic choir behind, a west tower
+     put(CY(8,8,7,16),0x9a8e78,0,3.5,0);put(new THREE.CylinderGeometry(5.6,5.6,6,8),0xa09480,0,10,0);put(new THREE.SphereGeometry(5.8,8,6,0,TAU,0,Math.PI/2),0x3e5a52,0,13,0);put(CY(.8,1,1.6,8),0x3e5a52,0,19.4,0);put(new THREE.ConeGeometry(.9,1.6,8),0x3e5a52,0,21,0);
+     for(let i=0;i<8;i++){const a2=i/8*TAU+Math.PI/8;put(BX(1.2,3.2,.1),DK,Math.sin(a2)*5.62,10,Math.cos(a2)*5.62,0,a2,0);}for(let i=0;i<16;i++){const a2=i/16*TAU;put(BX(1,2.2,.1),DK,Math.sin(a2)*8.02,3,Math.cos(a2)*8.02,0,a2,0);}
+     col(0,0,7.2,7.2);put(BX(8,18,14),0x9a8e78,0,9,14);for(let i=0;i<4;i++)for(const sx of[-1,1])put(BX(.1,12,1.6),0x2a3038,sx*4.02,10,9+i*3.2);put(new THREE.ConeGeometry(6.8,5,4),0x3e5a52,0,20.3,14,0,Math.PI/4,0);col(0,14,4,7);
+     put(BX(5,22,5),0x8e8270,0,11,-10);put(new THREE.ConeGeometry(3.8,6,4),0x3e5a52,0,25,-10,0,Math.PI/4,0);col(0,-10,2.5,2.5);put(BX(1.6,3,.1),DK,0,1.5,-12.55);};
+   const hochbunker=(o)=>{const{put,col}=o;put(BX(16,14,16),CON,0,7,0);put(BX(17,1,17),CON2,0,14.5,0);col(0,0,8,8);for(let r=0;r<4;r++)for(let i=0;i<5;i++)for(const s of[-1,1]){put(BX(.8,.5,.1),DK,-6+i*3,2+r*3.2,s*8.02);put(BX(.1,.5,.8),DK,s*8.02,2+r*3.2,-6+i*3);}
+     put(BX(2.5,3,.3),DK,0,1.5,-8.1);for(const[x,z]of[[-6,-6],[6,6]]){put(CY(2,2,1,12),CON2,x,15.5,z);put(CY(.12,.12,3.5,6),0x2a2a2a,x,16.6,z-.8,-.9,0,0);}
+     for(let i=0;i<6;i++)put(BX(1.5,.8,1.2),0x6e6a62,-9+((i*5)%7)*.6,.4,-9.5+i*.4,0,i,0);};
+   const tram=(o)=>{const{put,col}=o;for(const sx of[-1,1])put(BX(.08,.06,50),0x6a6a6a,sx*.72,.05,0);put(BX(2.4,2.5,9.5),0xb8a070,.2,1.75,1,0,.08,.14);put(BX(2.45,.7,9.6),0x8a2020,.2,1.05,1,0,.08,.14);
+     for(let i=0;i<6;i++)put(BX(.06,.9,1),DK,1.42,2.2,-2.6+i*1.45,0,.08,.14);put(BX(2.6,.2,9.8),0x3a3a3a,.2,3.1,1,0,.08,.14);put(BX(.08,1,.08),0x2a2a2a,.2,3.7,1,.3,.08,0);col(.2,1,1.5,5);
+     for(let i=0;i<4;i++){put(CY(.1,.13,7,6),0x2a2d2e,-4,3.5,-18+i*12);put(BX(4.5,.08,.08),0x2a2d2e,-2,6.6,-18+i*12);}put(BX(.02,.02,48),0x1a1a1a,-.1,6.2,0);
+     put(BX(6,1.2,1.4),0x8a7c64,-3,.6,-9,0,.2,.1);put(BX(2.6,1.1,1.2),0x5a4430,3.2,.55,-6,0,.6,0);col(-3,-9,3,.8,1.1);};
+   const B={normandy:[barn,o=>chapel(o,false,true),dovecote],bulge:[logBunker,o=>chapel(o,false,true),sawmill],hurtgen:[pillbox,cabin,o=>chapel(o,true)],
+     carentan:[bridge,fountain,o=>station(o,false)],stlo:[o=>facade(o,true),o=>facade(o,false),o=>station(o,true)],aachen:[octagon,tram,hochbunker]}[M.k];
+   const SZ={normandy:[9,8,8],bulge:[6,8,7],hurtgen:[5,6,8],carentan:[7,4,12],stlo:[10,9,12],aachen:[16,7,10]}[M.k];
+   if(B)M.pts.forEach((p,i)=>{const r=SZ[i];let best=null;
+     for(const d of[r+13,r+16,r+20,r+25,r+31])for(let k=0;k<16&&!best;k++){const an=k*TAU/16+(i*.7),x=p.x+Math.sin(an)*d,z=p.z+Math.cos(an)*d;
+       if(Math.abs(x)>235-r||Math.abs(z)>410-r)continue;if(M.spawns.some(s=>Math.hypot(s[0]-x,s[1]-z)<r+30))continue;if(mpTrench(x,z)>0)continue;
+       let okk=true;for(let j=0;j<8&&okk;j++){const a2=j*TAU/8,qx=x+Math.sin(a2)*r,qz=z+Math.cos(a2)*r;if(!freeOf(qx,qz,1.2)||mpTrench(qx,qz)>0)okk=false;}if(!okk||!freeOf(x,z,r*.7))continue;
+       if(M.roads.some(rd=>plDist(rd,x,z)<r*.8+3))continue;best=[x,z,Math.round(Math.atan2(p.x-x,p.z-z)/(Math.PI/2))*(Math.PI/2)+Math.PI];}
+     if(!best)return;p.lm=best;B[i](mk(best[0],best[1],best[2]));});
+   for(let i=0;i<LM.length;i+=900)mpMesh(merge(LM.slice(i,i+900)),VC,{cover:true,solid:true});}
   // ---- scattered cover: crates, low walls, wrecked trucks, hay, logs, rubble, shell craters (denser around the objectives)
   {const L=[],city=M.k==='aachen'||M.k==='stlo'||M.k==='carentan',forest=M.k==='hurtgen'||M.k==='bulge',farm=M.k==='normandy'||M.k==='carentan',snow=M.snow;
    const ok=(x,z,r)=>Math.abs(x)<240&&Math.abs(z)<420&&freeOf(x,z,r)&&mpTrench(x,z)<=0&&!M.roads.some(rd=>plDist(rd,x,z)<r+3)&&!M.spawns.some(s=>Math.hypot(s[0]-x,s[1]-z)<34)&&!M.pts.some(p=>Math.hypot(p.x-x,p.z-z)<14)&&!(M.dday&&z>100);
@@ -8501,7 +8589,7 @@ function navSteer(s,dt,G){const gx=s.tx,gz=s.tz,d=Math.hypot(gx-s.x,gz-s.z);
   if(s.navN>2)navGiveUp(s);}
 // the goal can't be reached from here: drop it and let the soldier choose again (another spot round the point, or another point)
 function navGiveUp(s){s.wp=null;s.navN=0;if(s.lead){s.defRot=(s.defRot||0)+1.3;return;}const a=rand(0,TAU),r=rand(8,16);s.tx=s.x+Math.sin(a)*r;s.tz=s.z+Math.cos(a)*r;s.obj=null;s.ng=[s.tx,s.tz];}
-function mpPointMsg(p,before){const me=mpSign(MPG.me.team);if(p.own===me)radio(`Point ${p.n} captured!`,2.4);else if(p.own===-me)radio(`We've lost point ${p.n}!`,2.4);else if(before===me)radio(`Point ${p.n} is being taken!`,2.4);}
+function mpPointMsg(p,before){const me=mpSign(MPG.me.team),nm=p.nm?' ('+p.nm+')':'';if(p.own===me)radio(`Point ${p.n}${nm} captured!`,2.4);else if(p.own===-me)radio(`We've lost point ${p.n}${nm}!`,2.4);else if(before===me)radio(`Point ${p.n}${nm} is being taken!`,2.4);}
 // ---- clients: follow the host's snapshots
 function mpClientSoldier(s,dt){if(s.f&16){if(!s.cTank){s.cTank=1;dropWeapon(s);}if(!(P.mount&&P.mount.isVeh&&(MYSQ.ids||[]).includes(s.mpId))&&s.y>-50){s.y=-60;writeRig(s);}return;}if(s.cTank){s.cTank=0;if(!s.w&&s.mpW)giveWeapon(s,s.mpW);}const k=Math.min(1,dt*9);s.x=lerp(s.x,s.nx,k);s.z=lerp(s.z,s.nz,k);s.yaw=angLerp(s.yaw,s.nyaw,k);s.y=mpY(s.x,s.z);if(DDB.boats.length&&s.z>290){const by=ddOnBoatY(s.x,s.z);if(by!=null)s.y=by;}
   s.run=lerp(s.run,s.f&2?1:0,dt*8);s.cr=lerp(s.cr,s.f&4?.9:0,dt*6);s.aim=lerp(s.aim,s.f&8?1:0,dt*6);if(s.run>.3)s.ph+=dt*9;writeRig(s);}
@@ -8608,7 +8696,7 @@ function mpFrame(dt){const G=MPG;gameTime+=dt;{let ind=false;if(MPM.hollow)for(c
     if(G.host){const me=G.H.get(G.me.peer);if(me)Object.assign(me,{x:P.x,y:P.y,z:P.z,yaw:P.yaw,al:!P.dead,w:curW()?curW().t:'garand',cr:P.crouch});NET.broadcast(mpSnap());}
     else NET.toHost({t:'p',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(2),al:P.dead?0:1,w:curW()?curW().t:'garand',cr:P.crouch?1:0,vt:vehMine()});}
   if(G.train)trainFrame(dt);else if(!P.dead){const pt=MPM.pts.map(p=>`<b style="color:${p.own===1?'#6f9cff':p.own===-1?'#ff6a5a':'#eee'}">${p.lock?'🔒':''}${p.cont?'⚔':''}${p.n}</b>`).join(MPM.dday?' › ':' ');const t=Math.max(0,G.limit-(G.host?gameTime:G.tm||0));
-    $('objTxt').innerHTML=`<span style="color:#9cc0ff">USA ${G.tk.us}</span> &nbsp; ${pt} &nbsp; <span style="color:#ff9a8a">${G.tk.de} GERMANY</span> · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;}
+    $('objTxt').innerHTML=`<span style="color:#9cc0ff">USA ${G.tk.us}</span> &nbsp; ${pt} &nbsp; <span style="color:#ff9a8a">${G.tk.de} GERMANY</span> · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`+(()=>{const q=MPM.pts.find(p=>p.nm&&Math.hypot(p.x-P.x,p.z-P.z)<40);return q?`<div style="font-size:11px;opacity:.85;margin-top:2px">${q.n} · ${q.nm}</div>`:'';})();}
   action=findAction();wpCard(action);{const el=$('act');if(action){$('actTxt').textContent=action.label;if(isTouch){$('bAct').style.display='flex';$('bAct').textContent=action.label.toUpperCase();el.style.display='none';}else el.style.display='block';}else{el.style.display='none';$('bAct').style.display='none';}}
   mpBoard();flushRigs();}
 function mpBoard(){const b=$('mpBoard');if(!b)return;const show=mpTab&&MPG;b.classList.toggle('hidden',!show);if(!show)return;
@@ -9570,7 +9658,7 @@ const ATM={
   normandy:{n:'Late summer afternoon',fog:0xb4b2a2,near:40,far:380,sky:['#6f8fb0','#9fb4c4','#c9cdc4'],hemi:[0xd8dcd0,0x5a5540,.86],sun:[0xffe6c0,.95],rain:'none',cl:[0xffffff,.22],snd:['birds','wind1']},
   dday:{n:'Grey dawn, sea mist',fog:0x8d979c,near:26,far:270,sky:['#4f5a62','#77828a','#97a0a4'],hemi:[0xbac4ca,0x54524a,.8],sun:[0xdce4ec,.45],rain:'drizzle',cl:[0xd0d6da,.95],snd:['surf','gulls']},
   bulge:{n:'Snowfall in the Ardennes',fog:0xc9d0d8,near:16,far:190,sky:['#9aa6b2','#bcc6cf','#d4dae0'],hemi:[0xdde6ee,0x8a8e94,.95],sun:[0xd6e4ff,.38],rain:'snow',cl:[0xeef2f6,.95],snd:['wind2','crows']},
-  hurtgen:{n:'Dark forest, mist',fog:0x5d6a60,near:10,far:150,sky:['#3e4a44','#56645a','#6a776c'],hemi:[0x9aa898,0x3a3a2c,.72],sun:[0xc8d8b8,.28],rain:'drizzle',cl:[0x8a9488,1],snd:['wind1','crows','drip']},
+  hurtgen:{n:'Dark forest, mist',fog:0x66736a,near:12,far:175,sky:['#46524c','#5e6c62','#74817a'],hemi:[0xa6b4a4,0x44443a,.86],sun:[0xd8e4c4,.4],rain:'drizzle',cl:[0x8a9488,1],snd:['wind1','crows','drip']},
   carentan:{n:'Overcast, wet marshes',fog:0x9aa19b,near:30,far:310,sky:['#5c666c','#7e888c','#a2aaa8'],hemi:[0xc4ccc6,0x56544a,.84],sun:[0xe8ece8,.55],rain:'rain',cl:[0xc0c6c8,.95],snd:['frogs','wind1']},
   stlo:{n:'Smoke over the ruins',fog:0x8e7b68,near:22,far:230,sky:['#4a3e36','#7a6452','#a88a6a'],hemi:[0xd8c2a8,0x4a3c30,.8],sun:[0xffb878,.6],rain:'ash',cl:[0x8a7462,1],snd:['fire','wind1']},
   aachen:{n:'Cold autumn dusk',fog:0x6f7784,near:24,far:250,sky:['#2e3644','#4e5a6c','#7a7e86'],hemi:[0xaab4c4,0x40404a,.74],sun:[0xffc89a,.42],rain:'drizzle',cl:[0x8a92a0,1],snd:['wind2','bell']},
