@@ -3643,7 +3643,7 @@ function findAction(){
   if(P.mount&&P.mount.isVeh)return aiming?null:{label:'Climb out of the '+P.mount.T.n,fn:()=>vehExit()};
   if(MPG&&!P.mount){const va=vehEnterAction();if(va)return va;}
   if(P.mount)return{label:'Leave the '+(P.mount.name||'M2'),fn:()=>{const m=P.mount;P.mount=null;P.x=m.x+Math.sin(P.yaw)*1.4;P.z=m.z+Math.cos(P.yaw)*1.4;P.crouch=false;camera.fov=75;camera.updateProjectionMatrix();}};
-  for(const m of mounts)if(!m.off&&Math.hypot(m.x-P.x,m.z-P.z)<1.9)return{label:'Man the '+(m.name||'M2 Browning')+(isTouch?'':' (X)'),fn:()=>{if(P.tool)mpSetTool(null);P.mount=m;P.yaw=m.yaw0||0;P.pitch=0;aiming=false;reloading=0;}};
+  for(const m of mounts)if(!m.off&&Math.hypot(m.x-P.x,m.z-P.z)<1.9&&(m.gy==null||!MPM||Math.abs(P.y-m.gy)<1.3))return{label:'Man the '+(m.name||'M2 Browning')+(isTouch?'':' (X)'),fn:()=>{if(P.tool)mpSetTool(null);P.mount=m;P.yaw=m.yaw0||0;P.pitch=0;aiming=false;reloading=0;}};
   if(MISSION==='cobra'){if(CST===21&&P.ride&&!P.truck)return{label:'Jump off the tank',fn:hopOff};if(canMount())return{label:'Climb onto the tank (X)',fn:mountTank};if(canTruck())return{label:'Man the .50 cal (X)',fn:boardTruck};if(canTankMG())return{label:P.truck?'Back to your seat (X)':'Man the tank\'s .50 cal (X)',fn:toggleTankMG};const ga=gunAction();if(ga)return ga;}
   else if(phase===5&&Math.hypot(P.x-FLAG.x,P.z-FLAG.z)<3.5)return{label:'Raise Flag',fn:raiseFlag};
   for(const c of CRATES)if(!c.used&&Math.hypot(c.x+.2-P.x,c.z-P.z)<2.4)return{label:'Take ammo and grenades (one time only)',fn:()=>takeCrate(c)};
@@ -3706,7 +3706,7 @@ function updateMount(dt){
   if(P.mount.isVeh){vehPlayer(dt);return;}
   const m=P.mount;P.crouch=true;P.moving=false;P.sprint=false;
   {const b=m.yaw0||0;P.yaw=clamp(P.yaw,b-1.15,b+1.15);}P.pitch=clamp(P.pitch,-.35,.4);
-  const bk=m.atg?2.1:(m.bk||.75);P.x=m.x+Math.sin(P.yaw)*bk;P.z=m.z+Math.cos(P.yaw)*bk;P.y=groundY(P.x,P.z);
+  const bk=m.atg?2.1:(m.bk||.75);P.x=m.x+Math.sin(P.yaw)*bk;P.z=m.z+Math.cos(P.yaw)*bk;P.y=m.gy!=null&&MPM?m.gy:groundY(P.x,P.z);
   m.piv.rotation.set(P.pitch,P.yaw,0);
   P.eye=lerp(P.eye,m.atg?2.2:(m.eye||1.05),Math.min(1,dt*8));
   shake=Math.max(0,shake-dt*2.2);const sh=Math.min(shake,1.2)*.1*(SET.shake==null?1:SET.shake);
@@ -3757,11 +3757,11 @@ function updatePlayer(dt){
   let nx=P.x+(mx*c+mz*s)*sp*dt,nz=P.z+(-mx*s+mz*c)*sp*dt;
   const b=pBoat;
   if(P.inBoat){nz+=b.dz||0;P.z+=b.dz||0;nx=clamp(nx,b.x-1.3,b.x+1.3);nz=Math.min(nz,b.z+2.4);if(!b.rampDown)nz=Math.max(nz,b.z-5.1);else if(nz<b.z-(b.dd?7.3:6.8))P.inBoat=false;}
-  else{CCFY=P.y-groundY(P.x,P.z);[nx,nz]=collide(P.x,P.z,nx,nz,.35);CCFY=-1;}
+  else{FLOORY=CCY=P.y;CCFY=P.y-groundY(P.x,P.z);[nx,nz]=collide(P.x,P.z,nx,nz,.35);CCFY=-1;CCY=-1e9;}
   P.x=nx;P.z=nz;
   let floor;
   if(P.inBoat){floor=boatFloor(b);if(b.rampDown&&P.z<b.z-5.4)floor=lerp(floor,groundY(P.x,P.z),clamp((b.z-5.4-P.z)/1.4,0,1));P.y=floor;P.vy=0;}
-  else{floor=groundY(P.x,P.z);if(P.y>floor+.05){P.vy-=22*dt;P.y+=P.vy*dt;if(P.y<floor){P.y=floor;P.vy=0;}}else{P.y=floor;P.vy=0;}}
+  else{FLOORY=P.y;floor=groundY(P.x,P.z);FLOORY=-1e9;if(P.y>floor+.05){P.vy-=22*dt;P.y+=P.vy*dt;if(P.y<floor){P.y=floor;P.vy=0;}}else{P.y=floor;P.vy=0;}}
   P.eye=lerp(P.eye,P.crouch?1.0:1.65,Math.min(1,dt*10));
   if(P.moving)P.bob+=dt*sp*2.2;
   const bob=P.moving?Math.sin(P.bob)*.04*(P.sprint?1.6:1):0;
@@ -5669,7 +5669,7 @@ function cobraCollide(ox,oz,nx,nz,r){
   for(const t of tanks){const c=Math.cos(t.yaw),s=Math.sin(t.yaw);const lx=(nx-t.x)*c-(nz-t.z)*s,lz=(nx-t.x)*s+(nz-t.z)*c;const hx=1.5+r,hz=3.4+r;
     if(Math.abs(lx)<hx&&Math.abs(lz)<hz){const olx=(ox-t.x)*c-(oz-t.z)*s;let nlx=lx,nlz=lz;if(Math.abs(olx)>=hx)nlx=Math.sign(olx)*hx;else nlz=Math.sign(lz||1)*hz;nx=t.x+nlx*c+nlz*s;nz=t.z-nlx*s+nlz*c;}}
   const cl=CB_GRID?(CB_GRID.get(((nx+300)/16|0)*1000+((nz+600)/16|0))||[]):CB_COLL;
-  for(const c of cl){if(c.gone)continue;
+  for(const c of cl){if(c.gone||c.ylim&&(CCY<c.ylim[0]||CCY>=c.ylim[1]))continue;
     if(c.t==='c'){const dx=nx-c.x,dz=nz-c.z,rr=c.r+r,d2=dx*dx+dz*dz;if(d2<rr*rr&&d2>1e-6){if(c.low&&(CCAI||CCFY>=c.low-.12||(CCFY>=0&&Math.hypot(ox-c.x,oz-c.z)<rr-.02))){if(CCAI)CCHOP=Math.max(CCHOP,c.low);continue;}const d=Math.sqrt(d2);nx=c.x+dx/d*rr;nz=c.z+dz/d*rr;}}
     else if(nx>c.x0-r&&nx<c.x1+r&&nz>c.z0-r&&nz<c.z1+r){if(c.low&&(CCAI||CCFY>=c.low-.12||(CCFY>=0&&ox>c.x0-r+.02&&ox<c.x1+r-.02&&oz>c.z0-r+.02&&oz<c.z1+r-.02))){if(CCAI)CCHOP=Math.max(CCHOP,c.low);continue;}const pl=nx-(c.x0-r),pr=(c.x1+r)-nx,pf=nz-(c.z0-r),pb=(c.z1+r)-nz,m=Math.min(pl,pr,pf,pb);if(m===pl)nx=c.x0-r;else if(m===pr)nx=c.x1+r;else if(m===pf)nz=c.z0-r;else nz=c.z1+r;}}
   return[nx,nz];
@@ -7518,7 +7518,7 @@ const MPMAPS=[
   {k:'carentan',n:'Carentan',d:'A Norman market town on the marshes, hedgerows outside it',amp:2,ground:'grass',trees:'oak',ntree:450,town:'town',nh:58,hedges:1,tr:[-300]},
   {k:'stlo',n:'Saint-Lô',d:'The capital of the ruins: a bombed town on its hill',amp:8,ground:'mud',trees:'dead',ntree:300,town:'ruins',nh:70,tr:[-300,260]},
   {k:'aachen',n:'Aachen',d:'The first German city: blocks of tall ruined houses',amp:3,ground:'city',trees:'dead',ntree:160,town:'city',nh:118,tr:[-320]},
-  {k:'front',base:'normandy',n:'Frontline · Normandy',d:'Six objectives in a line. The Americans attack, the Germans hold their trenches; whoever stalls falls back and defends',amp:6,ground:'grass',trees:'oak',ntree:700,hedges:1,farms:4,tr:[-46,-161,-273,273],front:1}];
+  {k:'front',base:'normandy',n:'Frontline · Normandy',d:'Six objectives in a line. The Americans attack, the Germans hold their trenches; whoever stalls falls back and defends',amp:6,ground:'grass',trees:'oak',ntree:700,hedges:1,farms:4,tr:[-46,-161,-273,46,161,273],front:1}];
 function mpRng(s){let x=(s>>>0)||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
 function mpPts(){return MPM.pts;}
 // ---- terrain
@@ -7536,7 +7536,7 @@ function mpSpawnY(sp){return sp[2];}
 function mpTrench(x,z){let best=0;for(const T of MPTG){if(x<T.x0||x>T.x1||z<T.z0||z>T.z1)continue;const fx=(x-T.x0)/.25,fz=(z-T.z0)/.25,i=Math.min(T.nx-2,fx|0),j=Math.min(T.nz-2,fz|0),u=fx-i,v=fz-j,g=T.g,n=T.nx;
   const d=((g[j*n+i]*(1-u)+g[j*n+i+1]*u)*(1-v)+(g[(j+1)*n+i]*(1-u)+g[(j+1)*n+i+1]*u)*v)*(T.dep||TRDC);if(d>best)best=d;}return best;}
 function mpY(x,z){if(z>285&&DDB.boats.length&&MPM&&MPM.dday){const g=mpYg(x,z),b=ddSurfY(x,z);return b!=null&&b>g?b:g;}return mpYg(x,z);}
-function mpYg(x,z){const y=mpY0(x,z)-mpTrench(x,z)-(MPDIGG.size?mpDigD(x,z):0),M=MPM;if(M&&M.hgrid){const L=M.hgrid.get(((x+300)/16|0)*1000+((z+600)/16|0));if(L)for(const h of L)if(Math.abs(x-h.x)<h.w/2-.15&&Math.abs(z-h.z)<h.d/2-.15)return Math.max(y,h.y);}return y;}
+function mpYg(x,z){const y=mpY0(x,z)-mpTrench(x,z)-(MPDIGG.size?mpDigD(x,z):0),M=MPM;if(MPFLR.length){const f=mpFloorAt(x,z,FLOORY);if(f>-1e8)return Math.max(y,f);}if(M&&M.hgrid){const L=M.hgrid.get(((x+300)/16|0)*1000+((z+600)/16|0));if(L)for(const h of L)if(Math.abs(x-h.x)<h.w/2-.15&&Math.abs(z-h.z)<h.d/2-.15)return Math.max(y,h.y);}return y;}
 function mpGroundCol(x,z,c){const M=MPM,g=M.ground;
   if(g==='snow'){c.setHex(0xe8edf2);const n=Math.sin(x*.09)*Math.sin(z*.07);if(n>.55)c.setHex(0xcfd6dc);if(mpTrench(x,z)>.2)c.setHex(0x7a6e60);}
   else if(g==='forest'){c.setHex([0x4a4630,0x55502f,0x3f4a2c,0x5a4a32][((Math.floor(x/9)*7+Math.floor(z/9)*3)&3)]);}
@@ -7548,7 +7548,7 @@ function mpGroundCol(x,z,c){const M=MPM,g=M.ground;
   if(M.town&&g!=='snow'&&M.streetL&&Math.hypot(x-M.tc[0],z-M.tc[1])<M.trad+4&&M.streetL.some(l=>plDist(l,x,z)<4))c.setHex(0x8a8476);}
 // ---- the world
 function mpClearWorld(){while(MPWG.children.length){const o=MPWG.children[0];MPWG.remove(o);o.traverse&&o.traverse(m=>{if(m.geometry)m.geometry.dispose();});}
-  MPW_COV.length=0;MPW_SOL.length=0;MP_LIST.length=0;MPTG=[];DOB=[];DOBP={};DWIRE=[];}
+  MPW_COV.length=0;MPW_SOL.length=0;MP_LIST.length=0;MPTG=[];DOB=[];DOBP={};DWIRE=[];MPFLR.length=0;H2L.length=0;}
 function mpMesh(geo,mat,o={}){const m=new THREE.Mesh(geo,mat);MPWG.add(m);if(o.cover)MPW_COV.push(m);if(o.solid)MPW_SOL.push(m);if(o.recv)m.receiveShadow=true;return m;}
 const MPTREES=(()=>{const blob=(r,c,x,y,z,sy)=>part(new THREE.IcosahedronGeometry(r,0),c,x,y,z,0,0,0,1,sy||.82,1);
   const pine=c=>merge([part(CY(.18,.3,4,6),0x4a3a2a,0,2,0),part(new THREE.ConeGeometry(2.3,3.6,7),c,0,4.2,0),part(new THREE.ConeGeometry(1.9,3.2,7),c,0,6,0),part(new THREE.ConeGeometry(1.4,2.8,7),c,0,7.7,0),part(new THREE.ConeGeometry(.9,2.2,7),c,0,9.2,0)]);
@@ -7577,14 +7577,15 @@ function mpBuildWorld(mapK,seed){
   else{M.pts=[[rn(-150,-80),rn(80,150)],[rn(-30,30),rn(-30,30)],[rn(80,150),rn(-150,-80)]];const[a,m]=M.pts;M.pts[2]=[2*m[0]-a[0],2*m[1]-a[1]];}// C mirrors A through B
   {const PN={normandy:['the farmstead','the chapel crossroads','the château gate'],dday:['the beach exit','Vierville village','the farm'],bulge:['the log bunker','the village church','the sawmill'],hurtgen:['the West Wall pillbox','the forester\'s lodge','the ruined chapel'],
     carentan:['the causeway bridge','the town square','the railway station'],stlo:['the cathedral ruins','the burnt-out corner','the station'],aachen:['the cathedral','the tram depot','the Hochbunker']}[M.k]||[];
-  if(M.front){const FN=['the American command post','the farm','the crossroads village','the forward trench','the château','the German command bunker'];
-    M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'FEDABC'[i],nm:FN[i],own:i<3?1:-1,p:i<3?1:-1,r:i===0||i===5?20:16,final:i===0||i===5}));}
+  if(M.front){const FN=['the American command post','the farm compound','the crossroads','the two-storey house','the village square','the German command bunker'];
+    M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'FEDABC'[i],nm:FN[i],own:i<3?1:-1,p:i<3?1:-1,r:i===0||i===5?20:16,final:i===0||i===5,kind:['hq','farm','cross','house','square','hq'][i],nofort:i===1||i===3||i===4,tz:[273,161,46,-46,-161,-273][i]}));}
   else M.pts=M.pts.map((p,i)=>({x:p[0],z:p[1],n:'ABC'[i],nm:PN[i]||'',own:M.dday?-1:0,p:M.dday?-1:0}));}
   // a fair fight: both spawns sit the same distance from B, mirrored through it, so neither side reaches the middle first
   if(!M.dday&&!M.front){const m=M.pts[1],D=405-Math.abs(m.z),us=M.spawns[0];us[0]=m.x+us[0]*.6;us[1]=m.z+D;M.spawns[1][0]=2*m.x-us[0];M.spawns[1][1]=m.z-D;for(const q of M.spawns)q[2]=mpY0(q[0],q[1]);}
   // roads: one long road from spawn to spawn, a cross road
   {const a=[],b=[];for(let z=M.dday?100:440;z>=-440;z-=40)a.push([M.spawns[0][0]*sstep(-440,440,z)+M.spawns[1][0]*(1-sstep(-440,440,z))+18*Math.sin(z*.012),z]);M.roads.push(a);
-   for(let x=-260;x<=260;x+=40)b.push([x,M.pts[1].z+14+10*Math.sin(x*.02)]);if(!M.dday)M.roads.push(b);}
+   if(M.front){const D_=M.pts[2],B_=M.pts[4];for(let x=-260;x<=260;x+=40)b.push([x,D_.z+6*Math.sin(x*.02)*(Math.abs(x-D_.x)>40?1:0)]);M.roads.push(b,[[D_.x,D_.z-110],[D_.x,D_.z+110]],[[B_.x-100,B_.z],[B_.x+100,B_.z]]);}
+   else{for(let x=-260;x<=260;x+=40)b.push([x,M.pts[1].z+14+10*Math.sin(x*.02)]);if(!M.dday)M.roads.push(b);}}
   // town layout
   const C=MP_LIST,box=(x0,x1,z0,z1)=>C.push({t:'b',x0,x1,z0,z1});
   const freeOf=(x,z,r)=>!M.houses.some(h=>Math.abs(h.x-x)<h.w/2+r&&Math.abs(h.z-z)<h.d/2+r);
@@ -7605,6 +7606,13 @@ function mpBuildWorld(mapK,seed){
       const h={x,z,w:rn(8,11),d:rn(6.5,8.5),h:rn(4.6,6),ruin:R()<.25,barn:false};if(freeOf(x,z,2))M.houses.push(h);}
     {const h={x:B.x+34,z:B.z-30,w:9,d:16,h:9,church:1};if(freeOf(h.x,h.z,1))M.houses.push(h);}}
   if(M.farms||M.dday){const nF=M.dday?3:M.farms;for(let f=0;f<nF;f++){const fx=M.dday?rn(-200,200):rn(-210,210),fz=M.dday?rn(-410,-250):rn(-330,330);for(let k=0;k<3;k++){const h={x:fx+rn(-14,14),z:fz+rn(-12,12),w:rn(7,12),d:rn(6,9),h:rn(4.4,6),barn:k===1,ruin:R()<(M.dday?.4:.15)};if(freeOf(h.x,h.z,3)&&!M.pts.some(p=>Math.hypot(p.x-h.x,p.z-h.z)<14))M.houses.push(h);}}}
+  if(M.front){const road7=(x,z,r)=>M.roads.some(rd=>plDist(rd,x,z)<r);
+    {const B_=M.pts[4];for(let k=0;k<10;k++){const a=k/10*TAU+.3,r=rn(18,22),x=B_.x+Math.sin(a)*r,z=B_.z+Math.cos(a)*r,ax=Math.abs(Math.sin(a))>.7;
+      const h={x,z,w:ax?rn(6.5,8):rn(8,10.5),d:ax?rn(8,10.5):rn(6.5,8),h:rn(4.8,6),ruin:R()<.2,barn:false};if(!road7(x,z,Math.max(h.w,h.d)/2+3.5)&&freeOf(x,z,2.5))M.houses.push(h);}}
+    {const D_=M.pts[2];for(const[sx,sz]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const x=D_.x+sx*13.5,z=D_.z+sz*13.5,h={x,z,w:rn(7.5,9.5),d:rn(6.5,8),h:rn(4.6,5.6),ruin:R()<.3,barn:R()<.25};if(!road7(x,z,5)&&freeOf(x,z,2))M.houses.push(h);}}
+    {const E_=M.pts[1];for(const h of[{x:E_.x,z:E_.z-14,w:11,d:7,h:5.4},{x:E_.x+14,z:E_.z+1,w:7.5,d:12,h:6,barn:true},{x:E_.x-13,z:E_.z+6,w:7,d:6,h:4.4,barn:true}]){if(freeOf(h.x,h.z,2)&&!road7(h.x,h.z,6))M.houses.push(h);}
+      // the courtyard wall, a gate toward each road
+      const yard=[[-19,-19,19,-19],[19,-19,19,19],[19,19,-19,19],[-19,19,-19,-19]];M.yard=[];for(const[ax,az,bx,bz]of yard){const n=Math.floor(Math.hypot(bx-ax,bz-az)/2.2);for(let i=0;i<n;i++){const u=(i+.5)/n;if(Math.abs(u-.5)<.12)continue;const x=E_.x+ax+(bx-ax)*u,z=E_.z+az+(bz-az)*u;if(freeOf(x,z,1.2)&&!road7(x,z,4))M.yard.push([x,z,ax===bx]);}}}}
   // trenches: long zig-zag lines across the whole map
   const TL=[];M.face=[];
   if(M.dday){// the German line on top of the bluff (they spawn in it), communication trenches back, and a second line further in
@@ -7700,20 +7708,13 @@ function mpBuildWorld(mapK,seed){
   M.mounts=M.mounts||[];
   {const L=[],sbC=M.snow?0x9c9888:0x8a7d5c,sbC2=M.snow?0x8f8b7c:0x7f7354,top=M.snow?0xe4e9ec:0x857856;
    const bag=(x,z,yaw,lay)=>{const y=mpY(x,z);for(let l=0;l<lay;l++)L.push(part(BX(.58,.22,.34),l%2?sbC2:sbC,x,y+.11+l*.21,z,0,yaw+(l%2?.08:-.04),0));if(M.snow)L.push(part(BX(.6,.05,.36),top,x,y+.05+lay*.21,z,0,yaw,0));};
-   for(const p of M.pts){const r=9.4;
+   for(const p of M.pts){const r=9.4;if(p.nofort)continue;
      for(let k=0;k<4;k++){const a0=k*Math.PI/2,span=Math.PI/4-.24,n=Math.ceil(span*2*r/.56);
        for(let i=0;i<=n;i++){const a=a0-span+2*span*i/n,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(!freeOf(x,z,.4))continue;
          const mid=Math.abs(a-a0)<.17;bag(x,z,a,mid?3:4);if(i%2===0){box(x-.42,x+.42,z-.42,z+.42);C[C.length-1].low=mid?.68:.88;}}
        // the MG nest: tripod MG 42 just inside the wall, pointing out
        const mx=p.x+Math.sin(a0)*(r-1),mz=p.z+Math.cos(a0)*(r-1),gy=mpY(mx,mz),yaw0=a0+Math.PI;if(!freeOf(mx,mz,.6))continue;
-       if(M.front&&M.pts.indexOf(p)<3){const grp=new THREE.Group();grp.position.set(mx,gy,mz);const tm=new THREE.Mesh(M3TRI_G,VC);tm.position.y=1.02;tm.rotation.y=yaw0;grp.add(tm);
-         const piv=new THREE.Group();piv.rotation.order='YXZ';piv.position.set(0,1.02,0);piv.rotation.y=yaw0;grp.add(piv);piv.add(new THREE.Mesh(M2HB_G,VC));grp.traverse(o=>{o.userData.m2=true;});MPWG.add(grp);
-         M.mounts.push({x:mx,z:mz,grp,piv,yaw0,cd:0,rl:0,cur:100,belt:100,rate:.085,rlT:6,name:'M2 BROWNING .50',bk:.85,eye:1.2,sight:[.165,.5],mz:1.42,mzY:.03});continue;}
-       const tri=merge([part(CY(.02,.02,.95,6),0x2a2b2c,0,.48,-.32,.62,0,0),part(CY(.02,.02,.95,6),0x2a2b2c,-.3,.42,.2,-.5,0,.55),part(CY(.02,.02,.95,6),0x2a2b2c,.3,.42,.2,-.5,0,-.55),part(RBX(.16,.1,.34,.02),0x2a2b2c,0,.93,0)]);
-       const grp=new THREE.Group();grp.position.set(mx,gy,mz);const tm=new THREE.Mesh(tri,VC);tm.rotation.y=yaw0;grp.add(tm);
-       const piv=new THREE.Group();piv.rotation.order='YXZ';piv.position.set(0,1.02,0);piv.rotation.y=yaw0;grp.add(piv);const gm=new THREE.Mesh(WG.mg42,VC);gm.position.set(0,-.06,.25);piv.add(gm);
-       grp.traverse(o=>{o.userData.m2=true;});MPWG.add(grp);
-       M.mounts.push({x:mx,z:mz,grp,piv,yaw0,cd:0,rl:0,cur:250,belt:250,rate:.05,rlT:5,mg42:true,name:'MG 42',sight:[.01,.36]});}
+       mkMount(M,mx,mz,gy,yaw0,M.front?p:null);}
      // ammo crates and a low sandbag traverse inside
      for(const[a,d]of[[.8,4.6],[3.9,4.3]]){const x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d,y=mpY(x,z);if(!freeOf(x,z,1))continue;
        L.push(part(BX(1.1,.55,.7),0x5b4a2e,x,y+.28,z,0,a,0),part(BX(1.1,.55,.7),0x67542f,x+.1,y+.83,z,0,a+.2,0),part(BX(.9,.45,.6),0x4e5a3a,x-.9*Math.cos(a),y+.23,z+.9*Math.sin(a),0,a,0));box(x-1,x+1,z-1,z+1);}
@@ -7813,10 +7814,10 @@ function mpBuildWorld(mapK,seed){
    const deHQ=(o)=>{const{put,col}=o;put(BX(11,3.4,8),CON,0,1.7,0);put(BX(11.8,.7,8.8),CON2,0,3.75,0);for(const[x,z,w,d]of[[-3,1,3,2.5],[2.5,-1.5,2.6,2],[3.5,2.2,2.2,1.8]])put(BX(w,.04,d),0x5a6a40,x,4.12,z);
      put(BX(2,2.5,.5),CON2,-2.6,1.25,-4.2);put(BX(1.4,2.1,.1),0x3a3d36,-2.6,1.05,-4.47);put(BX(3.2,.38,.1),DK,2.2,2.6,-4.02);put(CY(.08,.08,1.3,8),0x3a3a36,3.2,4.75,1);put(CY(.03,.04,6,6),0x3a3a36,-4.5,7,2.6);
      put(CY(.22,.22,1,8),CON2,0,4.5,2.5);put(CY(1,1.1,.5,12),CON,4,.25,-6.5);put(CY(.7,.7,.52,12),DK,4,.27,-6.5);col(0,0,5.5,4);col(-2.6,-4.2,1,.25);col(4,-6.5,1.1,1.1,.55);};
-   const B=M.front?[usCP,barn,o=>chapel(o,false,true),logBunker,dovecote,deHQ]:{normandy:[barn,o=>chapel(o,false,true),dovecote],bulge:[logBunker,o=>chapel(o,false,true),sawmill],hurtgen:[pillbox,cabin,o=>chapel(o,true)],
+   const B=M.front?[usCP,null,o=>chapel(o,false,true),null,null,deHQ]:{normandy:[barn,o=>chapel(o,false,true),dovecote],bulge:[logBunker,o=>chapel(o,false,true),sawmill],hurtgen:[pillbox,cabin,o=>chapel(o,true)],
      carentan:[bridge,fountain,o=>station(o,false)],stlo:[o=>facade(o,true),o=>facade(o,false),o=>station(o,true)],aachen:[octagon,tram,hochbunker]}[M.k];
-   const SZ=M.front?[8,9,8,6,8,10]:{normandy:[9,8,8],bulge:[6,8,7],hurtgen:[5,6,8],carentan:[7,4,12],stlo:[10,9,12],aachen:[16,7,10]}[M.k];
-   if(B)M.pts.forEach((p,i)=>{const r=SZ[i];let best=null;
+   const SZ=M.front?[8,0,8,0,0,10]:{normandy:[9,8,8],bulge:[6,8,7],hurtgen:[5,6,8],carentan:[7,4,12],stlo:[10,9,12],aachen:[16,7,10]}[M.k];
+   if(B)M.pts.forEach((p,i)=>{if(!B[i])return;const r=SZ[i];let best=null;
      for(const d of[r+13,r+16,r+20,r+25,r+31])for(let k=0;k<16&&!best;k++){const an=k*TAU/16+(i*.7),x=p.x+Math.sin(an)*d,z=p.z+Math.cos(an)*d;
        if(Math.abs(x)>235-r||Math.abs(z)>410-r)continue;if(M.spawns.some(s=>Math.hypot(s[0]-x,s[1]-z)<r+30))continue;if(mpTrench(x,z)>0)continue;
        let okk=true;for(let j=0;j<8&&okk;j++){const a2=j*TAU/8,qx=x+Math.sin(a2)*r,qz=z+Math.cos(a2)*r;if(!freeOf(qx,qz,1.2)||mpTrench(qx,qz)>0)okk=false;}if(!okk||!freeOf(x,z,r*.7))continue;
@@ -7824,6 +7825,18 @@ function mpBuildWorld(mapK,seed){
      if(!best)return;p.lm=best;B[i](mk(best[0],best[1],best[2]));});
    // the strongholds get more: two bunkers each side of the command post, guns facing the way the enemy comes
    if(M.front){const addAt=(p,dx,dz,a,fn,r)=>{const x=p.x+dx,z=p.z+dz;if(Math.abs(x)>235||mpTrench(x,z)>0)return false;for(let j=0;j<8;j++){const a2=j*TAU/8;if(!freeOf(x+Math.sin(a2)*r,z+Math.cos(a2)*r,1)||mpTrench(x+Math.sin(a2)*r,z+Math.cos(a2)*r)>0)return false;}if(Math.hypot(p.lm?p.lm[0]-x:99,p.lm?p.lm[1]-z:99)<r+11)return false;if(M.roads.some(rd=>plDist(rd,x,z)<r+2))return false;fn(mk(x,z,a));(M.frB||(M.frB=[])).push([x,z]);return true;};
+     // A: the two-storey house sits on the objective; its upstairs MG looks toward the Americans
+     {const A=M.pts[3];A.h2=mpHouse2(M,C,A.x,A.z,M.spawns[0][1]);mkMount(M,A.h2.mg[0],A.h2.mg[1],A.h2.y1,A.h2.mgYaw,A);M.mounts[M.mounts.length-1].gy=A.h2.y1;}
+     // B: the fountain in the middle of the square
+     {const B_=M.pts[4];fountain(mk(B_.x,B_.z,0));}
+     // E: the farm courtyard wall
+     {const L2=[];for(const[x,z,alongZ]of M.yard||[]){const y=mpY0(x,z);L2.push(part(BX(alongZ?.6:2.25,1.05,alongZ?2.25:.6),[0x8c8478,0x9a8e78,0x7e766a][(Math.abs(x*3+z)|0)%3],x,y+.5,z),part(BX(alongZ?.7:2.3,.12,alongZ?2.3:.7),0x6e665a,x,y+1.08,z));
+       const c={t:'b',x0:x-(alongZ?.3:1.12),x1:x+(alongZ?.3:1.12),z0:z-(alongZ?1.12:.3),z1:z+(alongZ?1.12:.3),low:1.0};C.push(c);}if(L2.length)mpMesh(merge(L2),VC,{cover:true,solid:true});}
+     // MG nests on the trench line in front of the objectives that have no sandbag fort: a horseshoe of sandbags just behind the trench
+     for(const p of M.pts){if(!p.nofort||!p.tz)continue;const de=p.tz<0,zb=p.tz+(de?-6.5:6.5),z=zb+(de?-4:4),yaw0=de?Math.PI:0;let made=0;
+       for(const dx of[-11,11,-17,17,-6,6,-23,23]){if(made>=2)break;const x=p.x+dx;if(Math.abs(x)>230||!freeOf(x,z,1.6)||mpTrench(x,z)>0||M.roads.some(rd=>plDist(rd,x,z)<4))continue;
+         const Ls=[],y=mpY0(x,z);for(let i=-3;i<=3;i++){const a=i*.42,bx=x+Math.sin(a+yaw0+Math.PI)*1.6,bz=z+Math.cos(a+yaw0+Math.PI)*1.6;for(let l=0;l<3;l++)Ls.push(part(BX(.58,.22,.34),l%2?0x7f7354:0x8a7d5c,bx,mpY0(bx,bz)+.11+l*.21,bz,0,a+yaw0,0));
+           const c={t:'b',x0:bx-.35,x1:bx+.35,z0:bz-.35,z1:bz+.35,low:.66};C.push(c);}mpMesh(merge(Ls),VC,{cover:true,solid:true});mkMount(M,x,z,y,yaw0,p);made++;}}
      const G5=M.pts[5],U0=M.pts[0];for(const sx of[-1,1]){for(const[dx,dz]of[[27,6],[30,0],[24,-6],[33,10]])if(addAt(G5,sx*dx,dz,Math.PI,pillbox,5))break;for(const[dx,dz]of[[27,-6],[30,0],[24,6],[33,-10]])if(addAt(U0,sx*dx,dz,0,usBunker,4))break;}}
    for(let i=0;i<LM.length;i+=900)mpMesh(merge(LM.slice(i,i+900)),VC,{cover:true,solid:true});}
   // ---- scattered cover: crates, low walls, wrecked trucks, hay, logs, rubble, shell craters (denser around the objectives)
@@ -7947,7 +7960,7 @@ function mpSolName(s){if(s.lead&&MPG&&s.lead===MPG.me.peer&&typeof sqName==='fun
   return RANKN[t][(h>>3)%3]+' '+FIRST[t][h%FIRST[t].length]+' '+LAST[t][(h>>5)%LAST[t].length];}
 // the men who fell here before the battle began: real soldiers of both sides, in the poses a man falls in, without blood
 function mpDecorBodies(){const G=MPG;if(!G||G.train||!MPFALLEN.length)return;const bd=bloodDecal;bloodDecal=function(){};let n=0;
-  try{for(const[x,z,team,sd]of MPFALLEN){const F=mpFac(team),FM=F['f'+(sd%NRAND)];if(F.used>=F.cap-60)continue;const L=MPW[team],w=L[sd%L.length];
+  try{for(const[x,z,team,sd]of MPFALLEN.slice(0,24)){const F=mpFac(team),FM=F['f'+(sd%NRAND)];if(F.used>=F.cap-60)continue;const L=MPW[team],w=L[sd%L.length];
     const r=newRig(F,w);Object.assign(r,{x,z,y:mpY(x,z),yaw:(sd%628)/100,team,mpId:-1-n,life:sd,mpW:w,alive:true,hs:null,st:'mp'});
     r.lastHit={t:gameTime,p:sd%4,front:sd%3>0};killRig(r,'shot');for(let k=0;k<240&&!(r.settled||r.landed);k++){r.dT+=.05;deathAnim(r,.05);}
     r.y=mpDeadY(r);r.sleep=false;writeRig(r);MPCORPSE.push({F,i:r.i,fv:r.fv,fi:r.fi,x:r.x,y:r.y,z:r.z,team,name:mpSolName(r),t0:-1e6,r:Object.assign({},r),decor:1});n++;}}
@@ -7981,7 +7994,7 @@ function mpEntities(){const G=MPG;const E={us:[],de:[]};
 function mpLOS(x1,y1,z1,x2,y2,z2,tall){const d=Math.hypot(x2-x1,z2-z1),n=Math.ceil(d/3.5);
   for(let i=1;i<n;i++){const u=i/n,x=x1+(x2-x1)*u,y=y1+(y2-y1)*u,z=z1+(z2-z1)*u;if(mpY0(x,z)>y-.25)return false;
     const cl=CB_GRID?CB_GRID.get(((x+300)/16|0)*1000+((z+600)/16|0)):null;if(cl)for(const c of cl){if(c.t==='b'&&!c.hw&&!(tall&&c.hedge&&y>2.2+mpY0(x,z))&&x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1)return false;}}
-  if(SMOKES.length&&mpSmokeBlocks(x1,y1,z1,x2,y2,z2))return false;
+  if(SMOKES.length&&mpSmokeBlocks(x1,y1,z1,x2,y2,z2))return false;if(H2L.length&&h2Block(x1,y1,z1,x2,y2,z2))return false;
   return !mpHouseBlock(x1,y1,z1,x2,y2,z2);}
 function mpThink(s){if(s.inTank!=null||s.board||s.unb)return;const G=MPG,M=MPM,foes=G.E[s.team==='us'?'de':'us'];let best=null,bd=165;
   for(const e of foes){const d=Math.abs(e.x-s.x)+Math.abs(e.z-s.z);if(d<bd*1.4){const dd=Math.hypot(e.x-s.x,e.z-s.z);if(dd<bd){bd=dd;best=e;}}}
@@ -8073,11 +8086,11 @@ function mpAI(dt){const G=MPG;G.entT-=dt;if(G.entT<=0){G.entT=.25;mpEntities();}
     if(eng&&s.hold>0&&!(s.charge>0)){s.hold-=dt;s.run=lerp(s.run,0,dt*8);s.cr=lerp(s.cr,s.crW||0,dt*5);s.aim=lerp(s.aim,1,dt*6);}
     else{const ox=s.x,oz=s.z,yw=s.yaw,gx=s.tx,gz=s.tz;{let oi=-1;if(s.lead){const c=SQCMD.get(s.lead);if(c&&c.c==='def')oi='ABC'.indexOf(c.k);}else if(s.obj!=null)oi=s.obj;
         const P0=oi>=0&&MPM.pts[oi];if(P0&&Math.hypot(P0.x-s.x,P0.z-s.z)>16&&Math.hypot(gx-P0.x,gz-P0.z)<22)navFlow(s,oi);}
-      CCAI=true;CCHOP=0;navSteer(s,dt,G);moveTo(s,dt,s.spd*((MPBLD.size||DWIRE.length)&&inWire(s.x,s.z)?.45:1)*(s.hopT>0?.75:1));s.tx=gx;s.tz=gz;navSeparate(s,G);[s.x,s.z]=cobraCollide(ox,oz,s.x,s.z,.3);CCAI=false;
+      CCAI=true;CCHOP=0;CCY=s.y;navSteer(s,dt,G);moveTo(s,dt,s.spd*((MPBLD.size||DWIRE.length)&&inWire(s.x,s.z)?.45:1)*(s.hopT>0?.75:1));s.tx=gx;s.tz=gz;navSeparate(s,G);[s.x,s.z]=cobraCollide(ox,oz,s.x,s.z,.3);CCAI=false;CCY=-1e9;
       if(CCHOP&&!(s.hopT>0)){s.hopT=.5;s.hopH=Math.min(.9,CCHOP*.85);}if(eng){s.yaw=yw;s.aim=lerp(s.aim,1,dt*6);}else s.aim=lerp(s.aim,0,dt*4);
       // stuck: barely moving although the goal is still away -> stop, look again for a route (a gap, a door, the end of the wall)
       if(Math.hypot(s.x-ox,s.z-oz)<s.spd*dt*.3&&Math.hypot(s.tx-s.x,s.tz-s.z)>2){s.stuck=(s.stuck||0)+dt;if(s.stuck>.8){s.stuck=0;s.wp=null;s.navT=0;s.navStuck=(s.navStuck||0)+1;if(s.navStuck>4){s.navStuck=0;navGiveUp(s);}}}else if(s.stuck)s.stuck=Math.max(0,s.stuck-dt);}
-    s.y=mpY(s.x,s.z);if(s.hopT>0){s.hopT-=dt;s.y+=Math.sin(clamp(1-s.hopT/.5,0,1)*Math.PI)*s.hopH;}writeRig(s);}
+    FLOORY=s.y;s.y=mpY(s.x,s.z);FLOORY=-1e9;if(s.hopT>0){s.hopT-=dt;s.y+=Math.sin(clamp(1-s.hopT/.5,0,1)*Math.PI)*s.hopH;}writeRig(s);}
   // capture points
   G.capT-=dt;if(G.capT<=0){const ct=.5;G.capT=ct;const all=[...G.E.us.map(e=>['us',e]),...G.E.de.map(e=>['de',e])];
     if(MPM.front){frTick(ct,all);return;}
@@ -8760,6 +8773,79 @@ function mpLitter(M,L,ok,rn,R){MPFALLEN.length=0;const put=(g,x,z,a,y)=>{const q
   for(const rd of M.roads)for(let i=1;i<rd.length;i++)if(R()<.55){const[ax,az]=rd[i-1],[bx,bz]=rd[i],t=R(),x=ax+(bx-ax)*t,z=az+(bz-az)*t,l=Math.hypot(bx-ax,bz-az)||1,s=R()<.5?-1:1,o=rn(4.5,7);
     const gx=x+(-(bz-az)/l)*o*s,gz=z+((bx-ax)/l)*o*s;if(free(gx,gz,.5)){spots.push([gx,gz]);gear(gx,gz,mpY0(gx,gz),rn(0,TAU),R()<.5);}}
   for(const p of M.pts)for(let k=0;k<8;k++){const a=rn(0,TAU),d=rn(15,40),x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d;if(free(x,z,.5)){spots.push([x,z]);gear(x,z,mpY0(x,z),rn(0,TAU),R()<.5);}}}
+// ---- a mounted MG on its tripod. In Frontline each position has both guns and shows the one of the side holding its objective:
+// an M2 Browning when the Americans hold it, an MG 42 when the Germans do.
+function mkMount(M,mx,mz,gy,yaw0,pt){M.mounts=M.mounts||[];const grp=new THREE.Group();grp.position.set(mx,gy,mz);
+  const tri=merge([part(CY(.02,.02,.95,6),0x2a2b2c,0,.48,-.32,.62,0,0),part(CY(.02,.02,.95,6),0x2a2b2c,-.3,.42,.2,-.5,0,.55),part(CY(.02,.02,.95,6),0x2a2b2c,.3,.42,.2,-.5,0,-.55),part(RBX(.16,.1,.34,.02),0x2a2b2c,0,.93,0)]);
+  const tm=new THREE.Mesh(tri,VC);tm.rotation.y=yaw0;grp.add(tm);const piv=new THREE.Group();piv.rotation.order='YXZ';piv.position.set(0,1.02,0);piv.rotation.y=yaw0;grp.add(piv);
+  const gm=new THREE.Mesh(WG.mg42,VC);gm.position.set(0,-.06,.25);piv.add(gm);const m={x:mx,z:mz,gy,grp,piv,yaw0,cd:0,rl:0,mgT:tm,mgG:gm,pt};
+  if(pt&&M2HB_G){const t2=new THREE.Mesh(M3TRI_G,VC);t2.position.y=1.02;t2.rotation.y=yaw0;grp.add(t2);const g2=new THREE.Mesh(M2HB_G,VC);piv.add(g2);m.m2T=t2;m.m2G=g2;}
+  grp.traverse(o=>{o.userData.m2=true;});MPWG.add(grp);M.mounts.push(m);mountKind(m,pt&&pt.own===1?'m2':'mg');return m;}
+function mountKind(m,k){if(m.kind===k)return;m.kind=k;const m2=k==='m2'&&!!m.m2G;if(m.m2G){m.m2G.visible=m.m2T.visible=m2;}m.mgG.visible=m.mgT.visible=!m2;
+  Object.assign(m,m2?{mg42:false,name:'M2 BROWNING .50',cur:100,belt:100,rate:.085,rlT:6,bk:.85,eye:1.2,sight:[.165,.5],mz:1.42,mzY:.03}:{mg42:true,name:'MG 42',cur:250,belt:250,rate:.05,rlT:5,bk:undefined,eye:undefined,sight:[.01,.36],mz:1.2,mzY:0});}
+function frMountSwap(){if(!MPM||!MPM.mounts)return;for(const m of MPM.mounts)if(m.pt&&!(P.mount===m))mountKind(m,m.pt.own===1?'m2':'mg');}
+// ===== floors above the ground (Play Online): the two-storey house you can climb =====
+// The ground is still one height per (x,z); on top of it sit floor surfaces. A surface counts only when it's no more than a step above
+// the feet of whoever is asking (FLOORY), so you stay downstairs until you walk up the stairs, and upstairs until you walk down them.
+// Colliders may carry ylim:[y0,y1] and then only stop feet between those heights (a door gap that is open downstairs and a wall upstairs).
+var MPFLR=[],FLOORY=-1e9,CCY=-1e9,H2L=[];
+function mpFloorAt(x,z,yh){let best=-1e9;for(const f of MPFLR){if(x<f.x0||x>f.x1||z<f.z0||z>f.z1)continue;const y=f.ramp?f.ya+(f.yb-f.ya)*clamp((x-f.x0)/(f.x1-f.x0),0,1):f.y;if((f.base||y<=yh+.6)&&y>best)best=y;}return best;}
+// a wall seen through the gaps in the upper floor? no: a shot between the floors crosses the slab
+function h2Block(x1,y1,z1,x2,y2,z2){for(const h of H2L){const s=h.y1-.12;if((y1-s)*(y2-s)>=0)continue;const u=(s-y1)/(y2-y1),x=x1+(x2-x1)*u,z=z1+(z2-z1)*u;if(x>h.x0&&x<h.x1&&z>h.z0&&z<h.z1)return true;}return false;}
+// the house: stone, two floors, slate roof, shutters, a door front and back, a straight stair along the back wall,
+// the upstairs windows sandbagged on the side the enemy comes from, an MG at the middle one
+function mpHouse2(M,C,cx,cz,enemyZ){const W=12,D=9,t=.3,H1=3.2,H2=3.1,WH=H1+H2,y0=Math.max(...[[0,0],[-6,-4.5],[6,-4.5],[-6,4.5],[6,4.5]].map(([a,b])=>mpY0(cx+a,cz+b)))+.12,y1=y0+H1;
+  const L=[],st=[0xbdb196,0xc4b99c,0xb3a68a][(Math.abs(cx)|0)%3],st2=0x9d917a,wood=0x4a3826,dark=0x15141a,shut=0x4d5a46,slate=0x4a4d55,fl=0x6a5034;
+  const P=(g,c,x,y,z,rx,ry,rz)=>L.push(part(g,c,cx+x,y0+y,cz+z,rx||0,ry||0,rz||0));
+  // a wall along x at z (or along z at x), with openings [u0,u1,v0,v1]; cut into full-height piers and the pieces above/below each opening
+  const wall=(axis,pos,len,ops)=>{ops=ops.slice().sort((a,b)=>a[0]-b[0]);let u=-len/2;const put=(u0,u1,v0,v1)=>{if(u1-u0<.01||v1-v0<.01)return;const m=(u0+u1)/2,l=u1-u0,h=v1-v0,y=(v0+v1)/2;
+      if(axis==='x')P(BX(l,h,t),st,m,y,pos);else P(BX(t,h,l),st,pos,y,m);};
+    for(const o of ops){put(u,o[0],0,WH);put(o[0],o[1],0,o[2]);put(o[0],o[1],o[3],WH);u=o[1];}put(u,len/2,0,WH);
+    // quoins and the string course between the floors
+    if(axis==='x')P(BX(len+.06,.16,t+.06),st2,0,H1,pos);else P(BX(t+.06,.16,len+.06),st2,pos,H1,0);};
+  const zf=-D/2+t/2,zb=D/2-t/2,xl=-W/2+t/2,xr=W/2-t/2;
+  const fd=[-.65,.65,0,2.2],bd=[2.5,3.7,0,2.2],win=(u,lvl)=>[u-.55,u+.55,lvl?H1+.9:1,lvl?H1+2.15:2.1];
+  const frontOps=[fd,win(-3.6,0),win(3.6,0),win(-3.6,1),win(0,1),win(3.6,1)],backOps=[bd,win(-3.6,0),win(0,0),win(-3.6,1),win(0,1),win(3.6,1)];
+  wall('x',zf,W,frontOps);wall('x',zb,W,backOps);wall('z',xl,D-2*t,[[-.5,.5,1,2.1],[-.5,.5,H1+.9,H1+2.15]]);wall('z',xr,D-2*t,[[-.5,.5,1,2.1],[-.5,.5,H1+.9,H1+2.15]]);
+  P(BX(W+.35,.5,D+.35),st2,0,-.18,0);for(const[x,z]of[[-W/2,-D/2],[W/2,-D/2],[-W/2,D/2],[W/2,D/2]])P(BX(.5,WH,.5),st2,x,WH/2,z);
+  // frames, sills and open shutters on every window; open door leaves
+  const decoX=(z,ops,s)=>{for(const o of ops){const m=(o[0]+o[1])/2,w=o[1]-o[0],door=o[2]===0;P(BX(w+.2,.1,.12),wood,m,o[3]+.05,z+s*.1);if(!door){P(BX(w+.25,.08,.32),st2,m,o[2]-.04,z+s*.12);P(BX(.5,o[3]-o[2],.05),shut,o[0]-.3,(o[2]+o[3])/2,z+s*.2,0,s*.25,0);P(BX(.5,o[3]-o[2],.05),shut,o[1]+.3,(o[2]+o[3])/2,z+s*.2,0,-s*.25,0);}
+      else P(BX(.08,2.1,w-.05),wood,o[0]+.05,1.05,z+s*(w/2-.1));}};
+  decoX(zf,frontOps,-1);decoX(zb,backOps,1);
+  // floors, the upper floor with its stairwell, the stair, a rail round the well
+  const zs0=D/2-t-1.35,zs1=D/2-t,xs0=-W/2+t+.25,xs1=.1;
+  P(BX(W-2*t,.1,D-2*t),fl,0,.05,0);
+  P(BX(W-2*t,.25,zs0-(-D/2+t)),fl,0,H1-.125,(zs0+(-D/2+t))/2);P(BX(W/2-t-xs1,.25,zs1-zs0),fl,(xs1+W/2-t)/2,H1-.125,(zs0+zs1)/2);P(BX(xs0-(-W/2+t),.25,zs1-zs0),fl,(xs0+(-W/2+t))/2,H1-.125,(zs0+zs1)/2);
+  for(let x=-W/2+t+.3;x<W/2-t;x+=1.1)P(BX(.16,.2,D-2*t),wood,x,H1-.34,0);// joists
+  const n=15;for(let i=0;i<n;i++){const u0=xs0+(xs1-xs0)*i/n,u1=xs0+(xs1-xs0)*(i+1)/n,h=H1*(i+1)/n;P(BX(u1-u0+.02,.1,zs1-zs0),wood,(u0+u1)/2,h-.05,(zs0+zs1)/2);P(BX(u1-u0+.02,h-.1,.08),0x3a2c1e,(u0+u1)/2,(h-.1)/2,zs0+.04);}
+  for(let i=0;i<=6;i++){const x=xs0+(xs1-xs0)*i/6;P(BX(.06,1,.06),wood,x,H1*i/6+.5,zs0-.02);}
+  P(BX(Math.hypot(xs1-xs0,H1),.06,.08),wood,(xs0+xs1)/2,H1/2+1,zs0-.02,0,0,Math.atan2(H1,xs1-xs0));
+  for(let x=xs0;x<=xs1;x+=.9)P(BX(.06,1,.06),wood,x,H1+.5,zs0-.06);P(BX(xs1-xs0,.06,.08),wood,(xs0+xs1)/2,H1+1,zs0-.06);
+  // the roof: a slate gable over the upper walls, gable ends in stone, a chimney
+  {const prism=(len,hy,hz)=>{let g=new THREE.CylinderGeometry(1,1,1,3).toNonIndexed();g.rotateX(-Math.PI/2);g.rotateY(Math.PI/2);g.scale(len,hy,hz);g.computeVertexNormals();return g;};const sy=1.9;
+    L.push(part(prism(W-.1,sy,(D+.9)/1.732),slate,cx,y0+WH+.5*sy-.02,cz));L.push(part(prism(W+.04,sy*.9,(D-.05)/1.732),st,cx,y0+WH+.5*sy*.9-.02,cz));
+    P(BX(W+.7,.12,.3),0x3a3c44,0,WH+1.5*sy-.05,0);P(BX(.9,2.6,.9),st2,-W/2+1.4,WH+1.6,1.2);P(BX(1.05,.15,1.05),0x8a8070,-W/2+1.4,WH+2.95,1.2);}
+  // inside: a table and benches, a dresser, a hearth downstairs; beds and a wardrobe upstairs; the ground-floor partition stays open
+  P(BX(1.8,.08,.9),wood,2.6,.78,-1.2);for(const s of[-1,1])P(BX(1.7,.08,.3),wood,2.6,.45,-1.2+s*.75);P(BX(1.6,1.9,.45),0x5a4430,-W/2+t+.25,.95,-2.2);P(BX(1.6,1.2,.6),0x6a6258,W/2-t-.3,.6,1.6);P(BX(1.2,.7,.4),dark,W/2-t-.2,.45,1.6);
+  P(BX(1.9,.5,1),0x8a7a62,4.2,H1+.25,-2.6);P(BX(1.9,.18,1),0xd8d0c0,4.2,H1+.55,-2.6);P(BX(1.2,2,.55),0x5a4430,-W/2+t+.35,H1+1,-2.8);
+  // sandbags in the upstairs windows on the enemy's side, and the MG behind the middle one
+  const ez=Math.sign(enemyZ-cz)||1,wz=ez<0?zf:zb,ops=(ez<0?frontOps:backOps).filter(o=>o[2]>H1);
+  for(const o of ops){P(BX((o[1]-o[0])+.1,.22,.36),0x8a7d5c,(o[0]+o[1])/2,o[2]+.11,wz);P(BX((o[1]-o[0])*.6,.2,.34),0x7f7354,(o[0]+o[1])/2-.1,o[2]+.32,wz);}
+  // colliders: the walls (door gaps open downstairs, closed upstairs), the rail round the stairwell upstairs, the side of the stair downstairs
+  const bx=(x0,x1,z0,z1,o)=>{const c=Object.assign({t:'b',x0:cx+x0,x1:cx+x1,z0:cz+z0,z1:cz+z1,hw:true},o||{});C.push(c);return c;};
+  const walls=(z,gap)=>{bx(-W/2,gap[0],z-t/2,z+t/2);bx(gap[1],W/2,z-t/2,z+t/2);bx(gap[0],gap[1],z-t/2,z+t/2,{ylim:[y0+1.6,1e9]});};
+  walls(zf,fd);walls(zb,bd);bx(-W/2,-W/2+t,-D/2,D/2);bx(W/2-t,W/2,-D/2,D/2);
+  bx(xs0+1.2,xs1,zs0-.12,zs0,{ylim:[-1e9,y0+.55]});bx(xs0-.05,xs1,zs0-.16,zs0-.02,{ylim:[y1-.35,1e9]});bx(xs0-.3,xs0,zs0,zs1,{ylim:[y1-.35,1e9]});
+  // floor surfaces
+  const F=(x0,x1,z0,z1,o)=>MPFLR.push(Object.assign({x0:cx+x0,x1:cx+x1,z0:cz+z0,z1:cz+z1},o));
+  F(-W/2+t,W/2-t,-D/2+t,D/2-t,{y:y0,base:true});F(-W/2+t,W/2-t,-D/2+t,zs0,{y:y1});F(xs1,W/2-t,zs0,zs1,{y:y1});F(-W/2+t,xs0,zs0,zs1,{y:y1});
+  F(xs0,xs1,zs0,zs1,{ramp:'x',ya:y0,yb:y1});
+  // fallback on the door steps so the floor edge isn't a ledge
+  F(fd[0],fd[1],-D/2-.6,-D/2+t,{y:y0,base:true});F(bd[0],bd[1],D/2-t,D/2+.6,{y:y0,base:true});
+  const g=merge(L);const mesh=mpMesh(g,VC,{cover:true,solid:true});
+  const h={x0:cx-W/2,x1:cx+W/2,z0:cz-D/2,z1:cz+D/2,y0,y1,cx,cz,W,D,
+    up:{foot:[cx+xs0+.3,cz+(zs0+zs1)/2],top:[cx+xs1+.7,cz+(zs0+zs1)/2]},win:ops.map(o=>[cx+(o[0]+o[1])/2,cz+wz-ez*1.1]),mg:[cx,cz+wz-ez*1.1],mgYaw:ez<0?0:Math.PI};
+  H2L.push(h);return h;}
 // ===== FRONTLINE (Play Online): six objectives in a line, attack and defence in turns =====
 // pts[0..5] run from the American base (south, +z) to the German base (north, -z):
 //   0 F the American command post (US stronghold) · 1 E · 2 D   |   3 A · 4 B · 5 C the German command bunker (German stronghold)
@@ -8769,7 +8855,7 @@ function mpLitter(M,L,ok,rn,R){MPFALLEN.length=0;const put=(g,x,z,a,y)=>{const q
 const FR_T=[360,270,270,270,270,360],FR_TK=200,FR_BONUS=80,FR_HOLD=15;
 function frInit(G){G.tk={us:FR_TK,de:9999};G.fr={att:'us',tgt:3,hold:25,tEnd:25+FR_T[3],go:0,min:0,swaps:0};}
 function frNextTgt(att){const Q=MPM.pts;if(att==='us'){for(let i=0;i<6;i++)if(Q[i].own!==1)return i;}else{for(let i=5;i>=0;i--)if(Q[i].own!==-1)return i;}return -1;}
-function frLocks(){const F=MPG&&MPG.fr;if(!F)return;MPM.pts.forEach((p,i)=>{p.lock=i!==F.tgt||gameTime<F.hold;});}
+function frLocks(){const F=MPG&&MPG.fr;if(!F)return;MPM.pts.forEach((p,i)=>{p.lock=i!==F.tgt||gameTime<F.hold;});frMountSwap();}
 function frEvent(m){frShow(m);if(MPG&&MPG.host)NET.broadcast(Object.assign({t:'frev'},m));}
 function frTick(ct,all){const G=MPG,M=MPM,F=G.fr;if(!F||G.over)return;const att=F.att,def=att==='us'?'de':'us',sa=att==='us'?1:-1;frLocks();
   for(const q of M.pts)if(q.lock){q.cont=false;q.p=q.own;}
@@ -8795,6 +8881,10 @@ function frThink(s){const G=MPG,M=MPM,F=G.fr,isAtt=s.team===F.att,hold=gameTime<
   const back=F.att==='us'?F.tgt-1:F.tgt+1,deep=F.att==='us'?F.tgt+1:F.tgt-1;
   if(isAtt&&hold)p=M.pts[back]||tp;// dig in on the objective just taken until the next one opens
   else if(!isAtt&&s.mpId%6===0&&M.pts[deep])p=M.pts[deep];// a reserve on the next line back
+  // the two-storey house: two in five go upstairs (to the stair foot, up the stair, then to a window)
+  if(p.h2&&s.mpId%5<2&&!(isAtt&&hold)){const h=p.h2,up=s.y>h.y1-.5;s.frP=p;s.obj=M.pts.indexOf(p);
+    if(up){if(!s.h2w||Math.random()<.04){const w=h.win[(Math.random()*h.win.length)|0];s.tx=w[0]+rand(-.5,.5);s.tz=w[1];s.h2w=1;if(!isAtt)s.crW=.9;}return;}
+    s.h2w=0;const f=h.up.foot,onStair=s.y>h.y0+.25;if(onStair||Math.hypot(s.x-f[0],s.z-f[1])<1.2){s.tx=h.up.top[0];s.tz=h.up.top[1];}else{s.tx=f[0];s.tz=f[1];}return;}
   const arrived=Math.hypot(s.tx-s.x,s.tz-s.z)<3;
   if(s.frP!==p||arrived&&Math.random()<.2||Math.random()<.01){s.frP=p;s.obj=M.pts.indexOf(p);const r=(isAtt&&!hold?.75:1.05)*p.r;
     // defenders lean to the side the enemy comes from, where the trenches and the MGs are
@@ -8876,7 +8966,7 @@ function mpCapBar(p){const G=MPG,mine=G.me.team==='us'?1:-1,ours=p.p*mine,w=Math
 function navBuild(M,C){const t0=performance.now(),W=500,H=860,X0=-250,Z0=-430,B=new Uint8Array(W*H);
   const mark=(x0,x1,z0,z1)=>{const i0=Math.max(0,Math.floor(x0-X0)),i1=Math.min(W-1,Math.floor(x1-X0)),j0=Math.max(0,Math.floor(z0-Z0)),j1=Math.min(H-1,Math.floor(z1-Z0));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const cx=X0+i+.5,cz=Z0+j+.5;if(cx>x0&&cx<x1&&cz>z0&&cz<z1)B[j*W+i]=1;}};
   for(const c of C){if(c.t==='c'){const r=c.r+.15;const i0=Math.max(0,Math.floor(c.x-r-X0)),i1=Math.min(W-1,Math.floor(c.x+r-X0)),j0=Math.max(0,Math.floor(c.z-r-Z0)),j1=Math.min(H-1,Math.floor(c.z+r-Z0));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const dx=X0+i+.5-c.x,dz=Z0+j+.5-c.z;if(dx*dx+dz*dz<r*r)B[j*W+i]=1;}}
-    else if(c.x0!=null)mark(c.x0-.2,c.x1+.2,c.z0-.2,c.z1+.2);}
+    else if(c.x0!=null&&!c.ylim)mark(c.x0-.2,c.x1+.2,c.z0-.2,c.z1+.2);}
   M.nav={W,H,X0,Z0,B,F:M.pts.map(p=>navBFS(W,H,B,Math.floor(p.x-X0),Math.floor(p.z-Z0)))};M.nav.ms=performance.now()-t0;}
 function navBFS(W,H,B,si,sj){const D=new Uint16Array(W*H).fill(65535),Q=new Int32Array(W*H);let h=0,t=0;
   // start from the nearest open cell to the point
@@ -8944,7 +9034,7 @@ function navSteer(s,dt,G){const gx=s.tx,gz=s.tz,d=Math.hypot(gx-s.x,gz-s.z);
 function navGiveUp(s){s.wp=null;s.navN=0;if(s.lead){s.defRot=(s.defRot||0)+1.3;return;}const a=rand(0,TAU),r=rand(8,16);s.tx=s.x+Math.sin(a)*r;s.tz=s.z+Math.cos(a)*r;s.obj=null;s.ng=[s.tx,s.tz];}
 function mpPointMsg(p,before){if(MPM&&MPM.front)return;const me=mpSign(MPG.me.team),nm=p.nm?' ('+p.nm+')':'';if(p.own===me)radio(`Point ${p.n}${nm} captured!`,2.4);else if(p.own===-me)radio(`We've lost point ${p.n}${nm}!`,2.4);else if(before===me)radio(`Point ${p.n}${nm} is being taken!`,2.4);}
 // ---- clients: follow the host's snapshots
-function mpClientSoldier(s,dt){if(s.f&16){if(!s.cTank){s.cTank=1;dropWeapon(s);}if(!(P.mount&&P.mount.isVeh&&(MYSQ.ids||[]).includes(s.mpId))&&s.y>-50){s.y=-60;writeRig(s);}return;}if(s.cTank){s.cTank=0;if(!s.w&&s.mpW)giveWeapon(s,s.mpW);}const k=Math.min(1,dt*9);s.x=lerp(s.x,s.nx,k);s.z=lerp(s.z,s.nz,k);s.yaw=angLerp(s.yaw,s.nyaw,k);s.y=mpY(s.x,s.z);if(DDB.boats.length&&s.z>290){const by=ddOnBoatY(s.x,s.z);if(by!=null)s.y=by;}
+function mpClientSoldier(s,dt){if(s.f&16){if(!s.cTank){s.cTank=1;dropWeapon(s);}if(!(P.mount&&P.mount.isVeh&&(MYSQ.ids||[]).includes(s.mpId))&&s.y>-50){s.y=-60;writeRig(s);}return;}if(s.cTank){s.cTank=0;if(!s.w&&s.mpW)giveWeapon(s,s.mpW);}const k=Math.min(1,dt*9);s.x=lerp(s.x,s.nx,k);s.z=lerp(s.z,s.nz,k);s.yaw=angLerp(s.yaw,s.nyaw,k);FLOORY=s.y;s.y=mpY(s.x,s.z);FLOORY=-1e9;if(DDB.boats.length&&s.z>290){const by=ddOnBoatY(s.x,s.z);if(by!=null)s.y=by;}
   s.run=lerp(s.run,s.f&2?1:0,dt*8);s.cr=lerp(s.cr,s.f&4?.9:0,dt*6);s.aim=lerp(s.aim,s.f&8?1:0,dt*6);if(s.run>.3)s.ph+=dt*9;writeRig(s);}
 function mpApplySnap(m){const G=MPG;if(!G)return;const A=m.a;
   for(let i=0;i<G.S.length&&i*4+3<A.length;i++){const s=G.S[i],x=A[i*4]/10,z=A[i*4+1]/10,f=A[i*4+3];s.nyaw=A[i*4+2]/100;s.f=f;
